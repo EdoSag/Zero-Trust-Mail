@@ -57,6 +57,20 @@ void main() {
       // Folder emptied.
       expect(before.removedIn(const ImapWindow(7, [])), [20, 19, 18, 17, 3]);
     });
+
+    test('a window holding the whole folder removes below its lowest', () {
+      const before = ImapWindow(7, [12, 11, 10]);
+      const now = ImapWindow(7, [12, 11]);
+      expect(before.removedIn(now), isEmpty);
+      expect(before.removedIn(now, complete: true), [10]);
+    });
+
+    test('a full window above the last one leaves a gap', () {
+      const before = ImapWindow(7, [100, 99, 98]);
+      expect(before.leavesGapTo(const ImapWindow(7, [250, 249, 201])), isTrue);
+      expect(before.leavesGapTo(const ImapWindow(7, [102, 101, 100])), isFalse);
+      expect(const ImapWindow(7, []).leavesGapTo(before), isFalse);
+    });
   });
 
   test('folder roles from flags, then from usual names', () {

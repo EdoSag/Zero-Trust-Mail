@@ -296,6 +296,7 @@ class _MessageList extends ConsumerWidget {
       return RefreshIndicator(
         onRefresh: notifier.refresh,
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           children: [
             ?banner,
             if (view.loading && !view.loaded)
@@ -319,11 +320,12 @@ class _MessageList extends ConsumerWidget {
       );
     }
 
-    final showOlder =
-        !view.noOlder && messages.length >= FolderNotifier.pageSize;
+    final showOlder = view.mayHaveOlder && !view.noOlder;
     return RefreshIndicator(
       onRefresh: notifier.refresh,
       child: ListView.builder(
+        // Pull to refresh works even when the rows fit on the screen.
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 96),
         itemCount: messages.length + 1 + (showOlder ? 1 : 0),
         itemBuilder: (context, i) {

@@ -183,6 +183,7 @@ class FolderView {
     this.loaded = false,
     this.noOlder = false,
     this.restored = 0,
+    this.mayHaveOlder = false,
   });
 
   final List<MessageSummary> messages;
@@ -200,6 +201,10 @@ class FolderView {
   /// Nothing older left on the server.
   final bool noOlder;
 
+  /// The server sent a full page, so older messages may exist. Unlike the
+  /// number of rows, archiving a row doesn't change it.
+  final bool mayHaveOlder;
+
   /// How many times a swiped-away row came back because the server refused
   /// the move. Part of the swipe's key, so the row can be swiped again.
   final int restored;
@@ -213,6 +218,7 @@ class FolderView {
     bool? loaded,
     bool? noOlder,
     int? restored,
+    bool? mayHaveOlder,
   }) => FolderView(
     messages: messages ?? this.messages,
     loading: loading ?? this.loading,
@@ -221,6 +227,7 @@ class FolderView {
     loaded: loaded ?? this.loaded,
     noOlder: noOlder ?? this.noOlder,
     restored: restored ?? this.restored,
+    mayHaveOlder: mayHaveOlder ?? this.mayHaveOlder,
   );
 }
 
@@ -276,13 +283,19 @@ class FolderNotifier extends Notifier<FolderView> {
         limit: pageSize,
       );
       await _cache.applyChanges(_accountId, _folderId, changes);
-      final messages = await _cached(state.messages.length);
+      final messages = await _cached(
+        changes.resync ? pageSize : state.messages.length,
+      );
       if (!ref.mounted) return;
+      final full = changes.upserted.length >= pageSize;
       state = state.copyWith(
         messages: messages,
         loading: false,
         loaded: true,
         clearFailure: true,
+        // A fresh start pages back from the new window again.
+        mayHaveOlder: changes.resync ? full : state.mayHaveOlder || full,
+        noOlder: changes.resync ? false : null,
       );
     } catch (e) {
       if (!ref.mounted) return;
