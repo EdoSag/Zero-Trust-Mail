@@ -115,6 +115,7 @@ class FakeBackend implements MailBackend {
     int limit = 50,
   }) async {
     _check();
+    server.calls.add('older $folderId $beforeId');
     return const [];
   }
 

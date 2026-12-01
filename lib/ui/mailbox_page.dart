@@ -349,11 +349,14 @@ class _MessageList extends ConsumerWidget {
           }
           final m = messages[index];
           return _SwipeToMove(
-            key: ValueKey('${folder.folderId}\u0000${m.id}'),
+            key: ValueKey(
+              '${folder.folderId}\u0000${m.id}\u0000${view.restored}',
+            ),
             message: m,
             folder: folder,
             archiveTo: archiveTo,
             trashTo: trashTo,
+            generation: view.restored,
             child: MessageTile(
               message: m,
               onTap: () => Navigator.of(context).push(
@@ -417,6 +420,7 @@ class _SwipeToMove extends ConsumerWidget {
     required this.folder,
     required this.archiveTo,
     required this.trashTo,
+    required this.generation,
     required this.child,
   });
 
@@ -424,6 +428,7 @@ class _SwipeToMove extends ConsumerWidget {
   final FolderRef folder;
   final String? archiveTo;
   final String? trashTo;
+  final int generation;
   final Widget child;
 
   @override
@@ -452,7 +457,9 @@ class _SwipeToMove extends ConsumerWidget {
           ),
         );
     return Dismissible(
-      key: ValueKey('swipe\u0000${folder.folderId}\u0000${message.id}'),
+      key: ValueKey(
+        'swipe\u0000${folder.folderId}\u0000${message.id}\u0000$generation',
+      ),
       direction: canArchive
           ? DismissDirection.horizontal
           : DismissDirection.endToStart,
