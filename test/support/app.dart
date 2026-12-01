@@ -8,6 +8,11 @@ import 'package:zerotrust_mail/accounts/credential_store.dart';
 import 'package:zerotrust_mail/accounts/mail_account.dart';
 import 'package:zerotrust_mail/app/mail_config.dart';
 import 'package:zerotrust_mail/l10n/l10n.dart';
+import 'package:zerotrust_mail/sync/mail_service.dart';
+
+import 'fake_mail.dart';
+
+export 'fake_mail.dart';
 
 /// Keeps accounts in memory, in place of the encrypted store.
 class MemoryAccounts extends AccountsRepository {
@@ -53,6 +58,9 @@ class MemoryAccounts extends AccountsRepository {
 
 late MemoryAccounts repo;
 
+/// The mail server behind every account of the last [app].
+late FakeMailServer server;
+
 /// [secrets] maps account ids to the passwords this "phone" holds.
 Widget app(
   Widget home, {
@@ -60,7 +68,9 @@ Widget app(
   Map<String, String> secrets = const {},
   Locale locale = ZtLanguages.english,
   Key? key,
+  FakeMailServer? mail,
 }) {
+  final fake = server = mail ?? FakeMailServer();
   final store = InMemoryCredentialStore()..secrets.addAll(secrets);
   return ProviderScope(
     key: key,
@@ -68,6 +78,9 @@ Widget app(
       ztAppConfigProvider.overrideWithValue(mailAppConfig),
       ztPreferencesStoreProvider.overrideWithValue(InMemoryPreferencesStore()),
       credentialStoreProvider.overrideWithValue(store),
+      mailBackendFactoryProvider.overrideWithValue(
+        (account, secret) => FakeBackend(fake, account, secret),
+      ),
       accountsRepositoryProvider.overrideWith(
         (ref) => repo = MemoryAccounts(ref, store, accounts),
       ),

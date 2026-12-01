@@ -1,0 +1,192 @@
+import 'package:flutter/foundation.dart';
+import 'package:zerotrust_mail/accounts/mail_account.dart';
+import 'package:zerotrust_mail/protocol/mail_backend.dart';
+
+/// A mail server in memory: folders, messages and bodies, plus a switch
+/// that makes every call fail.
+class FakeMailServer {
+  final folders = <MailFolder>[
+    const MailFolder(id: 'INBOX', name: 'INBOX', role: FolderRole.inbox),
+    const MailFolder(id: 'Archive', name: 'Archive', role: FolderRole.archive),
+    const MailFolder(id: 'Trash', name: 'Trash', role: FolderRole.trash),
+    const MailFolder(id: 'Receipts', name: 'Receipts'),
+  ];
+
+  /// Folder id -> messages, any order.
+  final messages = <String, List<MessageSummary>>{};
+  final bodies = <String, MessageBody>{};
+
+  /// Every call throws this, when set.
+  MailFailure? failWith;
+
+  /// The secrets the server saw, to check the right password was used.
+  final secretsUsed = <String>[];
+
+  /// Calls in order, like `setSeen INBOX 1 true`.
+  final calls = <String>[];
+
+  int _nextUid = 100;
+
+  MessageSummary add(
+    String folderId, {
+    required String from,
+    String fromName = '',
+    String subject = 'Hello',
+    DateTime? date,
+    bool seen = false,
+    bool flagged = false,
+    String? text,
+    String? html,
+    List<AttachmentInfo> attachments = const [],
+  }) {
+    final id = '${_nextUid++}';
+    final m = MessageSummary(
+      id: id,
+      folderId: folderId,
+      from: MailAddress(from, fromName),
+      to: const [MailAddress('dana@example.com', 'Dana Levi')],
+      subject: subject,
+      date: date ?? DateTime(2026, 11, 30, 9, 15),
+      seen: seen,
+      flagged: flagged,
+      hasAttachments: attachments.isNotEmpty,
+    );
+    messages.putIfAbsent(folderId, () => []).add(m);
+    bodies['$folderId/$id'] = MessageBody(
+      text: text,
+      html: html,
+      attachments: attachments,
+    );
+    return m;
+  }
+
+  List<MessageSummary> inFolder(String id) => messages[id] ?? const [];
+}
+
+class FakeBackend implements MailBackend {
+  FakeBackend(this.server, this.account, String secret) {
+    server.secretsUsed.add(secret);
+  }
+
+  final FakeMailServer server;
+  final MailAccount account;
+
+  void _check() {
+    if (server.failWith case final f?) throw MailException(f, 'fake');
+  }
+
+  @override
+  Future<void> connect() async => _check();
+
+  @override
+  Future<List<MailFolder>> folders() async {
+    _check();
+    return [
+      for (final f in server.folders)
+        MailFolder(
+          id: f.id,
+          name: f.name,
+          role: f.role,
+          unread: server.inFolder(f.id).where((m) => !m.seen).length,
+        ),
+    ];
+  }
+
+  @override
+  Future<FolderChanges> changes(
+    String folderId, {
+    String? sinceState,
+    int limit = 50,
+  }) async {
+    _check();
+    final all = [...server.inFolder(folderId)]
+      ..sort((a, b) => b.date.compareTo(a.date));
+    return FolderChanges(
+      state: 's${all.length}',
+      upserted: all.take(limit).toList(),
+      resync: true,
+    );
+  }
+
+  @override
+  Future<List<MessageSummary>> older(
+    String folderId, {
+    required String beforeId,
+    int limit = 50,
+  }) async {
+    _check();
+    return const [];
+  }
+
+  @override
+  Future<MessageBody> body(String folderId, String messageId) async {
+    _check();
+    server.calls.add('body $folderId $messageId');
+    return server.bodies['$folderId/$messageId']!;
+  }
+
+  @override
+  Future<Uint8List> attachment(
+    String folderId,
+    String messageId,
+    String partId,
+  ) async => Uint8List(0);
+
+  void _update(
+    String folderId,
+    List<String> ids,
+    MessageSummary Function(MessageSummary) f,
+  ) {
+    final list = server.messages[folderId] ?? [];
+    for (var i = 0; i < list.length; i++) {
+      if (ids.contains(list[i].id)) list[i] = f(list[i]);
+    }
+  }
+
+  @override
+  Future<void> setSeen(String folderId, List<String> ids, bool seen) async {
+    _check();
+    server.calls.add('setSeen $folderId ${ids.join(',')} $seen');
+    _update(folderId, ids, (m) => m.copyWith(seen: seen));
+  }
+
+  @override
+  Future<void> setFlagged(
+    String folderId,
+    List<String> ids,
+    bool flagged,
+  ) async {
+    _check();
+    server.calls.add('setFlagged $folderId ${ids.join(',')} $flagged');
+    _update(folderId, ids, (m) => m.copyWith(flagged: flagged));
+  }
+
+  @override
+  Future<void> move(
+    String fromFolderId,
+    List<String> ids,
+    String toFolderId,
+  ) async {
+    _check();
+    server.calls.add('move $fromFolderId ${ids.join(',')} $toFolderId');
+    final from = server.messages[fromFolderId] ?? [];
+    final moving = from.where((m) => ids.contains(m.id)).toList();
+    from.removeWhere((m) => ids.contains(m.id));
+    server.messages
+        .putIfAbsent(toFolderId, () => [])
+        .addAll(moving.map((m) => m.copyWith(folderId: toFolderId)));
+  }
+
+  @override
+  Future<void> expunge(String folderId, List<String> ids) async {
+    _check();
+    server.calls.add('expunge $folderId ${ids.join(',')}');
+    server.messages[folderId]?.removeWhere((m) => ids.contains(m.id));
+  }
+
+  @override
+  Future<void> send(OutgoingMessage message) async => _check();
+
+  @override
+  Future<void> close() async {}
+}

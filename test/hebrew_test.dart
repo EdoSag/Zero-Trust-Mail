@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
+import 'package:zerotrust_mail/ui/accounts_page.dart';
 import 'package:zerotrust_mail/ui/home_page.dart';
 
 import 'support/app.dart';
@@ -38,7 +39,7 @@ void main() {
     // With an account, in a list: the address stays readable left to right.
     await tester.pumpWidget(
       app(
-        const HomePage(),
+        const AccountsPage(),
         locale: ZtLanguages.hebrew,
         accounts: [work],
         secrets: {'a1': 'pw'},

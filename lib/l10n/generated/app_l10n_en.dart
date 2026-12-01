@@ -37,10 +37,6 @@ class AppL10nEn extends AppL10n {
       'Use the mail you already have: Gmail, Outlook, iCloud or any other provider. Your password stays on this phone.';
 
   @override
-  String get comingSoon =>
-      'Reading and sending mail arrives in the next update. Your accounts are saved and ready.';
-
-  @override
   String get passwordNeeded => 'Password needed on this phone';
 
   @override
@@ -121,4 +117,122 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get saveFailed => 'Could not save. Try again.';
+
+  @override
+  String get inbox => 'Inbox';
+
+  @override
+  String get drafts => 'Drafts';
+
+  @override
+  String get sent => 'Sent';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get allMail => 'All mail';
+
+  @override
+  String get junk => 'Spam';
+
+  @override
+  String get trash => 'Trash';
+
+  @override
+  String get folders => 'Folders';
+
+  @override
+  String get noMessages => 'No messages here';
+
+  @override
+  String get loadingMail => 'Getting your mail…';
+
+  @override
+  String get failureOffline =>
+      'No connection. Showing the mail saved on this phone.';
+
+  @override
+  String get failureSignIn => 'The server refused the password. Tap to fix it.';
+
+  @override
+  String get failureCertificate =>
+      'The server\'s security certificate can\'t be trusted, so ZT Mail didn\'t connect.';
+
+  @override
+  String get failureServer =>
+      'The mail server had a problem. Pull down to try again.';
+
+  @override
+  String get loadOlder => 'Load older messages';
+
+  @override
+  String get archiveAction => 'Archive';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get deleteForever => 'Delete forever';
+
+  @override
+  String get markUnread => 'Mark as unread';
+
+  @override
+  String get markRead => 'Mark as read';
+
+  @override
+  String get star => 'Star';
+
+  @override
+  String get unstar => 'Remove star';
+
+  @override
+  String get archived => 'Archived';
+
+  @override
+  String get movedToTrash => 'Moved to Trash';
+
+  @override
+  String get deletedForever => 'Deleted';
+
+  @override
+  String get noSubject => '(no subject)';
+
+  @override
+  String get unknownSender => '(unknown sender)';
+
+  @override
+  String get toLabel => 'To';
+
+  @override
+  String get ccLabel => 'Cc';
+
+  @override
+  String attachments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attachments',
+      one: '1 attachment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plainTextNote =>
+      'Shown as plain text. Nothing is loaded from the sender\'s servers.';
+
+  @override
+  String get bodyFailed =>
+      'Couldn\'t open this message. Check the connection and try again.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get writingSoon => 'Writing mail arrives in the next update.';
+
+  @override
+  String get yesterday => 'Yesterday';
 }

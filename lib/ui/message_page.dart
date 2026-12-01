@@ -1,0 +1,213 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+import '../l10n/l10n.dart';
+import '../protocol/mail_backend.dart';
+import '../sync/mail_service.dart';
+import 'common.dart';
+import 'html_text.dart';
+
+String _size(int bytes) {
+  if (bytes < 1024) return '$bytes B';
+  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
+  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+}
+
+/// One message: who, when, the text and the attachment list. Opening it
+/// marks it read.
+class MessagePage extends ConsumerStatefulWidget {
+  const MessagePage({
+    super.key,
+    required this.folder,
+    required this.message,
+    this.archiveTo,
+    this.trashTo,
+  });
+
+  final FolderRef folder;
+  final MessageSummary message;
+  final String? archiveTo;
+  final String? trashTo;
+
+  @override
+  ConsumerState<MessagePage> createState() => _MessagePageState();
+}
+
+class _MessagePageState extends ConsumerState<MessagePage> {
+  FolderNotifier get _folder =>
+      ref.read(folderProvider(widget.folder).notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.message.seen) {
+      Future.microtask(() => _folder.setSeen([widget.message], true));
+    }
+  }
+
+  /// The message as the list has it now (flags change while it is open).
+  MessageSummary _current() {
+    final view = ref.watch(folderProvider(widget.folder));
+    for (final m in view.messages) {
+      if (m.id == widget.message.id) return m;
+    }
+    return widget.message;
+  }
+
+  void _moveAndClose(String? to, String done) {
+    unawaited(_folder.moveOrDelete(widget.message, to));
+    showSnack(context, done);
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final message = _current();
+    final ref_ = MessageRef(
+      widget.folder.accountId,
+      widget.folder.folderId,
+      message.id,
+    );
+    final body = ref.watch(messageBodyProvider(ref_));
+    final locale = Localizations.localeOf(context).toLanguageTag();
+
+    return Scaffold(
+      appBar: AppBar(
+        actions: [
+          IconButton(
+            tooltip: message.flagged ? l.unstar : l.star,
+            icon: Icon(message.flagged ? Icons.star : Icons.star_border),
+            onPressed: () => _folder.setFlagged(message, !message.flagged),
+          ),
+          if (widget.archiveTo != null)
+            IconButton(
+              tooltip: l.archiveAction,
+              icon: const Icon(Icons.archive_outlined),
+              onPressed: () => _moveAndClose(widget.archiveTo, l.archived),
+            ),
+          IconButton(
+            tooltip: widget.trashTo == null ? l.deleteForever : l.deleteAction,
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () async {
+              if (widget.trashTo == null) {
+                final ok = await confirm(
+                  context,
+                  title: l.deleteForever,
+                  body: message.subject.isEmpty ? l.noSubject : message.subject,
+                  action: l.deleteAction,
+                  destructive: true,
+                );
+                if (!ok || !context.mounted) return;
+                _moveAndClose(null, l.deletedForever);
+              } else {
+                _moveAndClose(widget.trashTo, l.movedToTrash);
+              }
+            },
+          ),
+          IconButton(
+            tooltip: l.markUnread,
+            icon: const Icon(Icons.mark_email_unread_outlined),
+            onPressed: () {
+              unawaited(_folder.setSeen([message], false));
+              Navigator.of(context).pop();
+            },
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        children: [
+          SelectableText(
+            message.subject.isEmpty ? l.noSubject : message.subject,
+            style: theme.textTheme.titleLarge,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            message.from.label.isEmpty ? l.unknownSender : message.from.label,
+            style: theme.textTheme.titleSmall,
+          ),
+          if (message.from.name.isNotEmpty)
+            SelectableText(
+              message.from.email,
+              style: theme.textTheme.bodySmall,
+            ),
+          const SizedBox(height: 4),
+          if (message.to.isNotEmpty)
+            Text(
+              '${l.toLabel}: ${message.to.map((a) => a.label).join(', ')}',
+              style: theme.textTheme.bodySmall,
+            ),
+          if (message.cc.isNotEmpty)
+            Text(
+              '${l.ccLabel}: ${message.cc.map((a) => a.label).join(', ')}',
+              style: theme.textTheme.bodySmall,
+            ),
+          Text(
+            DateFormat.yMMMEd(locale).add_Hm().format(message.date.toLocal()),
+            style: theme.textTheme.bodySmall,
+          ),
+          const Divider(height: 32),
+          ...switch (body) {
+            AsyncData(:final value) => _bodyParts(context, value),
+            AsyncError() => [
+              Text(l.bodyFailed),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: () => ref.invalidate(messageBodyProvider(ref_)),
+                  child: Text(l.tryAgain),
+                ),
+              ),
+            ],
+            _ => [
+              const Padding(
+                padding: EdgeInsets.all(32),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            ],
+          },
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _bodyParts(BuildContext context, MessageBody body) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final files = [
+      for (final a in body.attachments)
+        if (!a.inline) a,
+    ];
+    final plain = body.text?.trim() ?? '';
+    final html = body.html;
+    final text = plain.isNotEmpty
+        ? plain
+        : html != null
+        ? htmlToText(html)
+        : '';
+    return [
+      if (files.isNotEmpty) ...[
+        Text(l.attachments(files.length), style: theme.textTheme.titleSmall),
+        for (final a in files)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.attach_file),
+            title: Text(a.fileName, overflow: TextOverflow.ellipsis),
+            subtitle: a.size > 0 ? Text(_size(a.size)) : null,
+          ),
+        const Divider(height: 24),
+      ],
+      SelectableText(text, style: theme.textTheme.bodyLarge),
+      if (html != null) ...[
+        const SizedBox(height: 24),
+        Text(l.plainTextNote, style: theme.textTheme.bodySmall),
+      ],
+    ];
+  }
+}

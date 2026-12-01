@@ -37,10 +37,6 @@ class AppL10nHe extends AppL10n {
       'אפשר להשתמש בדואר שכבר יש לכם: Gmail, Outlook, iCloud או כל ספק אחר. הסיסמה נשארת בטלפון הזה.';
 
   @override
-  String get comingSoon =>
-      'קריאה ושליחה של דואר יגיעו בעדכון הבא. החשבונות שלכם שמורים ומוכנים.';
-
-  @override
   String get passwordNeeded => 'נדרשת סיסמה בטלפון הזה';
 
   @override
@@ -121,4 +117,120 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get saveFailed => 'השמירה נכשלה. נסו שוב.';
+
+  @override
+  String get inbox => 'דואר נכנס';
+
+  @override
+  String get drafts => 'טיוטות';
+
+  @override
+  String get sent => 'נשלח';
+
+  @override
+  String get archive => 'ארכיון';
+
+  @override
+  String get allMail => 'כל הדואר';
+
+  @override
+  String get junk => 'ספאם';
+
+  @override
+  String get trash => 'אשפה';
+
+  @override
+  String get folders => 'תיקיות';
+
+  @override
+  String get noMessages => 'אין כאן הודעות';
+
+  @override
+  String get loadingMail => 'מביאים את הדואר שלכם…';
+
+  @override
+  String get failureOffline => 'אין חיבור. מוצג הדואר השמור בטלפון הזה.';
+
+  @override
+  String get failureSignIn => 'השרת דחה את הסיסמה. הקישו כדי לתקן.';
+
+  @override
+  String get failureCertificate =>
+      'אי אפשר לסמוך על תעודת האבטחה של השרת, ולכן ZT Mail לא התחבר.';
+
+  @override
+  String get failureServer => 'הייתה בעיה בשרת הדואר. משכו למטה כדי לנסות שוב.';
+
+  @override
+  String get loadOlder => 'טעינת הודעות ישנות יותר';
+
+  @override
+  String get archiveAction => 'העברה לארכיון';
+
+  @override
+  String get deleteAction => 'מחיקה';
+
+  @override
+  String get deleteForever => 'מחיקה לצמיתות';
+
+  @override
+  String get markUnread => 'סימון כלא נקרא';
+
+  @override
+  String get markRead => 'סימון כנקרא';
+
+  @override
+  String get star => 'סימון בכוכב';
+
+  @override
+  String get unstar => 'הסרת כוכב';
+
+  @override
+  String get archived => 'הועבר לארכיון';
+
+  @override
+  String get movedToTrash => 'הועבר לאשפה';
+
+  @override
+  String get deletedForever => 'נמחק';
+
+  @override
+  String get noSubject => '(ללא נושא)';
+
+  @override
+  String get unknownSender => '(שולח לא ידוע)';
+
+  @override
+  String get toLabel => 'אל';
+
+  @override
+  String get ccLabel => 'עותק';
+
+  @override
+  String attachments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count קבצים מצורפים',
+      one: 'קובץ מצורף אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plainTextNote =>
+      'מוצג כטקסט פשוט. שום דבר לא נטען מהשרתים של השולח.';
+
+  @override
+  String get bodyFailed =>
+      'לא הצלחנו לפתוח את ההודעה. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get tryAgain => 'ניסיון נוסף';
+
+  @override
+  String get writingSoon => 'כתיבת דואר תגיע בעדכון הבא.';
+
+  @override
+  String get yesterday => 'אתמול';
 }
