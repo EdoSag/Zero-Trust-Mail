@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zero_trust_core/zero_trust_core.dart';
 
 import '../accounts/accounts_store.dart';
 import '../accounts/credential_store.dart';
 import '../accounts/mail_account.dart';
 import '../protocol/imap_backend.dart';
 import '../protocol/mail_backend.dart';
+import '../store/disk_mail_cache.dart';
 import '../store/mail_cache.dart';
 
 typedef MailBackendFactory =
@@ -19,9 +21,28 @@ final mailBackendFactoryProvider = Provider<MailBackendFactory>(
       (account, secret) => ImapBackend(account: account, secret: secret),
 );
 
-/// The phone's copy of mail. In memory for now: it is filled again from the
-/// server each time the app starts.
-final mailCacheProvider = Provider<MailCache>((ref) => MemoryMailCache());
+/// The phone's copy of mail: an encrypted file while the vault is open, so
+/// mail shows at once and offline after a restart. In memory while locked
+/// or signed out, and when the file can't be opened.
+final mailCacheProvider = Provider<MailCache>((ref) {
+  final key = ref.watch(
+    vaultControllerProvider.select((s) => s is VaultUnlocked ? s.appKey : null),
+  );
+  if (key == null) return MemoryMailCache();
+  String? userId;
+  try {
+    userId = ref.read(accountServiceProvider).currentUserId;
+  } catch (_) {
+    // No account backend (tests): memory only.
+  }
+  if (userId == null) return MemoryMailCache();
+  // Copied before any await: locking zeroes the vault's key.
+  final cache = OpeningMailCache(
+    openDiskMailCache(Uint8List.fromList(key), userId),
+  );
+  ref.onDispose(cache.close);
+  return cache;
+});
 
 /// One open connection per account, reused by every screen.
 final mailBackendsProvider = Provider<MailBackends>((ref) {
@@ -278,8 +299,14 @@ class FolderNotifier extends Notifier<FolderView> {
   );
 
   Future<void> _showCached() async {
-    final messages = await _cached();
-    if (ref.mounted) state = state.copyWith(messages: messages);
+    // One more than a page, to know whether the phone has older ones too.
+    final messages = await _cached(pageSize + 1);
+    if (!ref.mounted) return;
+    final more = messages.length > pageSize;
+    state = state.copyWith(
+      messages: more ? messages.sublist(0, pageSize) : messages,
+      mayHaveOlder: state.mayHaveOlder || more,
+    );
   }
 
   /// Asks the server what is new.
@@ -319,6 +346,14 @@ class FolderNotifier extends Notifier<FolderView> {
     final current = state.messages;
     if (current.isEmpty || state.loadingOlder || state.noOlder) return;
     state = state.copyWith(loadingOlder: true);
+    // Older messages already on the phone come first: they show offline
+    // too. The server is asked once the phone has no more.
+    final kept = await _cached(current.length + pageSize);
+    if (kept.length > current.length) {
+      if (!ref.mounted) return;
+      state = state.copyWith(messages: kept, loadingOlder: false);
+      return;
+    }
     try {
       final backend = await _backend;
       final older = await backend.older(
