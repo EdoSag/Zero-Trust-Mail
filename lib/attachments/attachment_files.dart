@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -27,19 +28,27 @@ final attachmentFilesProvider = Provider<AttachmentFiles>(
 );
 
 /// A file name that is safe on disk: no folders, no control characters,
-/// not too long, never empty.
-String safeFileName(String name) {
+/// at most [maxBytes] in UTF-8 (Android allows 255 per name), never empty.
+/// A long name keeps its extension and is never cut inside a character.
+String safeFileName(String name, {int maxBytes = 200}) {
   var clean = name
       .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1f]'), '_')
       .trim()
       .replaceAll(RegExp(r'^\.+'), '');
   if (clean.isEmpty) clean = 'attachment';
-  if (clean.length > 120) {
-    final dot = clean.lastIndexOf('.');
-    final ext = dot > 0 && clean.length - dot <= 10 ? clean.substring(dot) : '';
-    clean = clean.substring(0, 120 - ext.length) + ext;
+  if (utf8.encode(clean).length <= maxBytes) return clean;
+  final dot = clean.lastIndexOf('.');
+  final ext = dot > 0 && clean.length - dot <= 10 ? clean.substring(dot) : '';
+  final budget = maxBytes - utf8.encode(ext).length;
+  final kept = StringBuffer();
+  var used = 0;
+  for (final rune in clean.substring(0, clean.length - ext.length).runes) {
+    final size = utf8.encode(String.fromCharCode(rune)).length;
+    if (used + size > budget) break;
+    used += size;
+    kept.writeCharCode(rune);
   }
-  return clean;
+  return '$kept$ext';
 }
 
 class DeviceAttachmentFiles implements AttachmentFiles {

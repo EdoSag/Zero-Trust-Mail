@@ -72,7 +72,9 @@ class _ComposePageState extends ConsumerState<ComposePage> {
       _subject.text != widget.draft.subject ||
       _body.text != widget.draft.text ||
       _files.isNotEmpty ||
-      _forwarded.length != widget.draft.forwarded.length;
+      _forwarded.length != widget.draft.forwarded.length ||
+      // A saved draft moved to another sending account.
+      (_savedIn != null && _accountId != _savedIn);
 
   int get _attachedBytes =>
       _files.fold(0, (sum, f) => sum + f.bytes.length) +
