@@ -229,8 +229,115 @@ class AppL10nHe extends AppL10n {
   String get tryAgain => 'ניסיון נוסף';
 
   @override
-  String get writingSoon => 'כתיבת דואר תגיע בעדכון הבא.';
+  String get yesterday => 'אתמול';
 
   @override
-  String get yesterday => 'אתמול';
+  String get newMessage => 'הודעה חדשה';
+
+  @override
+  String get replyAction => 'השב';
+
+  @override
+  String get replyAllAction => 'השב לכולם';
+
+  @override
+  String get forwardAction => 'העבר';
+
+  @override
+  String get fromLabel => 'מאת';
+
+  @override
+  String get bccLabel => 'עותק מוסתר';
+
+  @override
+  String get showCcBcc => 'הוספת עותק ועותק מוסתר';
+
+  @override
+  String get subjectLabel => 'נושא';
+
+  @override
+  String get bodyHint => 'כתבו את ההודעה';
+
+  @override
+  String get sendAction => 'שליחה';
+
+  @override
+  String get attachAction => 'צירוף קבצים';
+
+  @override
+  String removeAttachment(String name) {
+    return 'הסרת $name';
+  }
+
+  @override
+  String get messageSent => 'נשלח';
+
+  @override
+  String get noRecipients => 'צריך להוסיף לפחות נמען אחד.';
+
+  @override
+  String badAddresses(String list) {
+    return 'כדאי לבדוק את הכתובות האלה: $list';
+  }
+
+  @override
+  String get noSubjectTitle => 'לשלוח בלי נושא?';
+
+  @override
+  String get noSubjectBody => 'אין להודעה שורת נושא.';
+
+  @override
+  String get discardTitle => 'למחוק את ההודעה?';
+
+  @override
+  String get discardBody => 'מה שכתבתם כאן יימחק.';
+
+  @override
+  String get discardAction => 'מחיקה';
+
+  @override
+  String get keepWriting => 'להמשיך לכתוב';
+
+  @override
+  String get sendFailedOffline =>
+      'לא נשלח: אין חיבור. ההודעה נשארה כאן, אפשר לנסות שוב.';
+
+  @override
+  String get sendFailedSignIn =>
+      'לא נשלח: השרת דחה את הסיסמה. כדאי לבדוק את החשבון בחשבונות הדואר.';
+
+  @override
+  String get sendFailedCertificate =>
+      'לא נשלח: אי אפשר לסמוך על אישור האבטחה של השרת.';
+
+  @override
+  String sendFailedServer(String detail) {
+    return 'לא נשלח: השרת דחה את ההודעה. $detail';
+  }
+
+  @override
+  String get attachmentsTooBig =>
+      'אפשר לצרף עד 18MB ביחד. רוב שרתי הדואר דוחים יותר מזה.';
+
+  @override
+  String filesTooBig(String names) {
+    return 'גדול מדי לצירוף: $names';
+  }
+
+  @override
+  String get attachFailed => 'לא הצלחנו לקרוא את הקובץ.';
+
+  @override
+  String quoteHeader(String date, String sender) {
+    return 'ב-$date, $sender כתב/ה:';
+  }
+
+  @override
+  String get forwardedMessage => 'הודעה שהועברה';
+
+  @override
+  String get sending => 'שולח…';
+
+  @override
+  String get dateLabel => 'תאריך';
 }

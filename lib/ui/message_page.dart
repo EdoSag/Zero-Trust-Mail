@@ -4,17 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../accounts/accounts_store.dart';
+import '../compose/draft.dart';
 import '../l10n/l10n.dart';
 import '../protocol/mail_backend.dart';
 import '../sync/mail_service.dart';
 import 'common.dart';
+import 'compose_page.dart';
 import 'html_text.dart';
-
-String _size(int bytes) {
-  if (bytes < 1024) return '$bytes B';
-  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
-  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-}
 
 /// One message: who, when, the text and the attachment list. Opening it
 /// marks it read.
@@ -63,6 +60,49 @@ class _MessagePageState extends ConsumerState<MessagePage> {
     Navigator.of(context).pop();
   }
 
+  Future<void> _write(
+    ComposeMode mode,
+    MessageSummary message,
+    MessageBody? body,
+  ) async {
+    final l = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final accounts = ref.read(accountsProvider).value ?? const [];
+    final date = DateFormat.yMMMEd(
+      locale,
+    ).add_Hm().format(message.date.toLocal());
+    final sender = formatAddresses([message.from]);
+    final draft = draftFrom(
+      mode: mode,
+      message: message,
+      accountId: widget.folder.accountId,
+      ownEmails: {for (final a in accounts) a.email},
+      bodyText: body == null ? '' : _readable(body),
+      attachments: body?.attachments ?? const [],
+      quoteHeader: l.quoteHeader(date, sender),
+      forwardHeader: [
+        '---------- ${l.forwardedMessage} ----------',
+        '${l.fromLabel}: $sender',
+        '${l.dateLabel}: $date',
+        '${l.subjectLabel}: ${message.subject}',
+        if (message.to.isNotEmpty)
+          '${l.toLabel}: ${formatAddresses(message.to)}',
+        if (message.cc.isNotEmpty)
+          '${l.ccLabel}: ${formatAddresses(message.cc)}',
+      ].join('\n'),
+    );
+    final sent = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => ComposePage(
+          accountId: widget.folder.accountId,
+          mode: mode,
+          draft: draft,
+        ),
+      ),
+    );
+    if (sent == true && mounted) showSnack(context, l.messageSent);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -76,7 +116,42 @@ class _MessagePageState extends ConsumerState<MessagePage> {
     final body = ref.watch(messageBodyProvider(ref_));
     final locale = Localizations.localeOf(context).toLanguageTag();
 
+    final loaded = body.value;
+    final everyone = {
+      ...message.to.map((a) => a.email.toLowerCase()),
+      ...message.cc.map((a) => a.email.toLowerCase()),
+    };
     return Scaffold(
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+          child: Wrap(
+            alignment: WrapAlignment.spaceEvenly,
+            children: [
+              TextButton.icon(
+                icon: const Icon(Icons.reply),
+                label: Text(l.replyAction),
+                onPressed: () => _write(ComposeMode.reply, message, loaded),
+              ),
+              if (everyone.length > 1)
+                TextButton.icon(
+                  icon: const Icon(Icons.reply_all),
+                  label: Text(l.replyAllAction),
+                  onPressed: () =>
+                      _write(ComposeMode.replyAll, message, loaded),
+                ),
+              TextButton.icon(
+                icon: const Icon(Icons.forward),
+                label: Text(l.forwardAction),
+                // A forward carries the text and files, so it waits for them.
+                onPressed: loaded == null
+                    ? null
+                    : () => _write(ComposeMode.forward, message, loaded),
+              ),
+            ],
+          ),
+        ),
+      ),
       appBar: AppBar(
         actions: [
           IconButton(
@@ -184,13 +259,8 @@ class _MessagePageState extends ConsumerState<MessagePage> {
       for (final a in body.attachments)
         if (!a.inline) a,
     ];
-    final plain = body.text?.trim() ?? '';
     final html = body.html;
-    final text = plain.isNotEmpty
-        ? plain
-        : html != null
-        ? htmlToText(html)
-        : '';
+    final text = _readable(body);
     return [
       if (files.isNotEmpty) ...[
         Text(l.attachments(files.length), style: theme.textTheme.titleSmall),
@@ -199,7 +269,7 @@ class _MessagePageState extends ConsumerState<MessagePage> {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.attach_file),
             title: Text(a.fileName, overflow: TextOverflow.ellipsis),
-            subtitle: a.size > 0 ? Text(_size(a.size)) : null,
+            subtitle: a.size > 0 ? Text(fileSize(a.size)) : null,
           ),
         const Divider(height: 24),
       ],
@@ -210,4 +280,12 @@ class _MessagePageState extends ConsumerState<MessagePage> {
       ],
     ];
   }
+}
+
+/// The message's text as shown: its plain part, or its HTML as text.
+String _readable(MessageBody body) {
+  final plain = body.text?.trim() ?? '';
+  if (plain.isNotEmpty) return plain;
+  final html = body.html;
+  return html == null ? '' : htmlToText(html);
 }

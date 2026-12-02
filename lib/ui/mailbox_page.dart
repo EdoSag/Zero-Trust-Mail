@@ -9,6 +9,7 @@ import '../sync/mail_service.dart';
 import 'account_page.dart';
 import 'accounts_page.dart';
 import 'common.dart';
+import 'compose_page.dart';
 import 'message_page.dart';
 import 'settings_page.dart';
 
@@ -142,8 +143,17 @@ class _MailboxPageState extends ConsumerState<MailboxPage> {
         trashTo: targets.trash,
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: l.writingSoon,
-        onPressed: () => showSnack(context, l.writingSoon),
+        tooltip: l.newMessage,
+        onPressed: () async {
+          final sent = await Navigator.of(context).push<bool>(
+            MaterialPageRoute(
+              builder: (_) => ComposePage(accountId: account.id),
+            ),
+          );
+          if (sent == true && context.mounted) {
+            showSnack(context, l.messageSent);
+          }
+        },
         child: const Icon(Icons.edit_outlined),
       ),
     );

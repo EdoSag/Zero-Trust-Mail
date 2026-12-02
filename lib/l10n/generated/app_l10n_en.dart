@@ -231,8 +231,115 @@ class AppL10nEn extends AppL10n {
   String get tryAgain => 'Try again';
 
   @override
-  String get writingSoon => 'Writing mail arrives in the next update.';
+  String get yesterday => 'Yesterday';
 
   @override
-  String get yesterday => 'Yesterday';
+  String get newMessage => 'New message';
+
+  @override
+  String get replyAction => 'Reply';
+
+  @override
+  String get replyAllAction => 'Reply all';
+
+  @override
+  String get forwardAction => 'Forward';
+
+  @override
+  String get fromLabel => 'From';
+
+  @override
+  String get bccLabel => 'Bcc';
+
+  @override
+  String get showCcBcc => 'Add Cc and Bcc';
+
+  @override
+  String get subjectLabel => 'Subject';
+
+  @override
+  String get bodyHint => 'Write your message';
+
+  @override
+  String get sendAction => 'Send';
+
+  @override
+  String get attachAction => 'Attach files';
+
+  @override
+  String removeAttachment(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get messageSent => 'Sent';
+
+  @override
+  String get noRecipients => 'Add at least one recipient.';
+
+  @override
+  String badAddresses(String list) {
+    return 'Check these addresses: $list';
+  }
+
+  @override
+  String get noSubjectTitle => 'Send without a subject?';
+
+  @override
+  String get noSubjectBody => 'The message has no subject line.';
+
+  @override
+  String get discardTitle => 'Discard this message?';
+
+  @override
+  String get discardBody => 'What you wrote here will be lost.';
+
+  @override
+  String get discardAction => 'Discard';
+
+  @override
+  String get keepWriting => 'Keep writing';
+
+  @override
+  String get sendFailedOffline =>
+      'Not sent: no connection. Your message is still here, try again.';
+
+  @override
+  String get sendFailedSignIn =>
+      'Not sent: the server refused the password. Check the account in Mail accounts.';
+
+  @override
+  String get sendFailedCertificate =>
+      'Not sent: the server\'s security certificate can\'t be trusted.';
+
+  @override
+  String sendFailedServer(String detail) {
+    return 'Not sent: the server refused the message. $detail';
+  }
+
+  @override
+  String get attachmentsTooBig =>
+      'Attachments can be 18 MB together at most. Most mail servers refuse more.';
+
+  @override
+  String filesTooBig(String names) {
+    return 'Too big to attach: $names';
+  }
+
+  @override
+  String get attachFailed => 'Couldn\'t read that file.';
+
+  @override
+  String quoteHeader(String date, String sender) {
+    return 'On $date, $sender wrote:';
+  }
+
+  @override
+  String get forwardedMessage => 'Forwarded message';
+
+  @override
+  String get sending => 'Sending…';
+
+  @override
+  String get dateLabel => 'Date';
 }

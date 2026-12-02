@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:zerotrust_mail/accounts/mail_account.dart';
 import 'package:zerotrust_mail/protocol/mail_backend.dart';
@@ -25,12 +27,19 @@ class FakeMailServer {
   /// Calls in order, like `setSeen INBOX 1 true`.
   final calls = <String>[];
 
+  /// Messages sent, in order.
+  final sent = <OutgoingMessage>[];
+
   int _nextUid = 100;
 
   MessageSummary add(
     String folderId, {
     required String from,
     String fromName = '',
+    List<MailAddress> to = const [MailAddress('dana@example.com', 'Dana Levi')],
+    List<MailAddress> cc = const [],
+    List<MailAddress> replyTo = const [],
+    String? messageIdHeader,
     String subject = 'Hello',
     DateTime? date,
     bool seen = false,
@@ -44,7 +53,10 @@ class FakeMailServer {
       id: id,
       folderId: folderId,
       from: MailAddress(from, fromName),
-      to: const [MailAddress('dana@example.com', 'Dana Levi')],
+      to: to,
+      cc: cc,
+      replyTo: replyTo,
+      messageIdHeader: messageIdHeader,
       subject: subject,
       date: date ?? DateTime(2026, 11, 30, 9, 15),
       seen: seen,
@@ -131,7 +143,11 @@ class FakeBackend implements MailBackend {
     String folderId,
     String messageId,
     String partId,
-  ) async => Uint8List(0);
+  ) async {
+    _check();
+    server.calls.add('attachment $folderId $messageId $partId');
+    return Uint8List.fromList(utf8.encode('file $partId'));
+  }
 
   void _update(
     String folderId,
@@ -186,7 +202,11 @@ class FakeBackend implements MailBackend {
   }
 
   @override
-  Future<void> send(OutgoingMessage message) async => _check();
+  Future<void> send(OutgoingMessage message) async {
+    _check();
+    server.calls.add('send');
+    server.sent.add(message);
+  }
 
   @override
   Future<void> close() async {}
