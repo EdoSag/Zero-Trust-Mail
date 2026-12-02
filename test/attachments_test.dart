@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zerotrust_mail/attachments/attachment_files.dart';
@@ -87,8 +89,13 @@ void main() {
     expect(safeFileName('a:b*c?.pdf'), 'a_b_c_.pdf');
     expect(safeFileName('  '), 'attachment');
     expect(safeFileName('.hidden'), 'hidden');
-    final long = safeFileName('${'x' * 200}.pdf');
-    expect(long.length, 120);
+    final long = safeFileName('${'x' * 300}.pdf');
+    expect(long.length, 200);
     expect(long, endsWith('.pdf'));
+    // Chinese characters take three bytes each; one is never split.
+    final wide = safeFileName('${'文' * 100}.pdf');
+    expect(utf8.encode(wide).length, lessThanOrEqualTo(200));
+    expect(wide, '${'文' * 65}.pdf');
+    expect(safeFileName('😀' * 80), '😀' * 50);
   });
 }
