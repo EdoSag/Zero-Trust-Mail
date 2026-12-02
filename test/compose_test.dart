@@ -90,6 +90,16 @@ void main() {
       expect(r.invalid, ['not-an-address']);
       expect(parseAddresses('  ').valid, isEmpty);
       expect(parseAddresses('a@b').invalid, ['a@b']);
+      // A second address typed without a comma is never dropped silently.
+      expect(
+        parseAddresses('Alice <alice@example.com> bob@example.com').invalid,
+        ['Alice <alice@example.com> bob@example.com'],
+      );
+      // Escaped quotes and commas stay inside the name.
+      expect(
+        parseAddresses(r'"Doe, \"John, Jr.\"" <john@example.com>').valid,
+        const [MailAddress('john@example.com', 'Doe, "John, Jr."')],
+      );
     });
 
     test('what a field shows reads back to the same addresses', () {
@@ -98,12 +108,14 @@ void main() {
         MailAddress('dana@example.com', 'Levi, Dana'),
         MailAddress('avi@example.com'),
         MailAddress('yael@example.com', 'יעל כהן'),
+        MailAddress('j@example.com', r'Doe, "J\R"'),
       ];
       final text = formatAddresses(list);
       expect(
         text,
         'Noa Cohen <noa@example.com>, "Levi, Dana" <dana@example.com>, '
-        'avi@example.com, יעל כהן <yael@example.com>',
+        'avi@example.com, יעל כהן <yael@example.com>, '
+        r'"Doe, \"J\\R\"" <j@example.com>',
       );
       expect(parseAddresses(text).valid, list);
     });
@@ -311,6 +323,40 @@ void main() {
     // Back on the message, with the "Sent" note.
     expect(find.text('Reply all'), findsOneWidget);
     expect(find.text('Sent'), findsOneWidget);
+  });
+
+  testWidgets('Reply all shows only when it reaches more people', (
+    tester,
+  ) async {
+    final mail = FakeMailServer()
+      ..add(
+        'INBOX',
+        from: 'noa@example.com',
+        subject: 'Just me',
+        date: DateTime(2026, 11, 30),
+      )
+      // Came by Bcc: the only visible recipient is someone else.
+      ..add(
+        'INBOX',
+        from: 'noa@example.com',
+        to: const [MailAddress('avi@example.com')],
+        subject: 'Bcc to me',
+        date: DateTime(2026, 11, 29),
+      );
+    await openHome(tester, mail: mail);
+    await tester.tap(find.text('Just me'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reply'), findsOneWidget);
+    expect(find.text('Reply all'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Bcc to me'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reply all'));
+    await tester.pumpAndSettle();
+    expect(textOf(tester, 'to'), 'noa@example.com');
+    expect(textOf(tester, 'cc'), 'avi@example.com');
   });
 
   testWidgets('forward fetches the attached files when sending', (

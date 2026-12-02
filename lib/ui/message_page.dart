@@ -117,10 +117,24 @@ class _MessagePageState extends ConsumerState<MessagePage> {
     final locale = Localizations.localeOf(context).toLanguageTag();
 
     final loaded = body.value;
-    final everyone = {
-      ...message.to.map((a) => a.email.toLowerCase()),
-      ...message.cc.map((a) => a.email.toLowerCase()),
+    // Reply all only when it reaches more people than Reply.
+    final own = <String>{
+      for (final a in ref.watch(accountsProvider).value ?? const []) a.email,
     };
+    int reach(ComposeMode mode) {
+      final d = draftFrom(
+        mode: mode,
+        message: message,
+        accountId: widget.folder.accountId,
+        ownEmails: own,
+        bodyText: '',
+        quoteHeader: '',
+        forwardHeader: '',
+      );
+      return d.to.length + d.cc.length;
+    }
+
+    final replyAllAdds = reach(ComposeMode.replyAll) > reach(ComposeMode.reply);
     return Scaffold(
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -133,7 +147,7 @@ class _MessagePageState extends ConsumerState<MessagePage> {
                 label: Text(l.replyAction),
                 onPressed: () => _write(ComposeMode.reply, message, loaded),
               ),
-              if (everyone.length > 1)
+              if (replyAllAdds)
                 TextButton.icon(
                   icon: const Icon(Icons.reply_all),
                   label: Text(l.replyAllAction),

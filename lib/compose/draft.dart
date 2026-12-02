@@ -56,7 +56,19 @@ bool isEmailAddress(String s) => _email.hasMatch(s);
   final current = StringBuffer();
   var quoted = false;
   var angle = false;
+  var escaped = false;
   for (final ch in input.split('')) {
+    // Inside quotes, a backslash makes the next character plain text.
+    if (escaped) {
+      escaped = false;
+      current.write(ch);
+      continue;
+    }
+    if (ch == r'\' && quoted) {
+      escaped = true;
+      current.write(ch);
+      continue;
+    }
     if (ch == '"' && !angle) quoted = !quoted;
     if (ch == '<' && !quoted) angle = true;
     if (ch == '>' && !quoted) angle = false;
@@ -79,11 +91,17 @@ bool isEmailAddress(String s) => _email.hasMatch(s);
     final close = part.lastIndexOf('>');
     String email;
     var name = '';
-    if (open >= 0 && close > open) {
+    if (open >= 0 && close > open && close != part.length - 1) {
+      // Text after the closing bracket, like a second address typed
+      // without a comma: never send to just the first one.
+      email = '';
+    } else if (open >= 0 && close > open) {
       email = part.substring(open + 1, close).trim();
       name = part.substring(0, open).trim();
       if (name.length >= 2 && name.startsWith('"') && name.endsWith('"')) {
-        name = name.substring(1, name.length - 1).replaceAll(r'\"', '"');
+        name = name
+            .substring(1, name.length - 1)
+            .replaceAllMapped(RegExp(r'\\(.)'), (m) => m[1]!);
       }
     } else {
       email = part;
@@ -105,7 +123,7 @@ String formatAddresses(List<MailAddress> addresses) => addresses
       final plain = RegExp(r'^[\p{L}\p{N} .\x27-]+$', unicode: true);
       final name = plain.hasMatch(a.name)
           ? a.name
-          : '"${a.name.replaceAll('"', r'\"')}"';
+          : '"${a.name.replaceAll(r'\', r'\\').replaceAll('"', r'\"')}"';
       return '$name <${a.email}>';
     })
     .join(', ');
