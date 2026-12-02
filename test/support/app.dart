@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +8,7 @@ import 'package:zero_trust_core/zero_trust_core.dart';
 import 'package:zerotrust_mail/accounts/accounts_store.dart';
 import 'package:zerotrust_mail/accounts/credential_store.dart';
 import 'package:zerotrust_mail/accounts/mail_account.dart';
+import 'package:zerotrust_mail/attachments/attachment_files.dart';
 import 'package:zerotrust_mail/app/mail_config.dart';
 import 'package:zerotrust_mail/compose/file_pick.dart';
 import 'package:zerotrust_mail/import/import_files.dart';
@@ -63,6 +66,38 @@ late MemoryAccounts repo;
 /// The mail server behind every account of the last [app].
 late FakeMailServer server;
 
+/// Records what the app hands to the phone, in place of other apps and the
+/// save dialog.
+class FakeAttachmentFiles implements AttachmentFiles {
+  final opened = <(String, String, String)>[];
+  final saved = <(String, String)>[];
+  OpenOutcome outcome = OpenOutcome.opened;
+  bool saveAccepted = true;
+
+  @override
+  Future<OpenOutcome> open(
+    String fileName,
+    String mimeType,
+    Uint8List bytes,
+  ) async {
+    opened.add((fileName, mimeType, utf8.decode(bytes)));
+    return outcome;
+  }
+
+  @override
+  Future<bool> save(String fileName, String mimeType, Uint8List bytes) async {
+    if (!saveAccepted) return false;
+    saved.add((fileName, utf8.decode(bytes)));
+    return true;
+  }
+
+  @override
+  Future<void> clearOpened() async {}
+}
+
+/// What the last [app] handed to the phone.
+late FakeAttachmentFiles files;
+
 /// [secrets] maps account ids to the passwords this "phone" holds.
 Widget app(
   Widget home, {
@@ -77,6 +112,7 @@ Widget app(
 }) {
   final fake = server = mail ?? FakeMailServer();
   final store = InMemoryCredentialStore()..secrets.addAll(secrets);
+  final handed = files = FakeAttachmentFiles();
   return ProviderScope(
     key: key,
     overrides: [
@@ -87,6 +123,7 @@ Widget app(
         (account, secret) =>
             FakeBackend(servers[account.id] ?? fake, account, secret),
       ),
+      attachmentFilesProvider.overrideWithValue(handed),
       if (picker != null) attachmentPickerProvider.overrideWithValue(picker),
       if (importPicker != null)
         importFilePickerProvider.overrideWithValue(importPicker),

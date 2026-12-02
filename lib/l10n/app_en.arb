@@ -213,5 +213,10 @@
   "importPause": "Pause",
   "importClose": "Close",
   "draftSaved": "Saved to Drafts",
-  "draftNotSaved": "Draft not saved"
+  "draftNotSaved": "Draft not saved",
+  "saveAttachment": "Save to phone",
+  "attachmentSaved": "Saved",
+  "attachmentNoApp": "No app on this phone opens this kind of file. Save it instead.",
+  "attachmentOpenFailed": "Couldn't open this file.",
+  "attachmentDownloadFailed": "Couldn't download this file. Check the connection and try again."
 }
