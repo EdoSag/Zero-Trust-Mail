@@ -219,6 +219,65 @@ class FakeBackend implements MailBackend {
     server.sent.add(message);
   }
 
+  String _drafts() {
+    for (final f in server.folders) {
+      if (f.role == FolderRole.drafts) return f.id;
+    }
+    server.folders.add(
+      const MailFolder(id: 'Drafts', name: 'Drafts', role: FolderRole.drafts),
+    );
+    return 'Drafts';
+  }
+
+  @override
+  Future<void> saveDraft(OutgoingMessage message) async {
+    _check();
+    final id = message.messageIdHeader!;
+    server.calls.add('saveDraft $id');
+    final folder = _drafts();
+    server.messages[folder]?.removeWhere((m) => m.messageIdHeader == id);
+    final uid = '${server._nextUid++}';
+    server.messages
+        .putIfAbsent(folder, () => [])
+        .add(
+          MessageSummary(
+            id: uid,
+            folderId: folder,
+            from: message.from,
+            to: message.to,
+            cc: message.cc,
+            bcc: message.bcc,
+            subject: message.subject,
+            date: DateTime(2026, 12, 2, 9),
+            messageIdHeader: id,
+            references: message.references,
+            seen: true,
+            hasAttachments: message.attachments.isNotEmpty,
+          ),
+        );
+    server.bodies['$folder/$uid'] = MessageBody(
+      text: message.text,
+      attachments: [
+        for (final (i, a) in message.attachments.indexed)
+          AttachmentInfo(
+            partId: '${i + 2}',
+            fileName: a.fileName,
+            mimeType: a.mimeType,
+            size: a.bytes.length,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<void> deleteDraft(String messageIdHeader) async {
+    _check();
+    server.calls.add('deleteDraft $messageIdHeader');
+    server.messages[_drafts()]?.removeWhere(
+      (m) => m.messageIdHeader == messageIdHeader,
+    );
+  }
+
   @override
   Future<FolderIds> allIds(String folderId) async {
     _check();

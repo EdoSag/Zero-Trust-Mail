@@ -211,5 +211,7 @@
     }
   },
   "importPause": "Pause",
-  "importClose": "Close"
+  "importClose": "Close",
+  "draftSaved": "Saved to Drafts",
+  "draftNotSaved": "Draft not saved"
 }

@@ -852,6 +852,18 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Close'**
   String get importClose;
+
+  /// No description provided for @draftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Drafts'**
+  String get draftSaved;
+
+  /// No description provided for @draftNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft not saved'**
+  String get draftNotSaved;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

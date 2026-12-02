@@ -10,6 +10,8 @@ import 'account_page.dart';
 import 'accounts_page.dart';
 import 'common.dart';
 import 'compose_page.dart';
+import 'html_text.dart';
+import '../compose/draft.dart';
 import 'import_page.dart';
 import '../import/importer.dart';
 import 'message_page.dart';
@@ -143,6 +145,7 @@ class _MailboxPageState extends ConsumerState<MailboxPage> {
         folder: FolderRef(account.id, folderId),
         archiveTo: targets.archive,
         trashTo: targets.trash,
+        isDrafts: folder.role == FolderRole.drafts,
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: l.newMessage,
@@ -277,12 +280,16 @@ class _MessageList extends ConsumerWidget {
     required this.folder,
     required this.archiveTo,
     required this.trashTo,
+    this.isDrafts = false,
   });
 
   final MailAccount account;
   final FolderRef folder;
   final String? archiveTo;
   final String? trashTo;
+
+  /// Drafts open in the compose screen, to keep writing.
+  final bool isDrafts;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -374,16 +381,18 @@ class _MessageList extends ConsumerWidget {
             generation: view.restored,
             child: MessageTile(
               message: m,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => MessagePage(
-                    folder: folder,
-                    message: m,
-                    archiveTo: archiveTo,
-                    trashTo: trashTo,
-                  ),
-                ),
-              ),
+              onTap: isDrafts
+                  ? () => openDraft(context, ref, folder, m)
+                  : () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => MessagePage(
+                          folder: folder,
+                          message: m,
+                          archiveTo: archiveTo,
+                          trashTo: trashTo,
+                        ),
+                      ),
+                    ),
             ),
           );
         },
@@ -615,4 +624,48 @@ class _ImportTile extends ConsumerWidget {
       },
     );
   }
+}
+
+/// Opens the saved draft [m] in the compose screen.
+Future<void> openDraft(
+  BuildContext context,
+  WidgetRef ref,
+  FolderRef folder,
+  MessageSummary m,
+) async {
+  final l = context.l10n;
+  MessageBody body;
+  try {
+    final cache = ref.read(mailCacheProvider);
+    final cached = await cache.body(folder.accountId, folder.folderId, m.id);
+    if (cached != null) {
+      body = cached;
+    } else {
+      body = await (await ref.read(mailBackendsProvider).of(folder.accountId))
+          .body(folder.folderId, m.id);
+      // Kept, so the draft opens offline next time too.
+      await cache.putBody(folder.accountId, folder.folderId, m.id, body);
+    }
+  } catch (_) {
+    if (context.mounted) showSnack(context, l.bodyFailed);
+    return;
+  }
+  if (!context.mounted) return;
+  final plain = body.text ?? '';
+  final sent = await Navigator.of(context).push<bool>(
+    MaterialPageRoute(
+      builder: (_) => ComposePage(
+        accountId: folder.accountId,
+        draft: draftOfSaved(
+          accountId: folder.accountId,
+          message: m,
+          bodyText: plain.trim().isNotEmpty || body.html == null
+              ? plain
+              : htmlToText(body.html!),
+          attachments: body.attachments,
+        ),
+      ),
+    ),
+  );
+  if (sent == true && context.mounted) showSnack(context, l.messageSent);
 }

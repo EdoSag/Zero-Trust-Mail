@@ -430,4 +430,10 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get importClose => 'Close';
+
+  @override
+  String get draftSaved => 'Saved to Drafts';
+
+  @override
+  String get draftNotSaved => 'Draft not saved';
 }

@@ -406,31 +406,30 @@ void main() {
     expect(server.sent.single.text, 'Long text I wrote');
   });
 
-  testWidgets('back asks before throwing away what was written', (
-    tester,
-  ) async {
+  testWidgets('the bin throws a message away after asking', (tester) async {
     await openHome(tester);
     await startNew(tester);
-    // Nothing written: back just leaves.
+    // Nothing written: back just leaves, nothing saved.
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('New message'), findsNothing);
 
     await startNew(tester);
     await tester.enterText(field('body'), 'Draft');
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Discard'));
     await tester.pumpAndSettle();
     expect(find.text('Discard this message?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(textOf(tester, 'body'), 'Draft');
 
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Discard'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Discard'));
+    await tester.tap(find.widgetWithText(TextButton, 'Discard'));
     await tester.pumpAndSettle();
     expect(find.text('New message'), findsNothing);
     expect(server.sent, isEmpty);
+    expect(server.calls.where((c) => c.startsWith('saveDraft')), isEmpty);
   });
 
   testWidgets('picked files are attached; too big ones are named', (

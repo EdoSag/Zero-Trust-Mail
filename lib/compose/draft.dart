@@ -30,6 +30,7 @@ class Draft {
     this.inReplyTo,
     this.references = const [],
     this.forwarded = const [],
+    this.draftId,
   });
 
   final List<MailAddress> to;
@@ -40,7 +41,38 @@ class Draft {
   final String? inReplyTo;
   final List<String> references;
   final List<ForwardedAttachment> forwarded;
+
+  /// The Message-ID of the saved draft this was opened from; null for a
+  /// message that was never saved.
+  final String? draftId;
 }
+
+/// A saved draft (from the Drafts folder) opened again to keep writing.
+Draft draftOfSaved({
+  required String accountId,
+  required MessageSummary message,
+  required String bodyText,
+  List<AttachmentInfo> attachments = const [],
+}) => Draft(
+  to: message.to,
+  cc: message.cc,
+  bcc: message.bcc,
+  subject: message.subject,
+  text: bodyText,
+  inReplyTo: message.references.lastOrNull,
+  references: message.references,
+  draftId: message.messageIdHeader,
+  forwarded: [
+    for (final a in attachments)
+      if (!a.inline)
+        ForwardedAttachment(
+          accountId: accountId,
+          folderId: message.folderId,
+          messageId: message.id,
+          info: a,
+        ),
+  ],
+);
 
 final _email = RegExp(
   r'^[^\s@<>(),;:"\[\]]+@[^\s@<>(),;:"\[\]]+\.[^\s@<>(),;:"\[\]]+$',
