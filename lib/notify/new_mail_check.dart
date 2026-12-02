@@ -6,6 +6,7 @@ import 'package:zero_trust_core/zero_trust_core.dart';
 import '../accounts/credential_store.dart';
 import '../accounts/mail_account.dart';
 import '../l10n/l10n.dart';
+import '../protocol/imap_backend.dart';
 import '../protocol/mail_backend.dart';
 import 'notify_host.dart';
 
@@ -87,7 +88,9 @@ class NotifySettings {
           WatchedAccount(
             account: a,
             known: before[a.id]?.known ?? const [],
-            newest: before[a.id]?.newest,
+            checked: before[a.id]?.checked ?? false,
+            top: before[a.id]?.top,
+            validity: before[a.id]?.validity,
           ),
       ],
     );
@@ -99,7 +102,9 @@ class WatchedAccount {
   const WatchedAccount({
     required this.account,
     this.known = const [],
-    this.newest,
+    this.checked = false,
+    this.top,
+    this.validity,
   });
 
   final MailAccount account;
@@ -107,15 +112,25 @@ class WatchedAccount {
   /// Ids of the newest inbox messages at the last check.
   final List<String> known;
 
-  /// The newest date seen in the inbox, in milliseconds; null before the
-  /// first check.
-  final int? newest;
+  /// Whether the inbox was looked at once: the first look only notes
+  /// where things stand.
+  final bool checked;
+
+  /// The highest IMAP UID seen. UIDs only grow as mail arrives, unlike the
+  /// sender's Date header, so anything above it is new.
+  final int? top;
+
+  /// The inbox's UIDVALIDITY with [top]; when the server changes it, UIDs
+  /// start over and the next look sets a new starting point.
+  final int? validity;
 
   Map<String, Object?> toJson() => {
     'id': account.id,
     'account': account.toJson(),
     'known': known,
-    'newest': newest,
+    'checked': checked,
+    'top': top,
+    'validity': validity,
   };
 
   static WatchedAccount? fromJson(Object? json) {
@@ -128,7 +143,9 @@ class WatchedAccount {
     return WatchedAccount(
       account: account,
       known: [for (final k in (json['known'] as List<Object?>?) ?? []) '$k'],
-      newest: (json['newest'] as num?)?.toInt(),
+      checked: json['checked'] == true,
+      top: (json['top'] as num?)?.toInt(),
+      validity: (json['validity'] as num?)?.toInt(),
     );
   }
 }
@@ -170,23 +187,28 @@ Future<int> runNewMailCheck({
     try {
       final changes = await backend.changes(inboxId, limit: _window);
       final latest = changes.upserted;
-      final newestNow = latest.isEmpty
-          ? watched.newest
-          : latest
-                .map((m) => m.date.millisecondsSinceEpoch)
-                .reduce((a, b) => a > b ? a : b);
+      final validity = ImapWindow.decode(changes.state)?.uidValidity;
+      int? topNow = watched.top;
+      for (final m in latest) {
+        final uid = int.tryParse(m.id);
+        if (uid != null && (topNow == null || uid > topNow)) topNow = uid;
+      }
+      final restarted =
+          validity != null &&
+          watched.validity != null &&
+          validity != watched.validity;
       final fresh = <MessageSummary>[];
-      if (watched.newest case final newest?) {
+      if (watched.checked && !restarted) {
         final known = watched.known.toSet();
-        // A minute's slack for clocks; old mail moved into the inbox is
-        // left out.
-        final since = newest - const Duration(minutes: 1).inMilliseconds;
         for (final m in latest) {
-          if (!m.seen &&
-              !known.contains(m.id) &&
-              m.date.millisecondsSinceEpoch > since) {
-            fresh.add(m);
-          }
+          if (m.seen) continue;
+          final uid = int.tryParse(m.id);
+          final top = watched.top;
+          // Arrival order, never the sender's clock.
+          final isNew = uid != null && top != null
+              ? uid > top
+              : !known.contains(m.id);
+          if (isNew) fresh.add(m);
         }
       }
       if (fresh.isNotEmpty && allowed) {
@@ -213,7 +235,9 @@ Future<int> runNewMailCheck({
         WatchedAccount(
           account: watched.account,
           known: [for (final m in latest) m.id],
-          newest: newestNow ?? DateTime.now().millisecondsSinceEpoch,
+          checked: true,
+          top: restarted ? _highest(latest) : topNow,
+          validity: validity ?? watched.validity,
         ),
       );
     } on Object {
@@ -246,4 +270,13 @@ Future<int> runNewMailCheck({
         .save(store);
   }
   return told;
+}
+
+int? _highest(List<MessageSummary> messages) {
+  int? top;
+  for (final m in messages) {
+    final uid = int.tryParse(m.id);
+    if (uid != null && (top == null || uid > top)) top = uid;
+  }
+  return top;
 }

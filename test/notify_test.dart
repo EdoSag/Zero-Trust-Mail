@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 import 'package:zerotrust_mail/accounts/credential_store.dart';
 import 'package:zerotrust_mail/notify/new_mail_check.dart';
 import 'package:zerotrust_mail/protocol/mail_backend.dart';
 import 'package:zerotrust_mail/notify/notify_host.dart';
+import 'package:zerotrust_mail/notify/notify_providers.dart';
 import 'package:zerotrust_mail/ui/settings_page.dart';
 
 import 'support/app.dart';
@@ -87,7 +89,8 @@ void main() {
       expect(host.posted, isEmpty);
       final saved = (await NotifySettings.load(store)).accounts.single;
       expect(saved.known, hasLength(2));
-      expect(saved.newest, isNotNull);
+      expect(saved.checked, isTrue);
+      expect(saved.top, isNotNull);
     });
 
     test('new unread mail: says only how many, by default', () async {
@@ -143,12 +146,46 @@ void main() {
       expect(host.posted.last.text, 'bank@example.com, Avi');
     });
 
-    test('old mail moved into the inbox is not new', () async {
+    test('arrival counts, not the date the sender wrote', () async {
       await switchOn();
       await check();
+      // Delayed, or the sender's clock is wrong: still new.
       mail.add('INBOX', from: 'noa@example.com', date: DateTime(2020));
-      expect(await check(), 0);
+      expect(await check(), 1);
+      // Dated in the future: later mail is still told.
+      mail.add('INBOX', from: 'avi@example.com', date: DateTime(2030));
+      expect(await check(), 1);
+      mail.add('INBOX', from: 'bank@example.com', date: later());
+      expect(await check(), 1);
     });
+
+    test(
+      'a change of the Settings screen keeps the check\'s markers',
+      () async {
+        await switchOn();
+        await check();
+        final container = ProviderContainer(
+          overrides: [
+            notifyStoreProvider.overrideWithValue(store),
+            notifyHostProvider.overrideWithValue(host),
+          ],
+        );
+        addTearDown(container.dispose);
+        // The screen reads the settings, then the check moves on.
+        await container.read(newMailNotifyProvider.future);
+        mail.add('INBOX', from: 'noa@example.com', date: later());
+        await check();
+        final moved = (await NotifySettings.load(store)).accounts.single.top;
+        await container.read(newMailNotifyProvider.notifier).setDetails(true);
+        await container.read(newMailNotifyProvider.notifier).accountsChanged(
+          const [work],
+          'en',
+        );
+        final after = (await NotifySettings.load(store)).accounts.single;
+        expect(after.top, moved);
+        expect((await NotifySettings.load(store)).details, isTrue);
+      },
+    );
 
     test('offline: nothing lost, told at the next check', () async {
       await switchOn();
@@ -195,7 +232,8 @@ void main() {
         store,
       )).withAccounts(const [work]);
       expect(again.accounts.single.known, before.known);
-      expect(again.accounts.single.newest, before.newest);
+      expect(again.accounts.single.top, before.top);
+      expect(again.accounts.single.checked, isTrue);
       expect(
         (await NotifySettings.load(store)).withAccounts(const []).accounts,
         isEmpty,

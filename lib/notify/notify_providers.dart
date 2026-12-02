@@ -26,6 +26,10 @@ class NewMailNotify extends AsyncNotifier<NotifySettings> {
   @override
   Future<NotifySettings> build() => NotifySettings.load(_store);
 
+  /// What is stored now: the check may have moved its markers on since
+  /// this screen read them, and they are never overwritten with older ones.
+  Future<NotifySettings> _latest() => NotifySettings.load(_store);
+
   Future<void> _save(NotifySettings next) async {
     await next.save(_store);
     if (ref.mounted) state = AsyncData(next);
@@ -38,7 +42,7 @@ class NewMailNotify extends AsyncNotifier<NotifySettings> {
     required List<MailAccount> accounts,
     required String language,
   }) async {
-    final now = await future;
+    final now = await _latest();
     if (!on) {
       // Off: the copies of the server settings go too.
       await _save(now.copyWith(on: false, accounts: const []));
@@ -54,7 +58,7 @@ class NewMailNotify extends AsyncNotifier<NotifySettings> {
   }
 
   Future<void> setDetails(bool details) async {
-    await _save((await future).copyWith(details: details));
+    await _save((await _latest()).copyWith(details: details));
   }
 
   /// Keeps the check's copy of the accounts and language up to date.
@@ -62,7 +66,7 @@ class NewMailNotify extends AsyncNotifier<NotifySettings> {
     List<MailAccount> accounts,
     String language,
   ) async {
-    final now = await future;
+    final now = await _latest();
     if (!now.on) return;
     await _save(now.copyWith(language: language).withAccounts(accounts));
     // Kept as it is when already scheduled.
