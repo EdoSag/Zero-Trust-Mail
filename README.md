@@ -73,7 +73,17 @@ What works today:
   account clears its copy. A file that can't be opened is replaced, since
   the server still has everything.
 
-Not yet: new-mail notifications and
+- **New-mail notifications** (Settings, off until switched on): about
+  every 15 minutes, when there is a connection, the phone checks each
+  inbox and posts one notification per account for new unread mail. By
+  default it only says how many; "Show sender and subject" adds who and
+  what. The check runs on the phone with the passwords already kept
+  there; to run while the app is locked it keeps a copy of each
+  account's server settings in the phone's Keystore, removed when
+  notifications are switched off. Not instant push yet (that needs IMAP
+  IDLE in a foreground service).
+
+Not yet:
 `@ztmail.me` mailboxes. How it is built:
 
 - `lib/protocol/mail_backend.dart`: the one interface IMAP + SMTP and JMAP

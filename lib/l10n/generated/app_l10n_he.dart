@@ -429,6 +429,40 @@ class AppL10nHe extends AppL10n {
   String get importClose => 'סגירה';
 
   @override
+  String get notifySetting => 'התראות על דואר חדש';
+
+  @override
+  String get notifySettingHint =>
+      'הטלפון בודק כל תיבת דואר נכנס בערך כל 15 דקות. הסיסמאות והדואר לא יוצאים ממנו.';
+
+  @override
+  String get notifyDetails => 'הצגת שולח ונושא';
+
+  @override
+  String get notifyDetailsHint => 'כבוי: ההתראה אומרת רק כמה הודעות חדשות יש.';
+
+  @override
+  String get notifyRefused =>
+      'ההתראות של ZT Mail כבויות. אפשר להפעיל אותן בהגדרות הטלפון.';
+
+  @override
+  String get notifyChannel => 'דואר חדש';
+
+  @override
+  String get notifyTitle => 'דואר חדש';
+
+  @override
+  String notifyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count הודעות חדשות',
+      one: 'הודעה חדשה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get draftSaved => 'נשמר בטיוטות';
 
   @override

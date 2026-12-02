@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../accounts/accounts_store.dart';
 import '../l10n/l10n.dart';
+import '../notify/notify_providers.dart';
 import 'account_page.dart';
 import 'accounts_page.dart';
 import 'mailbox_page.dart';
@@ -16,6 +17,16 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    // New-mail notifications keep their phone-only copy of the accounts
+    // (and the language their words are in) up to date.
+    final language = Localizations.localeOf(context).languageCode;
+    ref.listen(accountsProvider, (_, next) {
+      if (next.value case final accounts?) {
+        ref
+            .read(newMailNotifyProvider.notifier)
+            .accountsChanged(accounts, language);
+      }
+    });
     final list = ref.watch(accountsProvider).value;
     if (list != null && list.isNotEmpty) return MailboxPage(accounts: list);
     return Scaffold(

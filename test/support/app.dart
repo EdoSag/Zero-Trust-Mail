@@ -13,6 +13,8 @@ import 'package:zerotrust_mail/app/mail_config.dart';
 import 'package:zerotrust_mail/compose/file_pick.dart';
 import 'package:zerotrust_mail/import/import_files.dart';
 import 'package:zerotrust_mail/l10n/l10n.dart';
+import 'package:zerotrust_mail/notify/notify_host.dart';
+import 'package:zerotrust_mail/notify/notify_providers.dart';
 import 'package:zerotrust_mail/sync/mail_service.dart';
 
 import 'fake_mail.dart';
@@ -109,6 +111,8 @@ Widget app(
   AttachmentPicker? picker,
   ImportFilePicker? importPicker,
   Map<String, FakeMailServer> servers = const {},
+  NotifyHost? notifyHost,
+  PreferencesStore? notifyStore,
 }) {
   final fake = server = mail ?? FakeMailServer();
   final store = InMemoryCredentialStore()..secrets.addAll(secrets);
@@ -124,6 +128,10 @@ Widget app(
             FakeBackend(servers[account.id] ?? fake, account, secret),
       ),
       attachmentFilesProvider.overrideWithValue(handed),
+      notifyStoreProvider.overrideWithValue(
+        notifyStore ?? InMemoryPreferencesStore(),
+      ),
+      if (notifyHost != null) notifyHostProvider.overrideWithValue(notifyHost),
       if (picker != null) attachmentPickerProvider.overrideWithValue(picker),
       if (importPicker != null)
         importFilePickerProvider.overrideWithValue(importPicker),
