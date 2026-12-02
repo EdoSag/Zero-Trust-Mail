@@ -142,6 +142,22 @@ void main() {
     expect(text.toLowerCase(), isNot(contains('bcc:')));
   });
 
+  test('a reply keeps its whole References line', () {
+    final m = em.MimeMessage.parseFromText(
+      'From: dana@example.com\r\n'
+      'Subject: Re: plans\r\n'
+      'Message-ID: <d1@example.com>\r\n'
+      'In-Reply-To: <parent@example.com>\r\n'
+      'References: <root@example.com>\r\n <parent@example.com>\r\n'
+      '\r\n'
+      'Hi\r\n',
+    )..uid = 3;
+    expect(summaryOf(m, 'Drafts').references, [
+      '<root@example.com>',
+      '<parent@example.com>',
+    ]);
+  });
+
   test('a draft keeps its Message-ID and Bcc', () {
     final text = mimeOf(
       const OutgoingMessage(

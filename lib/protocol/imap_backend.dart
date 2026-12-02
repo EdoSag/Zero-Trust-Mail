@@ -117,7 +117,10 @@ class ImapBackend implements MailBackend {
   Future<void> _queue = Future.value();
 
   static const _timeout = Duration(seconds: 30);
-  static const _listItems = '(UID FLAGS RFC822.SIZE ENVELOPE BODYSTRUCTURE)';
+  // References is not in the envelope; a draft or reply needs all of it.
+  static const _listItems =
+      '(UID FLAGS RFC822.SIZE ENVELOPE BODYSTRUCTURE '
+      'BODY.PEEK[HEADER.FIELDS (REFERENCES)])';
 
   /// Runs [task] after the calls before it, mapping every failure to a
   /// [MailException]. A dropped connection is opened again once.
@@ -687,6 +690,11 @@ MessageSummary summaryOf(em.MimeMessage m, String folderId) {
   final envelope = m.envelope;
   final from = envelope?.from ?? m.from ?? const <em.MailAddress>[];
   final inReplyTo = envelope?.inReplyTo ?? m.getHeaderValue('in-reply-to');
+  // The whole thread line, oldest first, ending with the one answered.
+  final references = _messageIds(m.getHeaderValue('references'));
+  for (final id in _messageIds(inReplyTo)) {
+    if (!references.contains(id)) references.add(id);
+  }
   return MessageSummary(
     id: '${m.uid}',
     folderId: folderId,
@@ -702,7 +710,7 @@ MessageSummary summaryOf(em.MimeMessage m, String folderId) {
         DateTime.fromMillisecondsSinceEpoch(0),
     messageIdHeader:
         envelope?.messageId ?? m.getHeaderValue('message-id')?.trim(),
-    references: _messageIds(inReplyTo),
+    references: references,
     seen: m.isSeen,
     flagged: m.isFlagged,
     answered: m.isAnswered,

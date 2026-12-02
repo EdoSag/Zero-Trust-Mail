@@ -636,14 +636,16 @@ Future<void> openDraft(
   final l = context.l10n;
   MessageBody body;
   try {
-    body =
-        await ref
-            .read(mailCacheProvider)
-            .body(folder.accountId, folder.folderId, m.id) ??
-        await (await ref.read(mailBackendsProvider).of(folder.accountId)).body(
-          folder.folderId,
-          m.id,
-        );
+    final cache = ref.read(mailCacheProvider);
+    final cached = await cache.body(folder.accountId, folder.folderId, m.id);
+    if (cached != null) {
+      body = cached;
+    } else {
+      body = await (await ref.read(mailBackendsProvider).of(folder.accountId))
+          .body(folder.folderId, m.id);
+      // Kept, so the draft opens offline next time too.
+      await cache.putBody(folder.accountId, folder.folderId, m.id, body);
+    }
   } catch (_) {
     if (context.mounted) showSnack(context, l.bodyFailed);
     return;
