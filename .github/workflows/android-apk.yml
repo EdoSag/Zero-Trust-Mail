@@ -161,6 +161,22 @@ jobs:
             echo "APK=$APK"
           } >> "$GITHUB_ENV"
 
+      - name: Check R8 kept what is made by name
+        # 0.9.0 crashed on launch: R8 removed the constructor Room uses to
+        # open WorkManager's database. Fails the build if that comes back.
+        run: |
+          set -e
+          ANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          "$ANALYZER" dex packages --defined-only "$APK" > dex.txt
+          for want in 'androidx.work.impl.WorkDatabase_Impl.*<init>' \
+                      'dev.sagron.zerotrustmail.MailCheckWorker.*<init>'; do
+            if ! grep -Eq "$want" dex.txt; then
+              echo "::error::Missing from the release APK: $want"
+              exit 1
+            fi
+          done
+          echo "Release APK keeps WorkManager's database and the mail check."
+
       - name: Build the Google Play bundle
         # Google Play takes an .aab, not an .apk. Built for releases (and
         # manual runs) only, so pull request checks stay fast. It has the same

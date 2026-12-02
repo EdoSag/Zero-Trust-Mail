@@ -66,6 +66,8 @@ android {
                 signingConfigs.getByName("release")
             else
                 signingConfigs.getByName("debug")
+            // Keep rules for classes made by name (WorkManager's database).
+            proguardFiles("proguard-rules.pro")
         }
     }
 }
