@@ -300,4 +300,91 @@ void main() {
     expect(find.text('קובץ מצורף אחד'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a refused move puts the message back', (tester) async {
+    await openHome(tester);
+    server.failWith = MailFailure.server;
+    await tester.drag(find.text('Lunch on Friday?'), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Lunch on Friday?'), findsOneWidget);
+    expect(
+      find.text('The mail server had a problem. Pull down to try again.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a refused star is taken back', (tester) async {
+    await openHome(tester);
+    await tester.tap(find.text('Lunch on Friday?'));
+    await tester.pumpAndSettle();
+    server.failWith = MailFailure.offline;
+    await tester.tap(find.byTooltip('Star'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Star'), findsOneWidget);
+  });
+
+  testWidgets('older pages continue from the lowest UID, not the last row', (
+    tester,
+  ) async {
+    final mail = FakeMailServer();
+    // UIDs 100..149; the newest arrival carries the oldest date.
+    for (var i = 0; i < 50; i++) {
+      mail.add(
+        'INBOX',
+        from: 'n$i@example.com',
+        subject: 'Message $i',
+        seen: true,
+        date: i == 49
+            ? DateTime(2020, 1, 1)
+            : DateTime(2026, 11, 1).add(Duration(hours: i)),
+      );
+    }
+    await openHome(tester, mail: mail);
+    await tester.scrollUntilVisible(
+      find.text('Load older messages'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Load older messages'));
+    await tester.pumpAndSettle();
+    expect(server.calls, contains('older INBOX 100'));
+  });
+
+  testWidgets('an empty inbox can be pulled to check for mail', (tester) async {
+    await openHome(tester, mail: FakeMailServer());
+    expect(find.text('No messages here'), findsOneWidget);
+    server.add('INBOX', from: 'new@example.com', subject: 'Just arrived');
+    await tester.fling(
+      find.text('No messages here'),
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Just arrived'), findsOneWidget);
+  });
+
+  testWidgets('archiving a row keeps the way to older messages', (
+    tester,
+  ) async {
+    final mail = FakeMailServer();
+    for (var i = 0; i < 50; i++) {
+      mail.add(
+        'INBOX',
+        from: 'n$i@example.com',
+        subject: 'Message $i',
+        seen: true,
+        date: DateTime(2026, 11, 1).add(Duration(hours: i)),
+      );
+    }
+    await openHome(tester, mail: mail);
+    await tester.drag(find.text('Message 49'), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Message 49'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Load older messages'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Load older messages'), findsOneWidget);
+  });
 }

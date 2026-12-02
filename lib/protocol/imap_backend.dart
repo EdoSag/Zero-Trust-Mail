@@ -40,17 +40,28 @@ class ImapWindow {
   }
 
   /// UIDs this window had that [now] doesn't, within the range [now]
-  /// covers. Older UIDs scrolled out of the window are not called removed.
-  List<int> removedIn(ImapWindow now) {
+  /// covers. Older UIDs scrolled out of the window are not called removed,
+  /// unless [now] holds the whole folder ([complete]).
+  List<int> removedIn(ImapWindow now, {bool complete = false}) {
     if (now.uidValidity != uidValidity) return const [];
     final present = now.uids.toSet();
-    final lowest = now.uids.isEmpty
+    final lowest = complete || now.uids.isEmpty
         ? null
         : now.uids.reduce((a, b) => a < b ? a : b);
     return [
       for (final uid in uids)
         if (!present.contains(uid) && (lowest == null || uid >= lowest)) uid,
     ];
+  }
+
+  /// Whether [now], a full window, starts above everything this one had:
+  /// more mail arrived than one window holds, so the messages in between
+  /// were never fetched and the cached list has a hole.
+  bool leavesGapTo(ImapWindow now) {
+    if (uids.isEmpty || now.uids.isEmpty) return false;
+    final highest = uids.reduce((a, b) => a > b ? a : b);
+    final lowest = now.uids.reduce((a, b) => a < b ? a : b);
+    return lowest > highest;
   }
 }
 
@@ -301,13 +312,21 @@ class ImapBackend implements MailBackend {
     final now = ImapWindow(validity, [
       for (final m in messages) int.parse(m.id),
     ]);
-    final resync = before == null || before.uidValidity != validity;
+    // The window covers the whole folder.
+    final complete = exists <= limit;
+    final resync =
+        before == null ||
+        before.uidValidity != validity ||
+        (!complete && before.leavesGapTo(now));
     return FolderChanges(
       state: now.encode(),
       upserted: messages,
       removedIds: resync
           ? const []
-          : [for (final uid in before.removedIn(now)) '$uid'],
+          : [
+              for (final uid in before.removedIn(now, complete: complete))
+                '$uid',
+            ],
       resync: resync,
     );
   });

@@ -52,7 +52,7 @@ class MailBackends {
     if (secret == null || secret.isEmpty) {
       throw const MailException(MailFailure.signIn, 'No password');
     }
-    // The secret is part of the fingerprint only as its length and hash,
+    // The secret is part of the fingerprint only as a hash,
     // which never leave this object.
     final fingerprint = '${account.toJson()}#${secret.hashCode}';
     final open = _open[accountId];
@@ -182,6 +182,8 @@ class FolderView {
     this.failure,
     this.loaded = false,
     this.noOlder = false,
+    this.restored = 0,
+    this.mayHaveOlder = false,
   });
 
   final List<MessageSummary> messages;
@@ -199,6 +201,14 @@ class FolderView {
   /// Nothing older left on the server.
   final bool noOlder;
 
+  /// The server sent a full page, so older messages may exist. Unlike the
+  /// number of rows, archiving a row doesn't change it.
+  final bool mayHaveOlder;
+
+  /// How many times a swiped-away row came back because the server refused
+  /// the move. Part of the swipe's key, so the row can be swiped again.
+  final int restored;
+
   FolderView copyWith({
     List<MessageSummary>? messages,
     bool? loading,
@@ -207,6 +217,8 @@ class FolderView {
     bool clearFailure = false,
     bool? loaded,
     bool? noOlder,
+    int? restored,
+    bool? mayHaveOlder,
   }) => FolderView(
     messages: messages ?? this.messages,
     loading: loading ?? this.loading,
@@ -214,6 +226,8 @@ class FolderView {
     failure: clearFailure ? null : failure ?? this.failure,
     loaded: loaded ?? this.loaded,
     noOlder: noOlder ?? this.noOlder,
+    restored: restored ?? this.restored,
+    mayHaveOlder: mayHaveOlder ?? this.mayHaveOlder,
   );
 }
 
@@ -269,13 +283,19 @@ class FolderNotifier extends Notifier<FolderView> {
         limit: pageSize,
       );
       await _cache.applyChanges(_accountId, _folderId, changes);
-      final messages = await _cached(state.messages.length);
+      final messages = await _cached(
+        changes.resync ? pageSize : state.messages.length,
+      );
       if (!ref.mounted) return;
+      final full = changes.upserted.length >= pageSize;
       state = state.copyWith(
         messages: messages,
         loading: false,
         loaded: true,
         clearFailure: true,
+        // A fresh start pages back from the new window again.
+        mayHaveOlder: changes.resync ? full : state.mayHaveOlder || full,
+        noOlder: changes.resync ? false : null,
       );
     } catch (e) {
       if (!ref.mounted) return;
@@ -292,7 +312,7 @@ class FolderNotifier extends Notifier<FolderView> {
       final backend = await _backend;
       final older = await backend.older(
         _folderId,
-        beforeId: current.last.id,
+        beforeId: _oldestId(current),
         limit: pageSize,
       );
       await _apply(upserted: older);
@@ -308,6 +328,19 @@ class FolderNotifier extends Notifier<FolderView> {
       if (!ref.mounted) return;
       state = state.copyWith(loadingOlder: false, failure: _failureOf(e));
     }
+  }
+
+  /// Where to continue paging back. The list is sorted by date, which
+  /// need not follow arrival order; IMAP UIDs do, so the lowest one is the
+  /// cursor. Ids that aren't numbers (JMAP) fall back to the last row.
+  static String _oldestId(List<MessageSummary> messages) {
+    int? lowest;
+    for (final m in messages) {
+      final uid = int.tryParse(m.id);
+      if (uid == null) return messages.last.id;
+      if (lowest == null || uid < lowest) lowest = uid;
+    }
+    return '$lowest';
   }
 
   /// Writes to the phone's copy without changing the sync marker.
@@ -333,8 +366,9 @@ class FolderNotifier extends Notifier<FolderView> {
   }
 
   /// Changes the phone's copy first, so the screen answers at once, then
-  /// the server. If the server refuses, the next refresh puts it back.
+  /// the server. If the server refuses, the [original] rows are put back.
   Future<void> _change(
+    List<MessageSummary> original,
     List<MessageSummary> changed,
     Future<void> Function(MailBackend backend) remote,
   ) async {
@@ -344,26 +378,31 @@ class FolderNotifier extends Notifier<FolderView> {
       await remote(await _backend);
     } catch (e) {
       if (!ref.mounted) return;
-      state = state.copyWith(failure: _failureOf(e));
-      unawaited(refresh());
+      await _apply(upserted: original);
+      await _showChanged();
+      if (ref.mounted) state = state.copyWith(failure: _failureOf(e));
     }
   }
 
   Future<void> setSeen(List<MessageSummary> messages, bool seen) {
-    final changed = [
+    final original = [
       for (final m in messages)
-        if (m.seen != seen) m.copyWith(seen: seen),
+        if (m.seen != seen) m,
     ];
-    if (changed.isEmpty) return Future.value();
+    if (original.isEmpty) return Future.value();
+    final changed = [for (final m in original) m.copyWith(seen: seen)];
     return _change(
+      original,
       changed,
       (b) => b.setSeen(_folderId, [for (final m in changed) m.id], seen),
     );
   }
 
-  Future<void> setFlagged(MessageSummary message, bool flagged) => _change([
-    message.copyWith(flagged: flagged),
-  ], (b) => b.setFlagged(_folderId, [message.id], flagged));
+  Future<void> setFlagged(MessageSummary message, bool flagged) => _change(
+    [message],
+    [message.copyWith(flagged: flagged)],
+    (b) => b.setFlagged(_folderId, [message.id], flagged),
+  );
 
   /// Moves [message] to [toFolderId]; with null, deletes it for good.
   Future<void> moveOrDelete(MessageSummary message, String? toFolderId) async {
@@ -387,8 +426,15 @@ class FolderNotifier extends Notifier<FolderView> {
       }
     } catch (e) {
       if (!ref.mounted) return;
-      state = state.copyWith(failure: _failureOf(e));
-      unawaited(refresh());
+      // Still on the server: back on the list, wherever it was paged in.
+      await _apply(upserted: [message]);
+      await _showChanged();
+      if (ref.mounted) {
+        state = state.copyWith(
+          failure: _failureOf(e),
+          restored: state.restored + 1,
+        );
+      }
     }
   }
 }
@@ -412,15 +458,15 @@ class MessageRef {
 }
 
 /// A message's text and attachment list: the phone's copy, or the server's.
-final messageBodyProvider = FutureProvider.family<MessageBody, MessageRef>((
-  ref,
-  m,
-) async {
-  final cache = ref.read(mailCacheProvider);
-  final cached = await cache.body(m.accountId, m.folderId, m.id);
-  if (cached != null) return cached;
-  final backend = await ref.read(mailBackendsProvider).of(m.accountId);
-  final body = await backend.body(m.folderId, m.id);
-  await cache.putBody(m.accountId, m.folderId, m.id, body);
-  return body;
-});
+/// Dropped when no screen shows it, so a renumbered folder (new UID
+/// validity) never shows an old body under a reused id.
+final messageBodyProvider = FutureProvider.autoDispose
+    .family<MessageBody, MessageRef>((ref, m) async {
+      final cache = ref.read(mailCacheProvider);
+      final cached = await cache.body(m.accountId, m.folderId, m.id);
+      if (cached != null) return cached;
+      final backend = await ref.read(mailBackendsProvider).of(m.accountId);
+      final body = await backend.body(m.folderId, m.id);
+      await cache.putBody(m.accountId, m.folderId, m.id, body);
+      return body;
+    });
