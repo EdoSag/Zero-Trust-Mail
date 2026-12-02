@@ -30,6 +30,15 @@ class FakeMailServer {
   /// Messages sent, in order.
   final sent = <OutgoingMessage>[];
 
+  /// Messages copied in (import), in order, with their folder.
+  final appended = <(String, RawMessage)>[];
+
+  /// Message-IDs the server refuses to take in.
+  final refuse = <String>{};
+
+  /// UIDVALIDITY of every folder.
+  int generation = 1;
+
   int _nextUid = 100;
 
   MessageSummary add(
@@ -46,6 +55,7 @@ class FakeMailServer {
     bool flagged = false,
     String? text,
     String? html,
+    bool answered = false,
     List<AttachmentInfo> attachments = const [],
   }) {
     final id = '${_nextUid++}';
@@ -61,6 +71,7 @@ class FakeMailServer {
       date: date ?? DateTime(2026, 11, 30, 9, 15),
       seen: seen,
       flagged: flagged,
+      answered: answered,
       hasAttachments: attachments.isNotEmpty,
     );
     messages.putIfAbsent(folderId, () => []).add(m);
@@ -206,6 +217,88 @@ class FakeBackend implements MailBackend {
     _check();
     server.calls.add('send');
     server.sent.add(message);
+  }
+
+  @override
+  Future<FolderIds> allIds(String folderId) async {
+    _check();
+    final ids = server.inFolder(folderId).map((m) => int.parse(m.id)).toList()
+      ..sort();
+    return (generation: server.generation, ids: [for (final i in ids) '$i']);
+  }
+
+  @override
+  Future<Map<String, String>> messageIdHeaders(String folderId) async {
+    _check();
+    return {
+      for (final m in server.inFolder(folderId))
+        if (m.messageIdHeader != null) m.id: m.messageIdHeader!,
+    };
+  }
+
+  @override
+  Future<List<RawMessage>> raw(String folderId, List<String> ids) async {
+    _check();
+    server.calls.add('raw $folderId ${ids.join(',')}');
+    return [
+      for (final m in server.inFolder(folderId))
+        if (ids.contains(m.id))
+          RawMessage(
+            id: m.id,
+            bytes: Uint8List.fromList(
+              utf8.encode(
+                '${m.messageIdHeader == null ? '' : 'Message-ID: ${m.messageIdHeader}\r\n'}'
+                'Subject: ${m.subject}\r\n\r\nbody\r\n',
+              ),
+            ),
+            date: m.date,
+            messageIdHeader: m.messageIdHeader,
+            seen: m.seen,
+            flagged: m.flagged,
+            answered: m.answered,
+          ),
+    ];
+  }
+
+  @override
+  Future<void> appendRaw(String folderId, RawMessage message) async {
+    _check();
+    if (server.refuse.contains(message.messageIdHeader)) {
+      throw const MailException(MailFailure.server, 'message too big');
+    }
+    server.appended.add((folderId, message));
+    final text = utf8.decode(message.bytes, allowMalformed: true);
+    final subject = RegExp(
+      r'^Subject: (.*)\r$',
+      multiLine: true,
+    ).firstMatch(text)?[1];
+    final id = '${server._nextUid++}';
+    server.messages
+        .putIfAbsent(folderId, () => [])
+        .add(
+          MessageSummary(
+            id: id,
+            folderId: folderId,
+            from: const MailAddress('someone@example.com'),
+            subject: subject ?? '',
+            date: message.date ?? DateTime(2026),
+            messageIdHeader: message.messageIdHeader,
+            seen: message.seen,
+            flagged: message.flagged,
+          ),
+        );
+  }
+
+  @override
+  Future<MailFolder> createFolder(String name, {String? parentId}) async {
+    _check();
+    final path = parentId == null ? name : '$parentId/$name';
+    final existing = server.folders.where((f) => f.id == path).firstOrNull;
+    if (existing != null) return existing;
+    server.calls.add('create $path');
+    final folder = MailFolder(id: path, name: name, parentId: parentId);
+    server.folders.add(folder);
+    return folder;
   }
 
   @override

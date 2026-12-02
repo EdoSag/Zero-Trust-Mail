@@ -702,6 +702,156 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Date'**
   String get dateLabel;
+
+  /// No description provided for @importMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Import mail'**
+  String get importMail;
+
+  /// No description provided for @importInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Into'**
+  String get importInto;
+
+  /// No description provided for @importFromAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'From another account'**
+  String get importFromAccount;
+
+  /// No description provided for @importNeedTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the account you\'re moving from in Mail accounts, then copy its mail here.'**
+  String get importNeedTwo;
+
+  /// No description provided for @importFoldersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All mail is copied last, into Archive, and only with what no other folder has (in Gmail, your archived mail). Spam and Trash are left out unless you tick them.'**
+  String get importFoldersHint;
+
+  /// No description provided for @importStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start import'**
+  String get importStart;
+
+  /// No description provided for @importNoFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one folder.'**
+  String get importNoFolders;
+
+  /// No description provided for @importOutlook.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlook.com and Hotmail need Microsoft sign-in, which isn\'t ready yet.'**
+  String get importOutlook;
+
+  /// No description provided for @importFromFile.
+  ///
+  /// In en, this message translates to:
+  /// **'From a file'**
+  String get importFromFile;
+
+  /// No description provided for @importFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Takeout gives your Gmail as an .mbox file: its labels become folders, and read and starred marks are kept. Other .mbox and .eml files go to a folder called {folder}.'**
+  String importFileHint(String folder);
+
+  /// No description provided for @importedFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get importedFolder;
+
+  /// No description provided for @importChooseFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose .mbox or .eml files'**
+  String get importChooseFiles;
+
+  /// No description provided for @importKeepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep ZT Mail open while it copies. If it stops, start the same import again: it carries on where it stopped and never copies a message twice.'**
+  String get importKeepOpen;
+
+  /// No description provided for @importPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting ready…'**
+  String get importPreparing;
+
+  /// No description provided for @importRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing…'**
+  String get importRunning;
+
+  /// No description provided for @importPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused. Start the same import again to carry on.'**
+  String get importPaused;
+
+  /// No description provided for @importDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Import finished'**
+  String get importDone;
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import stopped'**
+  String get importFailed;
+
+  /// No description provided for @importFailOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Start the same import again to carry on.'**
+  String get importFailOffline;
+
+  /// No description provided for @importFailSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'A server refused the password. Check Mail accounts, then start it again.'**
+  String get importFailSignIn;
+
+  /// No description provided for @importFailCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'A server\'s security certificate can\'t be trusted.'**
+  String get importFailCertificate;
+
+  /// No description provided for @importFailServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server had a problem. {detail}'**
+  String importFailServer(String detail);
+
+  /// No description provided for @importCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{copied} copied · {skipped} already there or left out · {failed} refused by the server'**
+  String importCounts(String copied, String skipped, String failed);
+
+  /// No description provided for @importPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get importPause;
+
+  /// No description provided for @importClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get importClose;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

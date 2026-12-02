@@ -340,4 +340,91 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get dateLabel => 'תאריך';
+
+  @override
+  String get importMail => 'ייבוא דואר';
+
+  @override
+  String get importInto => 'אל';
+
+  @override
+  String get importFromAccount => 'מחשבון אחר';
+
+  @override
+  String get importNeedTwo =>
+      'צריך להוסיף בחשבונות הדואר את החשבון שעוברים ממנו, ואז להעתיק את הדואר שלו לכאן.';
+
+  @override
+  String get importFoldersHint =>
+      '\"כל הדואר\" מועתק אחרון, לארכיון, ורק עם מה שאין בשום תיקייה אחרת (ב-Gmail, הדואר שהעברתם לארכיון). ספאם ואשפה לא מועתקים אלא אם מסמנים אותם.';
+
+  @override
+  String get importStart => 'התחלת ייבוא';
+
+  @override
+  String get importNoFolders => 'צריך לבחור לפחות תיקייה אחת.';
+
+  @override
+  String get importOutlook =>
+      'חשבונות Outlook.com ו-Hotmail צריכים כניסה של Microsoft, שעוד לא מוכנה.';
+
+  @override
+  String get importFromFile => 'מקובץ';
+
+  @override
+  String importFileHint(String folder) {
+    return 'Google Takeout נותן את ה-Gmail כקובץ ‎.mbox: התוויות הופכות לתיקיות, וסימוני נקרא וכוכב נשמרים. קבצי ‎.mbox ו-‎.eml אחרים נכנסים לתיקייה בשם $folder.';
+  }
+
+  @override
+  String get importedFolder => 'מיובא';
+
+  @override
+  String get importChooseFiles => 'בחירת קבצי ‎.mbox או ‎.eml';
+
+  @override
+  String get importKeepOpen =>
+      'צריך להשאיר את ZT Mail פתוחה בזמן ההעתקה. אם היא נעצרת, מתחילים שוב את אותו ייבוא: הוא ממשיך מאיפה שנעצר ואף פעם לא מעתיק הודעה פעמיים.';
+
+  @override
+  String get importPreparing => 'מתכוננים…';
+
+  @override
+  String get importRunning => 'מייבאים…';
+
+  @override
+  String get importPaused => 'מושהה. כדי להמשיך מתחילים שוב את אותו ייבוא.';
+
+  @override
+  String get importDone => 'הייבוא הסתיים';
+
+  @override
+  String get importFailed => 'הייבוא נעצר';
+
+  @override
+  String get importFailOffline =>
+      'אין חיבור. כדי להמשיך מתחילים שוב את אותו ייבוא.';
+
+  @override
+  String get importFailSignIn =>
+      'שרת דחה את הסיסמה. כדאי לבדוק את חשבונות הדואר ולהתחיל שוב.';
+
+  @override
+  String get importFailCertificate => 'אי אפשר לסמוך על אישור האבטחה של שרת.';
+
+  @override
+  String importFailServer(String detail) {
+    return 'לשרת הייתה בעיה. $detail';
+  }
+
+  @override
+  String importCounts(String copied, String skipped, String failed) {
+    return '$copied הועתקו · $skipped כבר היו או לא הועתקו · $failed נדחו על ידי השרת';
+  }
+
+  @override
+  String get importPause => 'השהיה';
+
+  @override
+  String get importClose => 'סגירה';
 }

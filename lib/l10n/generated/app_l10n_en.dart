@@ -342,4 +342,92 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get dateLabel => 'Date';
+
+  @override
+  String get importMail => 'Import mail';
+
+  @override
+  String get importInto => 'Into';
+
+  @override
+  String get importFromAccount => 'From another account';
+
+  @override
+  String get importNeedTwo =>
+      'Add the account you\'re moving from in Mail accounts, then copy its mail here.';
+
+  @override
+  String get importFoldersHint =>
+      'All mail is copied last, into Archive, and only with what no other folder has (in Gmail, your archived mail). Spam and Trash are left out unless you tick them.';
+
+  @override
+  String get importStart => 'Start import';
+
+  @override
+  String get importNoFolders => 'Pick at least one folder.';
+
+  @override
+  String get importOutlook =>
+      'Outlook.com and Hotmail need Microsoft sign-in, which isn\'t ready yet.';
+
+  @override
+  String get importFromFile => 'From a file';
+
+  @override
+  String importFileHint(String folder) {
+    return 'Google Takeout gives your Gmail as an .mbox file: its labels become folders, and read and starred marks are kept. Other .mbox and .eml files go to a folder called $folder.';
+  }
+
+  @override
+  String get importedFolder => 'Imported';
+
+  @override
+  String get importChooseFiles => 'Choose .mbox or .eml files';
+
+  @override
+  String get importKeepOpen =>
+      'Keep ZT Mail open while it copies. If it stops, start the same import again: it carries on where it stopped and never copies a message twice.';
+
+  @override
+  String get importPreparing => 'Getting ready…';
+
+  @override
+  String get importRunning => 'Importing…';
+
+  @override
+  String get importPaused => 'Paused. Start the same import again to carry on.';
+
+  @override
+  String get importDone => 'Import finished';
+
+  @override
+  String get importFailed => 'Import stopped';
+
+  @override
+  String get importFailOffline =>
+      'No connection. Start the same import again to carry on.';
+
+  @override
+  String get importFailSignIn =>
+      'A server refused the password. Check Mail accounts, then start it again.';
+
+  @override
+  String get importFailCertificate =>
+      'A server\'s security certificate can\'t be trusted.';
+
+  @override
+  String importFailServer(String detail) {
+    return 'The server had a problem. $detail';
+  }
+
+  @override
+  String importCounts(String copied, String skipped, String failed) {
+    return '$copied copied · $skipped already there or left out · $failed refused by the server';
+  }
+
+  @override
+  String get importPause => 'Pause';
+
+  @override
+  String get importClose => 'Close';
 }

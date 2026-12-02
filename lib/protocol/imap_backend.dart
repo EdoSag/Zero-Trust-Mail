@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:enough_mail/enough_mail.dart' as em;
@@ -498,6 +499,91 @@ class ImapBackend implements MailBackend {
   }
 
   @override
+  Future<FolderIds> allIds(String folderId) => _run((client) async {
+    final box = await _reselect(client, folderId);
+    if (box.messagesExists == 0) {
+      return (generation: box.uidValidity ?? 0, ids: const <String>[]);
+    }
+    final search = await client.uidSearchMessages(searchCriteria: 'ALL');
+    final uids = search.matchingSequence?.toList() ?? <int>[];
+    uids.sort();
+    return (
+      generation: box.uidValidity ?? 0,
+      ids: [for (final u in uids) '$u'],
+    );
+  });
+
+  @override
+  Future<Map<String, String>> messageIdHeaders(String folderId) =>
+      _run((client) async {
+        final box = await _reselect(client, folderId);
+        final exists = box.messagesExists;
+        final ids = <String, String>{};
+        // In slices, so a folder of 100,000 messages never comes as one reply.
+        const slice = 2000;
+        for (var start = 1; start <= exists; start += slice) {
+          final end = start + slice - 1 < exists ? start + slice - 1 : exists;
+          final result = await client.fetchMessagesByCriteria(
+            '$start:$end (UID BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])',
+            responseTimeout: const Duration(minutes: 2),
+          );
+          for (final m in result.messages) {
+            final id = messageIdOf(m.getHeaderValue('message-id'));
+            if (id != null && m.uid != null) ids['${m.uid}'] = id;
+          }
+        }
+        return ids;
+      });
+
+  @override
+  Future<List<RawMessage>> raw(String folderId, List<String> ids) =>
+      _run((client) async {
+        if (ids.isEmpty) return const <RawMessage>[];
+        await _select(client, folderId);
+        final result = await client.uidFetchMessages(
+          _sequence(ids),
+          '(UID FLAGS INTERNALDATE BODY.PEEK[])',
+          responseTimeout: const Duration(minutes: 3),
+        );
+        return [
+          for (final m in result.messages)
+            if (m.uid != null) rawOf(m),
+        ];
+      });
+
+  @override
+  Future<void> appendRaw(String folderId, RawMessage message) =>
+      _run((client) async {
+        await client.appendMessageBytes(
+          message.bytes,
+          targetMailboxPath: folderId,
+          flags: [
+            if (message.seen) em.MessageFlags.seen,
+            if (message.flagged) em.MessageFlags.flagged,
+            if (message.answered) em.MessageFlags.answered,
+          ],
+          internalDate: message.date,
+          responseTimeout: const Duration(minutes: 3),
+        );
+        // The selected folder's counts are stale after an append into it.
+        if (_selectedPath == folderId) {
+          _selectedPath = null;
+          _selected = null;
+        }
+      });
+
+  @override
+  Future<MailFolder> createFolder(String name, {String? parentId}) =>
+      _run((client) async {
+        final boxes = await client.listMailboxes(recursive: true);
+        final separator = client.serverInfo.pathSeparator ?? '/';
+        final path = parentId == null ? name : '$parentId$separator$name';
+        final existing = boxes.where((b) => b.path == path).firstOrNull;
+        if (existing == null) await client.createMailbox(path);
+        return MailFolder(id: path, name: name, parentId: parentId);
+      });
+
+  @override
   Future<void> close() async {
     await _queue;
     final client = _client;
@@ -554,6 +640,56 @@ MessageSummary summaryOf(em.MimeMessage m, String folderId) {
     answered: m.isAnswered,
     hasAttachments: m.body != null && m.hasAttachments(),
     size: m.size ?? 0,
+  );
+}
+
+/// The `<id@host>` in a Message-ID header, or null.
+String? messageIdOf(String? header) {
+  final ids = _messageIds(header);
+  return ids.isEmpty ? null : ids.first;
+}
+
+const _months = [
+  'jan', 'feb', 'mar', 'apr', 'may', 'jun', //
+  'jul', 'aug', 'sep', 'oct', 'nov', 'dec',
+];
+
+/// An IMAP INTERNALDATE, like `17-Jul-1996 02:44:25 -0700`.
+@visibleForTesting
+DateTime? internalDateOf(String? text) {
+  final m = RegExp(
+    r'^\s*(\d{1,2})-([A-Za-z]{3})-(\d{4}) (\d{2}):(\d{2}):(\d{2}) ([+-])(\d{2})(\d{2})',
+  ).firstMatch(text ?? '');
+  if (m == null) return null;
+  final month = _months.indexOf(m[2]!.toLowerCase()) + 1;
+  if (month == 0) return null;
+  final local = DateTime.utc(
+    int.parse(m[3]!),
+    month,
+    int.parse(m[1]!),
+    int.parse(m[4]!),
+    int.parse(m[5]!),
+    int.parse(m[6]!),
+  );
+  final offset = Duration(hours: int.parse(m[8]!), minutes: int.parse(m[9]!));
+  return m[7] == '+' ? local.subtract(offset) : local.add(offset);
+}
+
+/// A fetched full message, as it is stored, for copying.
+@visibleForTesting
+RawMessage rawOf(em.MimeMessage m) {
+  final data = m.mimeData;
+  final bytes = data is em.BinaryMimeData
+      ? data.data
+      : Uint8List.fromList(utf8.encode(m.renderMessage()));
+  return RawMessage(
+    id: '${m.uid}',
+    bytes: bytes,
+    date: internalDateOf(m.internalDate) ?? m.decodeDate(),
+    messageIdHeader: messageIdOf(m.getHeaderValue('message-id')),
+    seen: m.isSeen,
+    flagged: m.isFlagged,
+    answered: m.isAnswered,
   );
 }
 

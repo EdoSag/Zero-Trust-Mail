@@ -10,6 +10,8 @@ import 'account_page.dart';
 import 'accounts_page.dart';
 import 'common.dart';
 import 'compose_page.dart';
+import 'import_page.dart';
+import '../import/importer.dart';
 import 'message_page.dart';
 import 'settings_page.dart';
 
@@ -211,6 +213,7 @@ class _MailDrawer extends ConsumerWidget {
                   );
               },
             ),
+            _ImportTile(),
             ListTile(
               leading: const Icon(Icons.settings_outlined),
               title: Text(l.settings),
@@ -584,6 +587,32 @@ class MessageTile extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// "Import mail", with the progress while an import runs.
+class _ImportTile extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final status = ref.watch(importProvider);
+    final fraction = status?.fraction;
+    return ListTile(
+      leading: const Icon(Icons.move_to_inbox_outlined),
+      title: Text(l.importMail),
+      subtitle: status != null && status.running
+          ? Text(
+              fraction == null
+                  ? l.importRunning
+                  : '${l.importRunning} ${(fraction * 100).floor()}%',
+            )
+          : null,
+      onTap: () {
+        Navigator.of(context)
+          ..pop()
+          ..push(MaterialPageRoute<void>(builder: (_) => const ImportPage()));
+      },
     );
   }
 }

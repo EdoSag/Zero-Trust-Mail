@@ -200,6 +200,36 @@ class OutgoingAttachment {
   final Uint8List bytes;
 }
 
+/// A whole message as the server stores it, for copying it elsewhere.
+class RawMessage {
+  const RawMessage({
+    required this.id,
+    required this.bytes,
+    this.date,
+    this.messageIdHeader,
+    this.seen = false,
+    this.flagged = false,
+    this.answered = false,
+  });
+
+  /// The id in the folder it came from; empty for mail from a file.
+  final String id;
+
+  /// The full message source (RFC 5322), never re-encoded.
+  final Uint8List bytes;
+
+  /// When it arrived; the copy keeps this date.
+  final DateTime? date;
+  final String? messageIdHeader;
+  final bool seen;
+  final bool flagged;
+  final bool answered;
+}
+
+/// Every message id in a folder, oldest first, with the folder's numbering
+/// generation (IMAP UIDVALIDITY): ids only compare within one generation.
+typedef FolderIds = ({int generation, List<String> ids});
+
 /// Why a mail server call failed, in terms the app can act on.
 enum MailFailure {
   /// No connection, or the server didn't answer. Try again later.
@@ -271,6 +301,25 @@ abstract interface class MailBackend {
   /// Sends [message] and stores a copy in the Sent folder when the server
   /// doesn't do that itself.
   Future<void> send(OutgoingMessage message);
+
+  // Copying mail between accounts and from files (import).
+
+  /// Every message in [folderId].
+  Future<FolderIds> allIds(String folderId);
+
+  /// The Message-ID header of each message in [folderId], by id: to skip
+  /// mail already copied, before downloading it.
+  Future<Map<String, String>> messageIdHeaders(String folderId);
+
+  /// The full source of [ids] in [folderId].
+  Future<List<RawMessage>> raw(String folderId, List<String> ids);
+
+  /// Adds [message] to [folderId] with its date and flags.
+  Future<void> appendRaw(String folderId, RawMessage message);
+
+  /// Creates a folder called [name] (under [parentId], when given), or
+  /// returns the one that already has that name.
+  Future<MailFolder> createFolder(String name, {String? parentId});
 
   Future<void> close();
 }
