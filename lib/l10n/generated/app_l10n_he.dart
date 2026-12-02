@@ -433,4 +433,21 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get draftNotSaved => 'הטיוטה לא נשמרה';
+
+  @override
+  String get saveAttachment => 'שמירה בטלפון';
+
+  @override
+  String get attachmentSaved => 'נשמר';
+
+  @override
+  String get attachmentNoApp =>
+      'אין בטלפון אפליקציה שפותחת קובץ מהסוג הזה. אפשר לשמור אותו במקום.';
+
+  @override
+  String get attachmentOpenFailed => 'לא ניתן לפתוח את הקובץ.';
+
+  @override
+  String get attachmentDownloadFailed =>
+      'לא ניתן להוריד את הקובץ. כדאי לבדוק את החיבור ולנסות שוב.';
 }

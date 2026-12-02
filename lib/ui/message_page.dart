@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../accounts/accounts_store.dart';
+import '../attachments/attachment_files.dart';
 import '../compose/draft.dart';
 import '../l10n/l10n.dart';
 import '../protocol/mail_backend.dart';
@@ -36,6 +38,63 @@ class MessagePage extends ConsumerStatefulWidget {
 class _MessagePageState extends ConsumerState<MessagePage> {
   FolderNotifier get _folder =>
       ref.read(folderProvider(widget.folder).notifier);
+
+  /// Attachments being downloaded now, by part id.
+  final _busy = <String>{};
+
+  /// Downloads [a] and hands it to [use]; says so when it fails.
+  Future<void> _withFile(
+    AttachmentInfo a,
+    Future<void> Function(Uint8List bytes) use,
+  ) async {
+    if (_busy.contains(a.partId)) return;
+    final l = context.l10n;
+    setState(() => _busy.add(a.partId));
+    Uint8List? bytes;
+    try {
+      final backend = await ref
+          .read(mailBackendsProvider)
+          .of(widget.folder.accountId);
+      bytes = await backend.attachment(
+        widget.folder.folderId,
+        widget.message.id,
+        a.partId,
+      );
+    } catch (_) {
+      if (mounted) showSnack(context, l.attachmentDownloadFailed);
+    } finally {
+      if (mounted) setState(() => _busy.remove(a.partId));
+    }
+    if (bytes != null && mounted) await use(bytes);
+  }
+
+  Future<void> _open(AttachmentInfo a) => _withFile(a, (bytes) async {
+    final l = context.l10n;
+    final outcome = await ref
+        .read(attachmentFilesProvider)
+        .open(a.fileName, a.mimeType, bytes);
+    if (!mounted) return;
+    switch (outcome) {
+      case OpenOutcome.opened:
+        break;
+      case OpenOutcome.noApp:
+        showSnack(context, l.attachmentNoApp);
+      case OpenOutcome.failed:
+        showSnack(context, l.attachmentOpenFailed);
+    }
+  });
+
+  Future<void> _save(AttachmentInfo a) => _withFile(a, (bytes) async {
+    final l = context.l10n;
+    try {
+      final saved = await ref
+          .read(attachmentFilesProvider)
+          .save(a.fileName, a.mimeType, bytes);
+      if (saved && mounted) showSnack(context, l.attachmentSaved);
+    } catch (_) {
+      if (mounted) showSnack(context, l.saveFailed);
+    }
+  });
 
   @override
   void initState() {
@@ -284,6 +343,17 @@ class _MessagePageState extends ConsumerState<MessagePage> {
             leading: const Icon(Icons.attach_file),
             title: Text(a.fileName, overflow: TextOverflow.ellipsis),
             subtitle: a.size > 0 ? Text(fileSize(a.size)) : null,
+            onTap: () => _open(a),
+            trailing: _busy.contains(a.partId)
+                ? const SizedBox.square(
+                    dimension: 24,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : IconButton(
+                    icon: const Icon(Icons.download_outlined),
+                    tooltip: l.saveAttachment,
+                    onPressed: () => _save(a),
+                  ),
           ),
         const Divider(height: 24),
       ],

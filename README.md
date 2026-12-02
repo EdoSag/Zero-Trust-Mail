@@ -40,6 +40,11 @@ What works today:
   at most). Pick which account it is sent from. A copy goes to Sent
   (Gmail and Outlook keep their own). A failed send keeps the message open
   and says why.
+- **Attachments:** tap a file to open it in another app on the phone, or
+  use the download button to save it where you pick (Downloads, Drive and
+  so on). A file opened in another app is copied to the app's private
+  cache first, and those copies are deleted the next time Mail starts.
+  Mail asks for no storage or media permission.
 - **Drafts:** leaving a message you started saves it to the account's
   Drafts folder on the server (made if the account has none), so other
   mail apps see it too. Open it from Drafts to keep writing; saving again
@@ -59,7 +64,7 @@ What works today:
   happens on the phone: no server of ours ever sees the other account's
   password. Outlook.com and Hotmail need Microsoft sign-in, not built yet.
 
-Not yet: opening attachments, the encrypted on-disk cache (mail is kept in memory
+Not yet: the encrypted on-disk cache (mail is kept in memory
 and fetched again when the app starts), new-mail notifications and
 `@ztmail.me` mailboxes. How it is built:
 

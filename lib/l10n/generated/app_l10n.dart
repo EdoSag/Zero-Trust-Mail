@@ -864,6 +864,36 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Draft not saved'**
   String get draftNotSaved;
+
+  /// No description provided for @saveAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to phone'**
+  String get saveAttachment;
+
+  /// No description provided for @attachmentSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get attachmentSaved;
+
+  /// No description provided for @attachmentNoApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No app on this phone opens this kind of file. Save it instead.'**
+  String get attachmentNoApp;
+
+  /// No description provided for @attachmentOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this file.'**
+  String get attachmentOpenFailed;
+
+  /// No description provided for @attachmentDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download this file. Check the connection and try again.'**
+  String get attachmentDownloadFailed;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

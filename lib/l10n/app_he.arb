@@ -127,5 +127,10 @@
   "importPause": "השהיה",
   "importClose": "סגירה",
   "draftSaved": "נשמר בטיוטות",
-  "draftNotSaved": "הטיוטה לא נשמרה"
+  "draftNotSaved": "הטיוטה לא נשמרה",
+  "saveAttachment": "שמירה בטלפון",
+  "attachmentSaved": "נשמר",
+  "attachmentNoApp": "אין בטלפון אפליקציה שפותחת קובץ מהסוג הזה. אפשר לשמור אותו במקום.",
+  "attachmentOpenFailed": "לא ניתן לפתוח את הקובץ.",
+  "attachmentDownloadFailed": "לא ניתן להוריד את הקובץ. כדאי לבדוק את החיבור ולנסות שוב."
 }

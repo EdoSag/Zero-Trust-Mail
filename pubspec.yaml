@@ -1,7 +1,7 @@
 name: zerotrust_mail
 description: "Zero-Trust Mail: private email for the accounts you have and encrypted ztmail.me mailboxes."
 publish_to: none
-version: 0.6.0+8
+version: 0.7.0+9
 
 environment:
   sdk: ^3.9.0
@@ -39,6 +39,11 @@ dependencies:
   flutter_secure_storage: any
   enough_mail: ^3.0.0
   file_picker: ^13.4.1
+  # Opens a downloaded attachment in another app. Its media permissions are
+  # removed in AndroidManifest.xml: it only opens files from our own cache.
+  open_filex: ^5.0.0
+  # Same version the core resolves.
+  path_provider: any
 
 dev_dependencies:
   # Release checks every Zero-Trust app runs in CI (keys, sync, sign-in, app

@@ -436,4 +436,21 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get draftNotSaved => 'Draft not saved';
+
+  @override
+  String get saveAttachment => 'Save to phone';
+
+  @override
+  String get attachmentSaved => 'Saved';
+
+  @override
+  String get attachmentNoApp =>
+      'No app on this phone opens this kind of file. Save it instead.';
+
+  @override
+  String get attachmentOpenFailed => 'Couldn\'t open this file.';
+
+  @override
+  String get attachmentDownloadFailed =>
+      'Couldn\'t download this file. Check the connection and try again.';
 }

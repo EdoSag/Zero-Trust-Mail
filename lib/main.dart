@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 
 import 'app/app_gate.dart';
+import 'attachments/attachment_files.dart';
 import 'app/mail_config.dart';
 import 'l10n/l10n.dart';
 import 'app/email_links.dart';
@@ -18,6 +19,8 @@ Future<void> main() async {
     publishableKey: dotenv.env['SUPABASE_ANON_KEY']!,
   );
   unawaited(EmailLinks.listen());
+  // Attachments opened last time are not kept around.
+  unawaited(DeviceAttachmentFiles().clearOpened());
   // English or Hebrew, as picked in Settings, from the first frame.
   await ZtLanguageController.preload();
   runApp(
