@@ -39,7 +39,13 @@ What works today:
   carries the attached files. Attach files from the phone (18 MB together
   at most). Pick which account it is sent from. A copy goes to Sent
   (Gmail and Outlook keep their own). A failed send keeps the message open
-  and says why; back asks before throwing away what you wrote.
+  and says why.
+- **Drafts:** leaving a message you started saves it to the account's
+  Drafts folder on the server (made if the account has none), so other
+  mail apps see it too. Open it from Drafts to keep writing; saving again
+  replaces the earlier copy, and sending removes it. The bin button
+  throws a message away after asking. If saving fails (offline), the app
+  asks before anything is lost.
 
 - **Importing mail:** "Import mail" in the side menu copies whole folders
   from another account (Gmail and any IMAP provider) into any account,
@@ -53,7 +59,7 @@ What works today:
   happens on the phone: no server of ours ever sees the other account's
   password. Outlook.com and Hotmail need Microsoft sign-in, not built yet.
 
-Not yet: saving drafts, opening attachments, the encrypted on-disk cache (mail is kept in memory
+Not yet: opening attachments, the encrypted on-disk cache (mail is kept in memory
 and fetched again when the app starts), new-mail notifications and
 `@ztmail.me` mailboxes. How it is built:
 

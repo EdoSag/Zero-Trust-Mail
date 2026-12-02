@@ -142,6 +142,22 @@ void main() {
     expect(text.toLowerCase(), isNot(contains('bcc:')));
   });
 
+  test('a draft keeps its Message-ID and Bcc', () {
+    final text = mimeOf(
+      const OutgoingMessage(
+        from: MailAddress('dana@example.com'),
+        to: [MailAddress('noa@example.com')],
+        bcc: [MailAddress('boss@example.com', 'Boss')],
+        subject: 'Plans',
+        text: 'Half written',
+        messageIdHeader: '<d1@example.com>',
+      ),
+    ).renderMessage();
+    final back = em.MimeMessage.parseFromText(text);
+    expect(back.getHeaderValue('message-id'), '<d1@example.com>');
+    expect(back.bcc!.single.email, 'boss@example.com');
+  });
+
   group('htmlToText', () {
     test('keeps paragraphs, lists and entities, drops code', () {
       final text = htmlToText(

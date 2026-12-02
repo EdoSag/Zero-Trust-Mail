@@ -498,6 +498,73 @@ class ImapBackend implements MailBackend {
         host.endsWith('outlook.com');
   }
 
+  /// The Drafts folder: the one the server marks, one with a usual name,
+  /// or a new "Drafts".
+  Future<String> _draftsPath(em.ImapClient client) async {
+    final boxes = await client.listMailboxes(recursive: true);
+    for (final b in boxes) {
+      if (b.isDrafts) return b.path;
+    }
+    for (final b in boxes) {
+      if (folderRoleOf(path: b.path) == FolderRole.drafts) return b.path;
+    }
+    await client.createMailbox('Drafts');
+    return 'Drafts';
+  }
+
+  Future<List<int>> _draftUids(
+    em.ImapClient client,
+    String path,
+    String messageId,
+  ) async {
+    await _reselect(client, path);
+    final quoted = messageId.replaceAll(r'\', r'\\').replaceAll('"', r'\"');
+    final search = await client.uidSearchMessages(
+      searchCriteria: 'HEADER Message-ID "$quoted"',
+    );
+    return search.matchingSequence?.toList() ?? const <int>[];
+  }
+
+  @override
+  Future<void> saveDraft(OutgoingMessage message) => _run((client) async {
+    final path = await _draftsPath(client);
+    final id = message.messageIdHeader;
+    final older = id == null
+        ? const <int>[]
+        : await _draftUids(client, path, id);
+    final bytes = Uint8List.fromList(
+      utf8.encode(mimeOf(message).renderMessage()),
+    );
+    await client.appendMessageBytes(
+      bytes,
+      targetMailboxPath: path,
+      flags: [em.MessageFlags.draft, em.MessageFlags.seen],
+    );
+    // Only once the new version is stored: a failed save loses nothing.
+    if (older.isNotEmpty) {
+      await _select(client, path);
+      final sequence = em.MessageSequence.fromIds(older, isUid: true);
+      await client.uidStore(sequence, [
+        em.MessageFlags.deleted,
+      ], action: em.StoreAction.add);
+      await client.uidExpunge(sequence);
+    }
+    _selectedPath = null;
+    _selected = null;
+  });
+
+  @override
+  Future<void> deleteDraft(String messageIdHeader) => _run((client) async {
+    final path = await _draftsPath(client);
+    final uids = await _draftUids(client, path, messageIdHeader);
+    if (uids.isEmpty) return;
+    final sequence = em.MessageSequence.fromIds(uids, isUid: true);
+    await client.uidStore(sequence, [
+      em.MessageFlags.deleted,
+    ], action: em.StoreAction.add);
+    await client.uidExpunge(sequence);
+  });
+
   @override
   Future<FolderIds> allIds(String folderId) => _run((client) async {
     final box = await _reselect(client, folderId);
@@ -627,6 +694,7 @@ MessageSummary summaryOf(em.MimeMessage m, String folderId) {
     to: [...?(envelope?.to ?? m.to)?.map(_address)],
     cc: [...?(envelope?.cc ?? m.cc)?.map(_address)],
     replyTo: [...?(envelope?.replyTo ?? m.replyTo)?.map(_address)],
+    bcc: [...?(envelope?.bcc ?? m.bcc)?.map(_address)],
     subject: (envelope?.subject ?? m.decodeSubject() ?? '').trim(),
     date:
         envelope?.date ??
@@ -726,6 +794,7 @@ em.MimeMessage mimeOf(OutgoingMessage message) {
     ..cc = message.cc.map(convert).toList()
     ..bcc = message.bcc.map(convert).toList()
     ..subject = message.subject;
+  if (message.messageIdHeader case final id?) builder.messageId = id;
   if (message.inReplyTo != null) {
     builder.setHeader('In-Reply-To', message.inReplyTo);
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -45,6 +47,12 @@ class _ComposePageState extends ConsumerState<ComposePage> {
   final _files = <OutgoingAttachment>[];
   late bool _showCc = widget.draft.cc.isNotEmpty || widget.draft.bcc.isNotEmpty;
   bool _sending = false;
+
+  /// The account whose Drafts folder holds this message, once saved.
+  late String? _savedIn = widget.draft.draftId == null
+      ? null
+      : widget.accountId;
+  String? _messageId;
   String? _toError;
   String? _ccError;
   String? _bccError;
@@ -86,6 +94,113 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     }
   }
 
+  String _idFor(MailAccount from) => _messageId ??=
+      widget.draft.draftId ?? MailSender.newMessageId(from.email);
+
+  OutgoingMessage _message(
+    MailAccount from, {
+    required List<MailAddress> to,
+    required List<MailAddress> cc,
+    required List<MailAddress> bcc,
+  }) => OutgoingMessage(
+    from: MailAddress(from.email, from.displayName),
+    to: to,
+    cc: cc,
+    bcc: bcc,
+    subject: _subject.text.trim(),
+    text: _body.text,
+    inReplyTo: widget.draft.inReplyTo,
+    references: widget.draft.references,
+    attachments: [..._files],
+    messageIdHeader: _idFor(from),
+  );
+
+  String _failureText(AppL10n l, Object e) => e is MailException
+      ? switch (e.failure) {
+          MailFailure.offline => l.sendFailedOffline,
+          MailFailure.signIn => l.sendFailedSignIn,
+          MailFailure.certificate => l.sendFailedCertificate,
+          MailFailure.server => l.sendFailedServer(e.detail),
+        }
+      : l.sendFailedServer('');
+
+  /// Back: unchanged leaves; anything written is saved to Drafts first.
+  Future<void> _leave(MailAccount? from) async {
+    final l = context.l10n;
+    if (!_changed || from == null) {
+      Navigator.of(context).pop(false);
+      return;
+    }
+    setState(() => _sending = true);
+    try {
+      final sender = ref.read(mailSenderProvider);
+      // Files of a forward or of an opened draft come along as bytes: the
+      // message they were in may be gone after this save.
+      final carried = await sender.withForwarded(
+        _message(from, to: const [], cc: const [], bcc: const []),
+        _forwarded,
+      );
+      _files
+        ..clear()
+        ..addAll(carried.attachments);
+      _forwarded.clear();
+      await sender.saveDraft(
+        from.id,
+        _message(
+          from,
+          to: parseAddresses(_to.text).valid,
+          cc: parseAddresses(_cc.text).valid,
+          bcc: parseAddresses(_bcc.text).valid,
+        ),
+      );
+      // Saved under another account before: that copy goes.
+      final before = _savedIn;
+      if (before != null && before != from.id) {
+        unawaited(sender.deleteDraft(before, _idFor(from)).catchError((_) {}));
+      }
+      _savedIn = from.id;
+      if (!mounted) return;
+      showSnack(context, l.draftSaved);
+      Navigator.of(context).pop(false);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _sending = false);
+      final discard = await confirm(
+        context,
+        title: l.draftNotSaved,
+        body: _failureText(l, e),
+        action: l.discardAction,
+        destructive: true,
+      );
+      if (discard && mounted) Navigator.of(context).pop(false);
+    }
+  }
+
+  /// Throws the message away, and its saved draft with it.
+  Future<void> _discard(MailAccount? from) async {
+    final l = context.l10n;
+    if (_changed || _savedIn != null) {
+      final ok = await confirm(
+        context,
+        title: l.discardTitle,
+        body: l.discardBody,
+        action: l.discardAction,
+        destructive: true,
+      );
+      if (!ok || !mounted) return;
+    }
+    final savedIn = _savedIn;
+    if (savedIn != null && from != null) {
+      unawaited(
+        ref
+            .read(mailSenderProvider)
+            .deleteDraft(savedIn, _idFor(from))
+            .catchError((_) {}),
+      );
+    }
+    if (mounted) Navigator.of(context).pop(false);
+  }
+
   Future<void> _send(MailAccount from) async {
     final l = context.l10n;
     final to = parseAddresses(_to.text);
@@ -120,37 +235,26 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     }
 
     setState(() => _sending = true);
-    final message = OutgoingMessage(
-      from: MailAddress(from.email, from.displayName),
-      to: to.valid,
-      cc: cc.valid,
-      bcc: bcc.valid,
-      subject: _subject.text.trim(),
-      text: _body.text,
-      inReplyTo: widget.draft.inReplyTo,
-      references: widget.draft.references,
-      attachments: [..._files],
-    );
+    final message = _message(from, to: to.valid, cc: cc.valid, bcc: bcc.valid);
+    final sender = ref.read(mailSenderProvider);
     try {
-      await ref
-          .read(mailSenderProvider)
-          .send(from.id, message, forwarded: [..._forwarded]);
-      if (!mounted) return;
-      Navigator.of(context).pop(true);
-    } on MailException catch (e) {
-      if (!mounted) return;
-      setState(() => _sending = false);
-      showSnack(context, switch (e.failure) {
-        MailFailure.offline => l.sendFailedOffline,
-        MailFailure.signIn => l.sendFailedSignIn,
-        MailFailure.certificate => l.sendFailedCertificate,
-        MailFailure.server => l.sendFailedServer(e.detail),
-      });
+      await sender.send(from.id, message, forwarded: [..._forwarded]);
     } catch (e) {
       if (!mounted) return;
       setState(() => _sending = false);
-      showSnack(context, l.sendFailedServer(''));
+      showSnack(context, _failureText(l, e));
+      return;
     }
+    // Sent: the saved draft goes. If that fails, it can be deleted by hand.
+    final savedIn = _savedIn;
+    if (savedIn != null) {
+      unawaited(
+        sender
+            .deleteDraft(savedIn, message.messageIdHeader!)
+            .catchError((_) {}),
+      );
+    }
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   @override
@@ -168,25 +272,21 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     };
 
     return PopScope(
-      // Back asks first when something was written; never while sending.
+      // Back saves what was written to Drafts; never while sending.
       canPop: false,
-      onPopInvokedWithResult: (didPop, _) async {
+      onPopInvokedWithResult: (didPop, _) {
         if (didPop || _sending) return;
-        final leave =
-            !_changed ||
-            await confirm(
-              context,
-              title: l.discardTitle,
-              body: l.discardBody,
-              action: l.discardAction,
-              destructive: true,
-            );
-        if (leave && context.mounted) Navigator.of(context).pop(false);
+        _leave(from);
       },
       child: Scaffold(
         appBar: AppBar(
           title: Text(title),
           actions: [
+            IconButton(
+              tooltip: l.discardAction,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _sending ? null : () => _discard(from),
+            ),
             IconButton(
               tooltip: l.attachAction,
               icon: const Icon(Icons.attach_file),

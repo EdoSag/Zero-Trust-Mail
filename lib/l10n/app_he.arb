@@ -125,5 +125,7 @@
   "importFailServer": "לשרת הייתה בעיה. {detail}",
   "importCounts": "{copied} הועתקו · {skipped} כבר היו או לא הועתקו · {failed} נדחו על ידי השרת",
   "importPause": "השהיה",
-  "importClose": "סגירה"
+  "importClose": "סגירה",
+  "draftSaved": "נשמר בטיוטות",
+  "draftNotSaved": "הטיוטה לא נשמרה"
 }

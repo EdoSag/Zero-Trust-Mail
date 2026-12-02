@@ -427,4 +427,10 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get importClose => 'סגירה';
+
+  @override
+  String get draftSaved => 'נשמר בטיוטות';
+
+  @override
+  String get draftNotSaved => 'הטיוטה לא נשמרה';
 }

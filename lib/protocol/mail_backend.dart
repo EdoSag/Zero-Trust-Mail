@@ -52,6 +52,7 @@ class MessageSummary {
     this.to = const [],
     this.cc = const [],
     this.replyTo = const [],
+    this.bcc = const [],
     this.preview = '',
     this.threadId,
     this.messageIdHeader,
@@ -72,6 +73,9 @@ class MessageSummary {
 
   /// Where replies go, when the sender asked for another address.
   final List<MailAddress> replyTo;
+
+  /// Only known for the user's own mail (drafts and Sent).
+  final List<MailAddress> bcc;
   final String subject;
   final DateTime date;
 
@@ -97,6 +101,7 @@ class MessageSummary {
         to: to,
         cc: cc,
         replyTo: replyTo,
+        bcc: bcc,
         subject: subject,
         date: date,
         preview: preview,
@@ -174,6 +179,7 @@ class OutgoingMessage {
     this.inReplyTo,
     this.references = const [],
     this.attachments = const [],
+    this.messageIdHeader,
   });
 
   final MailAddress from;
@@ -186,6 +192,25 @@ class OutgoingMessage {
   final String? inReplyTo;
   final List<String> references;
   final List<OutgoingAttachment> attachments;
+
+  /// Its own Message-ID, `<…@…>`. A draft keeps the same one through every
+  /// save, so the newer version replaces the older one. Null makes one up.
+  final String? messageIdHeader;
+
+  OutgoingMessage withAttachments(List<OutgoingAttachment> more) =>
+      OutgoingMessage(
+        from: from,
+        to: to,
+        cc: cc,
+        bcc: bcc,
+        subject: subject,
+        text: text,
+        html: html,
+        inReplyTo: inReplyTo,
+        references: references,
+        attachments: [...more, ...attachments],
+        messageIdHeader: messageIdHeader,
+      );
 }
 
 @immutable
@@ -301,6 +326,13 @@ abstract interface class MailBackend {
   /// Sends [message] and stores a copy in the Sent folder when the server
   /// doesn't do that itself.
   Future<void> send(OutgoingMessage message);
+
+  /// Stores [message] in the Drafts folder (made when missing), replacing
+  /// the earlier version with the same [OutgoingMessage.messageIdHeader].
+  Future<void> saveDraft(OutgoingMessage message);
+
+  /// Removes every version of the draft with [messageIdHeader].
+  Future<void> deleteDraft(String messageIdHeader);
 
   // Copying mail between accounts and from files (import).
 
