@@ -540,6 +540,7 @@ MessageSummary summaryOf(em.MimeMessage m, String folderId) {
     from: from.isEmpty ? const MailAddress('') : _address(from.first),
     to: [...?(envelope?.to ?? m.to)?.map(_address)],
     cc: [...?(envelope?.cc ?? m.cc)?.map(_address)],
+    replyTo: [...?(envelope?.replyTo ?? m.replyTo)?.map(_address)],
     subject: (envelope?.subject ?? m.decodeSubject() ?? '').trim(),
     date:
         envelope?.date ??

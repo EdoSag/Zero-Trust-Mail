@@ -7,6 +7,7 @@ import 'package:zerotrust_mail/accounts/accounts_store.dart';
 import 'package:zerotrust_mail/accounts/credential_store.dart';
 import 'package:zerotrust_mail/accounts/mail_account.dart';
 import 'package:zerotrust_mail/app/mail_config.dart';
+import 'package:zerotrust_mail/compose/file_pick.dart';
 import 'package:zerotrust_mail/l10n/l10n.dart';
 import 'package:zerotrust_mail/sync/mail_service.dart';
 
@@ -69,6 +70,7 @@ Widget app(
   Locale locale = ZtLanguages.english,
   Key? key,
   FakeMailServer? mail,
+  AttachmentPicker? picker,
 }) {
   final fake = server = mail ?? FakeMailServer();
   final store = InMemoryCredentialStore()..secrets.addAll(secrets);
@@ -81,6 +83,7 @@ Widget app(
       mailBackendFactoryProvider.overrideWithValue(
         (account, secret) => FakeBackend(fake, account, secret),
       ),
+      if (picker != null) attachmentPickerProvider.overrideWithValue(picker),
       accountsRepositoryProvider.overrideWith(
         (ref) => repo = MemoryAccounts(ref, store, accounts),
       ),

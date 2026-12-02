@@ -7,8 +7,8 @@ Same account, settings and look as the other Zero-Trust apps, built on
 [Zero-Trust-Core](https://github.com/EdoSag/Zero-Trust-Core). Part of the
 [Zero-Trust suite](https://zerotrust.bz).
 
-> **Status: early.** Mail can be read from any IMAP account; writing mail
-> is not built yet, and `@ztmail.me` mailboxes are not open.
+> **Status: early.** Mail can be read and sent from any IMAP account;
+> `@ztmail.me` mailboxes are not open yet.
 
 ## What it does
 
@@ -33,9 +33,15 @@ What works today:
 - **Tidying:** star, mark as unread, archive and delete from the message,
   or swipe a row (towards the end to archive, towards the start to
   delete). In Trash, delete asks first and deletes for good.
+- **Writing mail (SMTP):** new message from the pencil button; reply,
+  reply all and forward from a message. Replies quote the text and stay in
+  the same conversation; reply all leaves out your own addresses; forward
+  carries the attached files. Attach files from the phone (18 MB together
+  at most). Pick which account it is sent from. A copy goes to Sent
+  (Gmail and Outlook keep their own). A failed send keeps the message open
+  and says why; back asks before throwing away what you wrote.
 
-Not yet: writing mail (the SMTP sending code is in, the screen is next),
-opening attachments, the encrypted on-disk cache (mail is kept in memory
+Not yet: saving drafts, opening attachments, the encrypted on-disk cache (mail is kept in memory
 and fetched again when the app starts), new-mail notifications and
 `@ztmail.me` mailboxes. How it is built:
 

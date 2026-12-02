@@ -505,17 +505,203 @@ abstract class AppL10n {
   /// **'Try again'**
   String get tryAgain;
 
-  /// No description provided for @writingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Writing mail arrives in the next update.'**
-  String get writingSoon;
-
   /// No description provided for @yesterday.
   ///
   /// In en, this message translates to:
   /// **'Yesterday'**
   String get yesterday;
+
+  /// No description provided for @newMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'New message'**
+  String get newMessage;
+
+  /// No description provided for @replyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get replyAction;
+
+  /// No description provided for @replyAllAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply all'**
+  String get replyAllAction;
+
+  /// No description provided for @forwardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get forwardAction;
+
+  /// No description provided for @fromLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get fromLabel;
+
+  /// No description provided for @bccLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bcc'**
+  String get bccLabel;
+
+  /// No description provided for @showCcBcc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Cc and Bcc'**
+  String get showCcBcc;
+
+  /// No description provided for @subjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get subjectLabel;
+
+  /// No description provided for @bodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your message'**
+  String get bodyHint;
+
+  /// No description provided for @sendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendAction;
+
+  /// No description provided for @attachAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach files'**
+  String get attachAction;
+
+  /// No description provided for @removeAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String removeAttachment(String name);
+
+  /// No description provided for @messageSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get messageSent;
+
+  /// No description provided for @noRecipients.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one recipient.'**
+  String get noRecipients;
+
+  /// No description provided for @badAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Check these addresses: {list}'**
+  String badAddresses(String list);
+
+  /// No description provided for @noSubjectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send without a subject?'**
+  String get noSubjectTitle;
+
+  /// No description provided for @noSubjectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The message has no subject line.'**
+  String get noSubjectBody;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this message?'**
+  String get discardTitle;
+
+  /// No description provided for @discardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you wrote here will be lost.'**
+  String get discardBody;
+
+  /// No description provided for @discardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardAction;
+
+  /// No description provided for @keepWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep writing'**
+  String get keepWriting;
+
+  /// No description provided for @sendFailedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: no connection. Your message is still here, try again.'**
+  String get sendFailedOffline;
+
+  /// No description provided for @sendFailedSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: the server refused the password. Check the account in Mail accounts.'**
+  String get sendFailedSignIn;
+
+  /// No description provided for @sendFailedCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: the server\'s security certificate can\'t be trusted.'**
+  String get sendFailedCertificate;
+
+  /// No description provided for @sendFailedServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: the server refused the message. {detail}'**
+  String sendFailedServer(String detail);
+
+  /// No description provided for @attachmentsTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments can be 18 MB together at most. Most mail servers refuse more.'**
+  String get attachmentsTooBig;
+
+  /// No description provided for @filesTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Too big to attach: {names}'**
+  String filesTooBig(String names);
+
+  /// No description provided for @attachFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read that file.'**
+  String get attachFailed;
+
+  /// No description provided for @quoteHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'On {date}, {sender} wrote:'**
+  String quoteHeader(String date, String sender);
+
+  /// No description provided for @forwardedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded message'**
+  String get forwardedMessage;
+
+  /// No description provided for @sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get sending;
+
+  /// No description provided for @dateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get dateLabel;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

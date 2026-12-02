@@ -89,6 +89,75 @@
   "plainTextNote": "Shown as plain text. Nothing is loaded from the sender's servers.",
   "bodyFailed": "Couldn't open this message. Check the connection and try again.",
   "tryAgain": "Try again",
-  "writingSoon": "Writing mail arrives in the next update.",
-  "yesterday": "Yesterday"
+  "yesterday": "Yesterday",
+  "newMessage": "New message",
+  "replyAction": "Reply",
+  "replyAllAction": "Reply all",
+  "forwardAction": "Forward",
+  "fromLabel": "From",
+  "bccLabel": "Bcc",
+  "showCcBcc": "Add Cc and Bcc",
+  "subjectLabel": "Subject",
+  "bodyHint": "Write your message",
+  "sendAction": "Send",
+  "attachAction": "Attach files",
+  "removeAttachment": "Remove {name}",
+  "@removeAttachment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messageSent": "Sent",
+  "noRecipients": "Add at least one recipient.",
+  "badAddresses": "Check these addresses: {list}",
+  "@badAddresses": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "noSubjectTitle": "Send without a subject?",
+  "noSubjectBody": "The message has no subject line.",
+  "discardTitle": "Discard this message?",
+  "discardBody": "What you wrote here will be lost.",
+  "discardAction": "Discard",
+  "keepWriting": "Keep writing",
+  "sendFailedOffline": "Not sent: no connection. Your message is still here, try again.",
+  "sendFailedSignIn": "Not sent: the server refused the password. Check the account in Mail accounts.",
+  "sendFailedCertificate": "Not sent: the server's security certificate can't be trusted.",
+  "sendFailedServer": "Not sent: the server refused the message. {detail}",
+  "@sendFailedServer": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "attachmentsTooBig": "Attachments can be 18 MB together at most. Most mail servers refuse more.",
+  "filesTooBig": "Too big to attach: {names}",
+  "@filesTooBig": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "attachFailed": "Couldn't read that file.",
+  "quoteHeader": "On {date}, {sender} wrote:",
+  "@quoteHeader": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "forwardedMessage": "Forwarded message",
+  "sending": "Sending…",
+  "dateLabel": "Date"
 }

@@ -51,6 +51,7 @@ class MessageSummary {
     required this.date,
     this.to = const [],
     this.cc = const [],
+    this.replyTo = const [],
     this.preview = '',
     this.threadId,
     this.messageIdHeader,
@@ -68,6 +69,9 @@ class MessageSummary {
   final MailAddress from;
   final List<MailAddress> to;
   final List<MailAddress> cc;
+
+  /// Where replies go, when the sender asked for another address.
+  final List<MailAddress> replyTo;
   final String subject;
   final DateTime date;
 
@@ -92,6 +96,7 @@ class MessageSummary {
         from: from,
         to: to,
         cc: cc,
+        replyTo: replyTo,
         subject: subject,
         date: date,
         preview: preview,
