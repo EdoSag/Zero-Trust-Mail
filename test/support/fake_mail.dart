@@ -228,11 +228,11 @@ class FakeBackend implements MailBackend {
   }
 
   @override
-  Future<Set<String>> messageIdHeaders(String folderId) async {
+  Future<Map<String, String>> messageIdHeaders(String folderId) async {
     _check();
     return {
       for (final m in server.inFolder(folderId))
-        if (m.messageIdHeader != null) m.messageIdHeader!,
+        if (m.messageIdHeader != null) m.id: m.messageIdHeader!,
     };
   }
 

@@ -218,13 +218,16 @@ class ImportNotifier extends Notifier<ImportStatus?> {
     _Places places,
     String targetAccountId,
   ) async {
-    // Inbox first: it is what people look for.
+    // Inbox first: it is what people look for. "All mail" last: in Gmail
+    // it holds everything again, and only what no other folder had
+    // (archived mail) is left to copy from it.
+    int rank(MailFolder f) => switch (f.role) {
+      FolderRole.inbox => 0,
+      FolderRole.all => 2,
+      _ => 1,
+    };
     final folders = [...source.folders]
-      ..sort((a, b) {
-        if (a.role == FolderRole.inbox) return -1;
-        if (b.role == FolderRole.inbox) return 1;
-        return 0;
-      });
+      ..sort((a, b) => rank(a).compareTo(rank(b)));
     final work = <(MailFolder, FolderIds, int)>[];
     var total = 0;
     var done = 0;
@@ -252,13 +255,36 @@ class ImportNotifier extends Notifier<ImportStatus?> {
       ];
       if (todo.isEmpty) continue;
       final target = await places.forFolder(folder);
-      final known = await places.messageIds(target);
+      final known = folder.role == FolderRole.all
+          ? await places.allMessageIds()
+          : await places.messageIds(target);
+      // Mail already there is skipped before it is downloaded.
+      final sourceIds = await from.messageIdHeaders(folder.id);
+      final copying = <String>[];
+      var skippedNow = 0;
+      for (final id in todo) {
+        if (known.contains(sourceIds[id])) {
+          skippedNow++;
+        } else {
+          copying.add(id);
+        }
+      }
+      _set(
+        (s) => s.copyWith(
+          skipped: s.skipped + skippedNow,
+          done: s.done + skippedNow,
+        ),
+      );
       final key = _key(['acct', source.accountId, folder.id, targetAccountId]);
-      for (var i = 0; i < todo.length; i += importBatch) {
+      if (copying.isEmpty) {
+        await _writeProgress(key, ids.generation, int.parse(todo.last));
+        continue;
+      }
+      for (var i = 0; i < copying.length; i += importBatch) {
         if (_stop) return;
-        final batch = todo.sublist(
+        final batch = copying.sublist(
           i,
-          i + importBatch > todo.length ? todo.length : i + importBatch,
+          i + importBatch > copying.length ? copying.length : i + importBatch,
         );
         final messages = await from.raw(folder.id, batch);
         for (final m in messages) {
@@ -269,6 +295,8 @@ class ImportNotifier extends Notifier<ImportStatus?> {
         _set((s) => s.copyWith(done: s.done + batch.length));
         await _writeProgress(key, ids.generation, int.parse(batch.last));
       }
+      // Skipped mail after the last copied message counts as done too.
+      await _writeProgress(key, ids.generation, int.parse(todo.last));
     }
   }
 
@@ -286,7 +314,15 @@ class ImportNotifier extends Notifier<ImportStatus?> {
     for (final file in source.files) {
       if (_stop) return;
       _set((s) => s.copyWith(current: file.name));
-      final key = _key(['file', file.name, '${file.size}', targetAccountId]);
+      // Name, size and a fingerprint of the start: two different files
+      // with the same name and size never share saved progress.
+      final key = _key([
+        'file',
+        file.name,
+        '${file.size}',
+        await _fingerprint(file),
+        targetAccountId,
+      ]);
       final skipFirst = (await _readProgress(key))?.$2 ?? 0;
       var index = 0;
       var read = 0;
@@ -334,10 +370,29 @@ class ImportNotifier extends Notifier<ImportStatus?> {
   Stream<Uint8List?> _emlStream(Stream<List<int>> input) async* {
     final all = BytesBuilder(copy: false);
     await for (final chunk in input) {
+      if (all.length + chunk.length > maxImportedMessageBytes) {
+        // Too big for any mail server: stop reading, keep nothing.
+        yield null;
+        return;
+      }
       all.add(chunk);
     }
-    final bytes = all.takeBytes();
-    yield bytes.length > maxImportedMessageBytes ? null : emlMessage(bytes);
+    yield emlMessage(all.takeBytes());
+  }
+
+  /// FNV-1a over the first 64 KB of [file].
+  static Future<String> _fingerprint(ImportFile file) async {
+    const limit = 64 * 1024;
+    var hash = 0xcbf29ce484222325;
+    var seen = 0;
+    await for (final chunk in file.open()) {
+      for (final b in chunk) {
+        if (seen++ >= limit) break;
+        hash = ((hash ^ b) * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF;
+      }
+      if (seen >= limit) break;
+    }
+    return hash.toRadixString(16);
   }
 
   /// Copies [m] unless [known] already has its Message-ID. A message the
@@ -388,8 +443,21 @@ class _Places {
   final List<MailFolder> folders;
   final _ids = <String, Set<String>>{};
 
-  Future<Set<String>> messageIds(String folderId) async =>
-      _ids[folderId] ??= await backend.messageIdHeaders(folderId);
+  Future<Set<String>> messageIds(String folderId) async => _ids[folderId] ??=
+      (await backend.messageIdHeaders(folderId)).values.toSet();
+
+  /// Every Message-ID in the target account: what "All mail" checks.
+  /// One shared set, so a message copied anywhere counts for all.
+  Future<Set<String>> allMessageIds() async {
+    if (_all case final all?) return all;
+    final all = <String>{};
+    for (final f in [...folders]) {
+      all.addAll(await messageIds(f.id));
+    }
+    return _all = all;
+  }
+
+  Set<String>? _all;
 
   Future<MailFolder> named(String name) async {
     for (final f in folders) {

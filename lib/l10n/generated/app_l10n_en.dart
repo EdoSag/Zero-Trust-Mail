@@ -358,7 +358,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get importFoldersHint =>
-      'All mail is left out: in Gmail it repeats your other folders. Spam and Trash are left out unless you tick them.';
+      'All mail is copied last, into Archive, and only with what no other folder has (in Gmail, your archived mail). Spam and Trash are left out unless you tick them.';
 
   @override
   String get importStart => 'Start import';

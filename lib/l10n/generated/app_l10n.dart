@@ -730,7 +730,7 @@ abstract class AppL10n {
   /// No description provided for @importFoldersHint.
   ///
   /// In en, this message translates to:
-  /// **'All mail is left out: in Gmail it repeats your other folders. Spam and Trash are left out unless you tick them.'**
+  /// **'All mail is copied last, into Archive, and only with what no other folder has (in Gmail, your archived mail). Spam and Trash are left out unless you tick them.'**
   String get importFoldersHint;
 
   /// No description provided for @importStart.

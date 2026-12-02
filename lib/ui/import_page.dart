@@ -12,11 +12,10 @@ import 'common.dart';
 import 'mailbox_page.dart' show folderLabel;
 
 /// Folders copied unless the user unticks them: everything people keep.
-/// "All mail" repeats the other folders; spam and trash aren't worth it.
+/// "All mail" stays in: Gmail's archived mail is only there (the import
+/// takes just what no other folder had). Spam and trash aren't worth it.
 bool importedByDefault(MailFolder f) =>
-    f.role != FolderRole.all &&
-    f.role != FolderRole.junk &&
-    f.role != FolderRole.trash;
+    f.role != FolderRole.junk && f.role != FolderRole.trash;
 
 /// Moves mail in: from another account (Gmail and others) or from files
 /// (Google Takeout `.mbox`, `.eml`).

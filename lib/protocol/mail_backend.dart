@@ -307,8 +307,9 @@ abstract interface class MailBackend {
   /// Every message in [folderId].
   Future<FolderIds> allIds(String folderId);
 
-  /// The Message-ID headers in [folderId], to skip mail already copied.
-  Future<Set<String>> messageIdHeaders(String folderId);
+  /// The Message-ID header of each message in [folderId], by id: to skip
+  /// mail already copied, before downloading it.
+  Future<Map<String, String>> messageIdHeaders(String folderId);
 
   /// The full source of [ids] in [folderId].
   Future<List<RawMessage>> raw(String folderId, List<String> ids);

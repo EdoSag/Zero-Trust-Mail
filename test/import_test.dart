@@ -63,6 +63,8 @@ String text(Uint8List? b) => utf8.decode(b!);
     ('Receipts', 'Order 1', '<order1@x>', true, false),
     ('Trash', 'Junk offer', '<offer@x>', true, false),
     ('[Gmail]/All Mail', 'Lunch', '<lunch@x>', true, false),
+    // Archived in Gmail: only in All mail.
+    ('[Gmail]/All Mail', 'Archived note', '<note@x>', true, false),
   ]) {
     _addWithId(source, folder, subject, id, seen: seen, flagged: flagged);
   }
@@ -111,7 +113,7 @@ Future<void> openImport(
 /// Lets the import run to its end: file reading uses timers, which
 /// pumpAndSettle alone doesn't wait for.
 Future<void> finishImport(WidgetTester tester) async {
-  for (var i = 0; i < 50; i++) {
+  for (var i = 0; i < 400; i++) {
     await tester.pump(const Duration(milliseconds: 20));
     if (find.text('Pause').evaluate().isEmpty &&
         find.text('השהיה').evaluate().isEmpty) {
@@ -122,7 +124,13 @@ Future<void> finishImport(WidgetTester tester) async {
 }
 
 Future<void> startAccountImport(WidgetTester tester) async {
+  await tester.scrollUntilVisible(
+    find.text('Start import'),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
   await tester.ensureVisible(find.text('Start import'));
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Start import'));
   await finishImport(tester);
 }
@@ -130,12 +138,20 @@ Future<void> startAccountImport(WidgetTester tester) async {
 List<String> subjectsIn(FakeMailServer s, String folder) =>
     s.inFolder(folder).map((m) => m.subject).toList();
 
+/// A file read in [parts]. Not Stream.fromIterable: stopping one early
+/// never finishes under the test clock.
+Stream<List<int>> chunks(List<List<int>> parts) async* {
+  for (final p in parts) {
+    yield p;
+  }
+}
+
 ImportFile fileOf(String name, String content) {
   final bytes = utf8.encode(content);
   return ImportFile(
     name: name,
     size: bytes.length,
-    open: () => Stream.fromIterable([bytes.sublist(0, 10), bytes.sublist(10)]),
+    open: () => chunks([bytes.sublist(0, 10), bytes.sublist(10)]),
   );
 }
 
@@ -286,8 +302,7 @@ void main() {
     final (source, target) = twoServers();
     await openImport(tester, source: source, target: target);
 
-    // The ZT mailbox is picked as the target; Trash and All mail are not
-    // ticked.
+    // The ZT mailbox is picked as the target; Trash is not ticked.
     expect(find.text('dana@ztmail.me'), findsOneWidget);
     expect(find.text('dana@gmail.com'), findsOneWidget);
     CheckboxListTile tile(String label) =>
@@ -295,16 +310,20 @@ void main() {
     expect(tile('Inbox').value, isTrue);
     expect(tile('Receipts').value, isTrue);
     expect(tile('Trash').value, isFalse);
-    expect(tile('All mail').value, isFalse);
+    expect(tile('All mail').value, isTrue);
 
     await startAccountImport(tester);
     expect(find.text('Import finished'), findsOneWidget);
     expect(
       find.text(
-        '3 copied · 1 already there or left out · 0 refused by the server',
+        '4 copied · 2 already there or left out · 0 refused by the server',
       ),
       findsOneWidget,
     );
+    // All mail adds only what no other folder had, and never downloads
+    // the rest.
+    expect(subjectsIn(target, 'Archive'), ['Archived note']);
+    expect(source.calls, contains('raw [Gmail]/All Mail 106'));
     expect(subjectsIn(target, 'INBOX'), ['Already moved', 'Lunch', 'Invoice']);
     expect(subjectsIn(target, 'Receipts'), ['Order 1']);
     expect(subjectsIn(target, 'Trash'), isEmpty);
@@ -331,7 +350,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(source.calls.where((c) => c.startsWith('raw')), ['raw INBOX 106']);
+    expect(source.calls.where((c) => c.startsWith('raw')), ['raw INBOX 107']);
     expect(subjectsIn(target, 'INBOX').last, 'Fresh');
   });
 
@@ -344,7 +363,7 @@ void main() {
     await startAccountImport(tester);
     expect(
       find.text(
-        '2 copied · 1 already there or left out · 1 refused by the server',
+        '3 copied · 1 already there or left out · 2 refused by the server',
       ),
       findsOneWidget,
     );
@@ -424,6 +443,42 @@ void main() {
     );
   });
 
+  testWidgets('same name and size, different files: both are imported', (
+    tester,
+  ) async {
+    final (source, target) = twoServers();
+    final big = Uint8List(1024 * 1024);
+    await openImport(
+      tester,
+      source: source,
+      target: target,
+      files: [
+        fileOf('message.eml', 'Message-ID: <1@x>\nSubject: One\n\nA\n'),
+        fileOf('message.eml', 'Message-ID: <2@x>\nSubject: Two\n\nB\n'),
+        // Over 50 MB: left out without being held in memory.
+        ImportFile(
+          name: 'huge.eml',
+          size: 60 * big.length,
+          open: () => chunks(List.filled(60, big)),
+        ),
+      ],
+    );
+    await tester.scrollUntilVisible(
+      find.text('Choose .mbox or .eml files'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Choose .mbox or .eml files'));
+    await finishImport(tester);
+    expect(subjectsIn(target, 'Imported'), ['One', 'Two']);
+    expect(
+      find.text(
+        '2 copied · 1 already there or left out · 0 refused by the server',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('one account only: says to add the other first', (tester) async {
     await tester.pumpWidget(
       app(const ImportPage(), accounts: const [zt], secrets: const {'z': 'pw'}),
@@ -451,9 +506,15 @@ void main() {
       Directionality.of(tester.element(find.text('ייבוא דואר'))),
       TextDirection.rtl,
     );
+    await tester.scrollUntilVisible(
+      find.text('התחלת ייבוא'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.ensureVisible(find.text('התחלת ייבוא'));
-    await tester.tap(find.text('התחלת ייבוא'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('התחלת ייבוא'));
+    await finishImport(tester);
     expect(find.text('הייבוא הסתיים'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

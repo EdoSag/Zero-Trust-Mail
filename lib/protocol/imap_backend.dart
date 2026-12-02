@@ -514,25 +514,26 @@ class ImapBackend implements MailBackend {
   });
 
   @override
-  Future<Set<String>> messageIdHeaders(String folderId) => _run((client) async {
-    final box = await _reselect(client, folderId);
-    final exists = box.messagesExists;
-    final ids = <String>{};
-    // In slices, so a folder of 100,000 messages never comes as one reply.
-    const slice = 2000;
-    for (var start = 1; start <= exists; start += slice) {
-      final end = start + slice - 1 < exists ? start + slice - 1 : exists;
-      final result = await client.fetchMessagesByCriteria(
-        '$start:$end (BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])',
-        responseTimeout: const Duration(minutes: 2),
-      );
-      for (final m in result.messages) {
-        final id = messageIdOf(m.getHeaderValue('message-id'));
-        if (id != null) ids.add(id);
-      }
-    }
-    return ids;
-  });
+  Future<Map<String, String>> messageIdHeaders(String folderId) =>
+      _run((client) async {
+        final box = await _reselect(client, folderId);
+        final exists = box.messagesExists;
+        final ids = <String, String>{};
+        // In slices, so a folder of 100,000 messages never comes as one reply.
+        const slice = 2000;
+        for (var start = 1; start <= exists; start += slice) {
+          final end = start + slice - 1 < exists ? start + slice - 1 : exists;
+          final result = await client.fetchMessagesByCriteria(
+            '$start:$end (UID BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])',
+            responseTimeout: const Duration(minutes: 2),
+          );
+          for (final m in result.messages) {
+            final id = messageIdOf(m.getHeaderValue('message-id'));
+            if (id != null && m.uid != null) ids['${m.uid}'] = id;
+          }
+        }
+        return ids;
+      });
 
   @override
   Future<List<RawMessage>> raw(String folderId, List<String> ids) =>

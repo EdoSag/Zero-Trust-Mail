@@ -164,7 +164,7 @@
   "importInto": "Into",
   "importFromAccount": "From another account",
   "importNeedTwo": "Add the account you're moving from in Mail accounts, then copy its mail here.",
-  "importFoldersHint": "All mail is left out: in Gmail it repeats your other folders. Spam and Trash are left out unless you tick them.",
+  "importFoldersHint": "All mail is copied last, into Archive, and only with what no other folder has (in Gmail, your archived mail). Spam and Trash are left out unless you tick them.",
   "importStart": "Start import",
   "importNoFolders": "Pick at least one folder.",
   "importOutlook": "Outlook.com and Hotmail need Microsoft sign-in, which isn't ready yet.",
