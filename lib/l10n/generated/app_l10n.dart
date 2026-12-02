@@ -151,12 +151,6 @@ abstract class AppL10n {
   /// **'Use the mail you already have: Gmail, Outlook, iCloud or any other provider. Your password stays on this phone.'**
   String get noAccountsBody;
 
-  /// No description provided for @comingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Reading and sending mail arrives in the next update. Your accounts are saved and ready.'**
-  String get comingSoon;
-
   /// No description provided for @passwordNeeded.
   ///
   /// In en, this message translates to:
@@ -312,6 +306,642 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Could not save. Try again.'**
   String get saveFailed;
+
+  /// No description provided for @inbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get inbox;
+
+  /// No description provided for @drafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get drafts;
+
+  /// No description provided for @sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get sent;
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @allMail.
+  ///
+  /// In en, this message translates to:
+  /// **'All mail'**
+  String get allMail;
+
+  /// No description provided for @junk.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam'**
+  String get junk;
+
+  /// No description provided for @trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash'**
+  String get trash;
+
+  /// No description provided for @folders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get folders;
+
+  /// No description provided for @noMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages here'**
+  String get noMessages;
+
+  /// No description provided for @loadingMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your mail…'**
+  String get loadingMail;
+
+  /// No description provided for @failureOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Showing the mail saved on this phone.'**
+  String get failureOffline;
+
+  /// No description provided for @failureSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused the password. Tap to fix it.'**
+  String get failureSignIn;
+
+  /// No description provided for @failureCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'The server\'s security certificate can\'t be trusted, so ZT Mail didn\'t connect.'**
+  String get failureCertificate;
+
+  /// No description provided for @failureServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The mail server had a problem. Pull down to try again.'**
+  String get failureServer;
+
+  /// No description provided for @loadOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Load older messages'**
+  String get loadOlder;
+
+  /// No description provided for @archiveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archiveAction;
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAction;
+
+  /// No description provided for @deleteForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete forever'**
+  String get deleteForever;
+
+  /// No description provided for @markUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as unread'**
+  String get markUnread;
+
+  /// No description provided for @markRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get markRead;
+
+  /// No description provided for @star.
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get star;
+
+  /// No description provided for @unstar.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove star'**
+  String get unstar;
+
+  /// No description provided for @archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archived;
+
+  /// No description provided for @movedToTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to Trash'**
+  String get movedToTrash;
+
+  /// No description provided for @deletedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get deletedForever;
+
+  /// No description provided for @noSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'(no subject)'**
+  String get noSubject;
+
+  /// No description provided for @unknownSender.
+  ///
+  /// In en, this message translates to:
+  /// **'(unknown sender)'**
+  String get unknownSender;
+
+  /// No description provided for @toLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get toLabel;
+
+  /// No description provided for @ccLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cc'**
+  String get ccLabel;
+
+  /// No description provided for @attachments.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 attachment} other{{count} attachments}}'**
+  String attachments(int count);
+
+  /// No description provided for @plainTextNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown as plain text. Nothing is loaded from the sender\'s servers.'**
+  String get plainTextNote;
+
+  /// No description provided for @bodyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this message. Check the connection and try again.'**
+  String get bodyFailed;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @newMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'New message'**
+  String get newMessage;
+
+  /// No description provided for @replyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get replyAction;
+
+  /// No description provided for @replyAllAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply all'**
+  String get replyAllAction;
+
+  /// No description provided for @forwardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get forwardAction;
+
+  /// No description provided for @fromLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get fromLabel;
+
+  /// No description provided for @bccLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bcc'**
+  String get bccLabel;
+
+  /// No description provided for @showCcBcc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Cc and Bcc'**
+  String get showCcBcc;
+
+  /// No description provided for @subjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get subjectLabel;
+
+  /// No description provided for @bodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your message'**
+  String get bodyHint;
+
+  /// No description provided for @sendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendAction;
+
+  /// No description provided for @attachAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach files'**
+  String get attachAction;
+
+  /// No description provided for @removeAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String removeAttachment(String name);
+
+  /// No description provided for @messageSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get messageSent;
+
+  /// No description provided for @noRecipients.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one recipient.'**
+  String get noRecipients;
+
+  /// No description provided for @badAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Check these addresses: {list}'**
+  String badAddresses(String list);
+
+  /// No description provided for @noSubjectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send without a subject?'**
+  String get noSubjectTitle;
+
+  /// No description provided for @noSubjectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The message has no subject line.'**
+  String get noSubjectBody;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this message?'**
+  String get discardTitle;
+
+  /// No description provided for @discardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you wrote here will be lost.'**
+  String get discardBody;
+
+  /// No description provided for @discardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardAction;
+
+  /// No description provided for @keepWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep writing'**
+  String get keepWriting;
+
+  /// No description provided for @sendFailedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: no connection. Your message is still here, try again.'**
+  String get sendFailedOffline;
+
+  /// No description provided for @sendFailedSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: the server refused the password. Check the account in Mail accounts.'**
+  String get sendFailedSignIn;
+
+  /// No description provided for @sendFailedCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: the server\'s security certificate can\'t be trusted.'**
+  String get sendFailedCertificate;
+
+  /// No description provided for @sendFailedServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: the server refused the message. {detail}'**
+  String sendFailedServer(String detail);
+
+  /// No description provided for @attachmentsTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments can be 18 MB together at most. Most mail servers refuse more.'**
+  String get attachmentsTooBig;
+
+  /// No description provided for @filesTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Too big to attach: {names}'**
+  String filesTooBig(String names);
+
+  /// No description provided for @attachFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read that file.'**
+  String get attachFailed;
+
+  /// No description provided for @quoteHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'On {date}, {sender} wrote:'**
+  String quoteHeader(String date, String sender);
+
+  /// No description provided for @forwardedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded message'**
+  String get forwardedMessage;
+
+  /// No description provided for @sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get sending;
+
+  /// No description provided for @dateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get dateLabel;
+
+  /// No description provided for @importMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Import mail'**
+  String get importMail;
+
+  /// No description provided for @importInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Into'**
+  String get importInto;
+
+  /// No description provided for @importFromAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'From another account'**
+  String get importFromAccount;
+
+  /// No description provided for @importNeedTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the account you\'re moving from in Mail accounts, then copy its mail here.'**
+  String get importNeedTwo;
+
+  /// No description provided for @importFoldersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All mail is copied last, into Archive, and only with what no other folder has (in Gmail, your archived mail). Spam and Trash are left out unless you tick them.'**
+  String get importFoldersHint;
+
+  /// No description provided for @importStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start import'**
+  String get importStart;
+
+  /// No description provided for @importNoFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one folder.'**
+  String get importNoFolders;
+
+  /// No description provided for @importOutlook.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlook.com and Hotmail need Microsoft sign-in, which isn\'t ready yet.'**
+  String get importOutlook;
+
+  /// No description provided for @importFromFile.
+  ///
+  /// In en, this message translates to:
+  /// **'From a file'**
+  String get importFromFile;
+
+  /// No description provided for @importFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Takeout gives your Gmail as an .mbox file: its labels become folders, and read and starred marks are kept. Other .mbox and .eml files go to a folder called {folder}.'**
+  String importFileHint(String folder);
+
+  /// No description provided for @importedFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get importedFolder;
+
+  /// No description provided for @importChooseFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose .mbox or .eml files'**
+  String get importChooseFiles;
+
+  /// No description provided for @importKeepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep ZT Mail open while it copies. If it stops, start the same import again: it carries on where it stopped and never copies a message twice.'**
+  String get importKeepOpen;
+
+  /// No description provided for @importPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting ready…'**
+  String get importPreparing;
+
+  /// No description provided for @importRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing…'**
+  String get importRunning;
+
+  /// No description provided for @importPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused. Start the same import again to carry on.'**
+  String get importPaused;
+
+  /// No description provided for @importDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Import finished'**
+  String get importDone;
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import stopped'**
+  String get importFailed;
+
+  /// No description provided for @importFailOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Start the same import again to carry on.'**
+  String get importFailOffline;
+
+  /// No description provided for @importFailSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'A server refused the password. Check Mail accounts, then start it again.'**
+  String get importFailSignIn;
+
+  /// No description provided for @importFailCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'A server\'s security certificate can\'t be trusted.'**
+  String get importFailCertificate;
+
+  /// No description provided for @importFailServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server had a problem. {detail}'**
+  String importFailServer(String detail);
+
+  /// No description provided for @importCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{copied} copied · {skipped} already there or left out · {failed} refused by the server'**
+  String importCounts(String copied, String skipped, String failed);
+
+  /// No description provided for @importPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get importPause;
+
+  /// No description provided for @importClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get importClose;
+
+  /// No description provided for @notifySetting.
+  ///
+  /// In en, this message translates to:
+  /// **'New mail notifications'**
+  String get notifySetting;
+
+  /// No description provided for @notifySettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone checks each inbox about every 15 minutes. Your passwords and mail never leave it.'**
+  String get notifySettingHint;
+
+  /// No description provided for @notifyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sender and subject'**
+  String get notifyDetails;
+
+  /// No description provided for @notifyDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: notifications only say how many new messages there are.'**
+  String get notifyDetailsHint;
+
+  /// No description provided for @notifyRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for ZT Mail. Turn them on in the phone\'s settings.'**
+  String get notifyRefused;
+
+  /// No description provided for @notifyChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'New mail'**
+  String get notifyChannel;
+
+  /// No description provided for @notifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New mail'**
+  String get notifyTitle;
+
+  /// No description provided for @notifyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new message} other{{count} new messages}}'**
+  String notifyCount(int count);
+
+  /// No description provided for @draftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Drafts'**
+  String get draftSaved;
+
+  /// No description provided for @draftNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft not saved'**
+  String get draftNotSaved;
+
+  /// No description provided for @saveAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to phone'**
+  String get saveAttachment;
+
+  /// No description provided for @attachmentSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get attachmentSaved;
+
+  /// No description provided for @attachmentNoApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No app on this phone opens this kind of file. Save it instead.'**
+  String get attachmentNoApp;
+
+  /// No description provided for @attachmentOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this file.'**
+  String get attachmentOpenFailed;
+
+  /// No description provided for @attachmentDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download this file. Check the connection and try again.'**
+  String get attachmentDownloadFailed;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

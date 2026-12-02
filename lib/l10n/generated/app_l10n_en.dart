@@ -37,10 +37,6 @@ class AppL10nEn extends AppL10n {
       'Use the mail you already have: Gmail, Outlook, iCloud or any other provider. Your password stays on this phone.';
 
   @override
-  String get comingSoon =>
-      'Reading and sending mail arrives in the next update. Your accounts are saved and ready.';
-
-  @override
   String get passwordNeeded => 'Password needed on this phone';
 
   @override
@@ -121,4 +117,375 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get saveFailed => 'Could not save. Try again.';
+
+  @override
+  String get inbox => 'Inbox';
+
+  @override
+  String get drafts => 'Drafts';
+
+  @override
+  String get sent => 'Sent';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get allMail => 'All mail';
+
+  @override
+  String get junk => 'Spam';
+
+  @override
+  String get trash => 'Trash';
+
+  @override
+  String get folders => 'Folders';
+
+  @override
+  String get noMessages => 'No messages here';
+
+  @override
+  String get loadingMail => 'Getting your mail…';
+
+  @override
+  String get failureOffline =>
+      'No connection. Showing the mail saved on this phone.';
+
+  @override
+  String get failureSignIn => 'The server refused the password. Tap to fix it.';
+
+  @override
+  String get failureCertificate =>
+      'The server\'s security certificate can\'t be trusted, so ZT Mail didn\'t connect.';
+
+  @override
+  String get failureServer =>
+      'The mail server had a problem. Pull down to try again.';
+
+  @override
+  String get loadOlder => 'Load older messages';
+
+  @override
+  String get archiveAction => 'Archive';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get deleteForever => 'Delete forever';
+
+  @override
+  String get markUnread => 'Mark as unread';
+
+  @override
+  String get markRead => 'Mark as read';
+
+  @override
+  String get star => 'Star';
+
+  @override
+  String get unstar => 'Remove star';
+
+  @override
+  String get archived => 'Archived';
+
+  @override
+  String get movedToTrash => 'Moved to Trash';
+
+  @override
+  String get deletedForever => 'Deleted';
+
+  @override
+  String get noSubject => '(no subject)';
+
+  @override
+  String get unknownSender => '(unknown sender)';
+
+  @override
+  String get toLabel => 'To';
+
+  @override
+  String get ccLabel => 'Cc';
+
+  @override
+  String attachments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attachments',
+      one: '1 attachment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plainTextNote =>
+      'Shown as plain text. Nothing is loaded from the sender\'s servers.';
+
+  @override
+  String get bodyFailed =>
+      'Couldn\'t open this message. Check the connection and try again.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get newMessage => 'New message';
+
+  @override
+  String get replyAction => 'Reply';
+
+  @override
+  String get replyAllAction => 'Reply all';
+
+  @override
+  String get forwardAction => 'Forward';
+
+  @override
+  String get fromLabel => 'From';
+
+  @override
+  String get bccLabel => 'Bcc';
+
+  @override
+  String get showCcBcc => 'Add Cc and Bcc';
+
+  @override
+  String get subjectLabel => 'Subject';
+
+  @override
+  String get bodyHint => 'Write your message';
+
+  @override
+  String get sendAction => 'Send';
+
+  @override
+  String get attachAction => 'Attach files';
+
+  @override
+  String removeAttachment(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get messageSent => 'Sent';
+
+  @override
+  String get noRecipients => 'Add at least one recipient.';
+
+  @override
+  String badAddresses(String list) {
+    return 'Check these addresses: $list';
+  }
+
+  @override
+  String get noSubjectTitle => 'Send without a subject?';
+
+  @override
+  String get noSubjectBody => 'The message has no subject line.';
+
+  @override
+  String get discardTitle => 'Discard this message?';
+
+  @override
+  String get discardBody => 'What you wrote here will be lost.';
+
+  @override
+  String get discardAction => 'Discard';
+
+  @override
+  String get keepWriting => 'Keep writing';
+
+  @override
+  String get sendFailedOffline =>
+      'Not sent: no connection. Your message is still here, try again.';
+
+  @override
+  String get sendFailedSignIn =>
+      'Not sent: the server refused the password. Check the account in Mail accounts.';
+
+  @override
+  String get sendFailedCertificate =>
+      'Not sent: the server\'s security certificate can\'t be trusted.';
+
+  @override
+  String sendFailedServer(String detail) {
+    return 'Not sent: the server refused the message. $detail';
+  }
+
+  @override
+  String get attachmentsTooBig =>
+      'Attachments can be 18 MB together at most. Most mail servers refuse more.';
+
+  @override
+  String filesTooBig(String names) {
+    return 'Too big to attach: $names';
+  }
+
+  @override
+  String get attachFailed => 'Couldn\'t read that file.';
+
+  @override
+  String quoteHeader(String date, String sender) {
+    return 'On $date, $sender wrote:';
+  }
+
+  @override
+  String get forwardedMessage => 'Forwarded message';
+
+  @override
+  String get sending => 'Sending…';
+
+  @override
+  String get dateLabel => 'Date';
+
+  @override
+  String get importMail => 'Import mail';
+
+  @override
+  String get importInto => 'Into';
+
+  @override
+  String get importFromAccount => 'From another account';
+
+  @override
+  String get importNeedTwo =>
+      'Add the account you\'re moving from in Mail accounts, then copy its mail here.';
+
+  @override
+  String get importFoldersHint =>
+      'All mail is copied last, into Archive, and only with what no other folder has (in Gmail, your archived mail). Spam and Trash are left out unless you tick them.';
+
+  @override
+  String get importStart => 'Start import';
+
+  @override
+  String get importNoFolders => 'Pick at least one folder.';
+
+  @override
+  String get importOutlook =>
+      'Outlook.com and Hotmail need Microsoft sign-in, which isn\'t ready yet.';
+
+  @override
+  String get importFromFile => 'From a file';
+
+  @override
+  String importFileHint(String folder) {
+    return 'Google Takeout gives your Gmail as an .mbox file: its labels become folders, and read and starred marks are kept. Other .mbox and .eml files go to a folder called $folder.';
+  }
+
+  @override
+  String get importedFolder => 'Imported';
+
+  @override
+  String get importChooseFiles => 'Choose .mbox or .eml files';
+
+  @override
+  String get importKeepOpen =>
+      'Keep ZT Mail open while it copies. If it stops, start the same import again: it carries on where it stopped and never copies a message twice.';
+
+  @override
+  String get importPreparing => 'Getting ready…';
+
+  @override
+  String get importRunning => 'Importing…';
+
+  @override
+  String get importPaused => 'Paused. Start the same import again to carry on.';
+
+  @override
+  String get importDone => 'Import finished';
+
+  @override
+  String get importFailed => 'Import stopped';
+
+  @override
+  String get importFailOffline =>
+      'No connection. Start the same import again to carry on.';
+
+  @override
+  String get importFailSignIn =>
+      'A server refused the password. Check Mail accounts, then start it again.';
+
+  @override
+  String get importFailCertificate =>
+      'A server\'s security certificate can\'t be trusted.';
+
+  @override
+  String importFailServer(String detail) {
+    return 'The server had a problem. $detail';
+  }
+
+  @override
+  String importCounts(String copied, String skipped, String failed) {
+    return '$copied copied · $skipped already there or left out · $failed refused by the server';
+  }
+
+  @override
+  String get importPause => 'Pause';
+
+  @override
+  String get importClose => 'Close';
+
+  @override
+  String get notifySetting => 'New mail notifications';
+
+  @override
+  String get notifySettingHint =>
+      'This phone checks each inbox about every 15 minutes. Your passwords and mail never leave it.';
+
+  @override
+  String get notifyDetails => 'Show sender and subject';
+
+  @override
+  String get notifyDetailsHint =>
+      'Off: notifications only say how many new messages there are.';
+
+  @override
+  String get notifyRefused =>
+      'Notifications are off for ZT Mail. Turn them on in the phone\'s settings.';
+
+  @override
+  String get notifyChannel => 'New mail';
+
+  @override
+  String get notifyTitle => 'New mail';
+
+  @override
+  String notifyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new messages',
+      one: '1 new message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get draftSaved => 'Saved to Drafts';
+
+  @override
+  String get draftNotSaved => 'Draft not saved';
+
+  @override
+  String get saveAttachment => 'Save to phone';
+
+  @override
+  String get attachmentSaved => 'Saved';
+
+  @override
+  String get attachmentNoApp =>
+      'No app on this phone opens this kind of file. Save it instead.';
+
+  @override
+  String get attachmentOpenFailed => 'Couldn\'t open this file.';
+
+  @override
+  String get attachmentDownloadFailed =>
+      'Couldn\'t download this file. Check the connection and try again.';
 }

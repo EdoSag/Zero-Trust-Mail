@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,8 +8,18 @@ import 'package:zero_trust_core/zero_trust_core.dart';
 import 'package:zerotrust_mail/accounts/accounts_store.dart';
 import 'package:zerotrust_mail/accounts/credential_store.dart';
 import 'package:zerotrust_mail/accounts/mail_account.dart';
+import 'package:zerotrust_mail/attachments/attachment_files.dart';
 import 'package:zerotrust_mail/app/mail_config.dart';
+import 'package:zerotrust_mail/compose/file_pick.dart';
+import 'package:zerotrust_mail/import/import_files.dart';
 import 'package:zerotrust_mail/l10n/l10n.dart';
+import 'package:zerotrust_mail/notify/notify_host.dart';
+import 'package:zerotrust_mail/notify/notify_providers.dart';
+import 'package:zerotrust_mail/sync/mail_service.dart';
+
+import 'fake_mail.dart';
+
+export 'fake_mail.dart';
 
 /// Keeps accounts in memory, in place of the encrypted store.
 class MemoryAccounts extends AccountsRepository {
@@ -53,6 +65,41 @@ class MemoryAccounts extends AccountsRepository {
 
 late MemoryAccounts repo;
 
+/// The mail server behind every account of the last [app].
+late FakeMailServer server;
+
+/// Records what the app hands to the phone, in place of other apps and the
+/// save dialog.
+class FakeAttachmentFiles implements AttachmentFiles {
+  final opened = <(String, String, String)>[];
+  final saved = <(String, String)>[];
+  OpenOutcome outcome = OpenOutcome.opened;
+  bool saveAccepted = true;
+
+  @override
+  Future<OpenOutcome> open(
+    String fileName,
+    String mimeType,
+    Uint8List bytes,
+  ) async {
+    opened.add((fileName, mimeType, utf8.decode(bytes)));
+    return outcome;
+  }
+
+  @override
+  Future<bool> save(String fileName, String mimeType, Uint8List bytes) async {
+    if (!saveAccepted) return false;
+    saved.add((fileName, utf8.decode(bytes)));
+    return true;
+  }
+
+  @override
+  Future<void> clearOpened() async {}
+}
+
+/// What the last [app] handed to the phone.
+late FakeAttachmentFiles files;
+
 /// [secrets] maps account ids to the passwords this "phone" holds.
 Widget app(
   Widget home, {
@@ -60,14 +107,34 @@ Widget app(
   Map<String, String> secrets = const {},
   Locale locale = ZtLanguages.english,
   Key? key,
+  FakeMailServer? mail,
+  AttachmentPicker? picker,
+  ImportFilePicker? importPicker,
+  Map<String, FakeMailServer> servers = const {},
+  NotifyHost? notifyHost,
+  PreferencesStore? notifyStore,
 }) {
+  final fake = server = mail ?? FakeMailServer();
   final store = InMemoryCredentialStore()..secrets.addAll(secrets);
+  final handed = files = FakeAttachmentFiles();
   return ProviderScope(
     key: key,
     overrides: [
       ztAppConfigProvider.overrideWithValue(mailAppConfig),
       ztPreferencesStoreProvider.overrideWithValue(InMemoryPreferencesStore()),
       credentialStoreProvider.overrideWithValue(store),
+      mailBackendFactoryProvider.overrideWithValue(
+        (account, secret) =>
+            FakeBackend(servers[account.id] ?? fake, account, secret),
+      ),
+      attachmentFilesProvider.overrideWithValue(handed),
+      notifyStoreProvider.overrideWithValue(
+        notifyStore ?? InMemoryPreferencesStore(),
+      ),
+      if (notifyHost != null) notifyHostProvider.overrideWithValue(notifyHost),
+      if (picker != null) attachmentPickerProvider.overrideWithValue(picker),
+      if (importPicker != null)
+        importFilePickerProvider.overrideWithValue(importPicker),
       accountsRepositoryProvider.overrideWith(
         (ref) => repo = MemoryAccounts(ref, store, accounts),
       ),

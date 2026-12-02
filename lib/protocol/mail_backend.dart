@@ -51,6 +51,8 @@ class MessageSummary {
     required this.date,
     this.to = const [],
     this.cc = const [],
+    this.replyTo = const [],
+    this.bcc = const [],
     this.preview = '',
     this.threadId,
     this.messageIdHeader,
@@ -68,6 +70,12 @@ class MessageSummary {
   final MailAddress from;
   final List<MailAddress> to;
   final List<MailAddress> cc;
+
+  /// Where replies go, when the sender asked for another address.
+  final List<MailAddress> replyTo;
+
+  /// Only known for the user's own mail (drafts and Sent).
+  final List<MailAddress> bcc;
   final String subject;
   final DateTime date;
 
@@ -84,6 +92,28 @@ class MessageSummary {
   final bool answered;
   final bool hasAttachments;
   final int size;
+
+  MessageSummary copyWith({bool? seen, bool? flagged, String? folderId}) =>
+      MessageSummary(
+        id: id,
+        folderId: folderId ?? this.folderId,
+        from: from,
+        to: to,
+        cc: cc,
+        replyTo: replyTo,
+        bcc: bcc,
+        subject: subject,
+        date: date,
+        preview: preview,
+        threadId: threadId,
+        messageIdHeader: messageIdHeader,
+        references: references,
+        seen: seen ?? this.seen,
+        flagged: flagged ?? this.flagged,
+        answered: answered,
+        hasAttachments: hasAttachments,
+        size: size,
+      );
 }
 
 @immutable
@@ -149,6 +179,7 @@ class OutgoingMessage {
     this.inReplyTo,
     this.references = const [],
     this.attachments = const [],
+    this.messageIdHeader,
   });
 
   final MailAddress from;
@@ -161,6 +192,25 @@ class OutgoingMessage {
   final String? inReplyTo;
   final List<String> references;
   final List<OutgoingAttachment> attachments;
+
+  /// Its own Message-ID, `<…@…>`. A draft keeps the same one through every
+  /// save, so the newer version replaces the older one. Null makes one up.
+  final String? messageIdHeader;
+
+  OutgoingMessage withAttachments(List<OutgoingAttachment> more) =>
+      OutgoingMessage(
+        from: from,
+        to: to,
+        cc: cc,
+        bcc: bcc,
+        subject: subject,
+        text: text,
+        html: html,
+        inReplyTo: inReplyTo,
+        references: references,
+        attachments: [...more, ...attachments],
+        messageIdHeader: messageIdHeader,
+      );
 }
 
 @immutable
@@ -174,6 +224,36 @@ class OutgoingAttachment {
   final String mimeType;
   final Uint8List bytes;
 }
+
+/// A whole message as the server stores it, for copying it elsewhere.
+class RawMessage {
+  const RawMessage({
+    required this.id,
+    required this.bytes,
+    this.date,
+    this.messageIdHeader,
+    this.seen = false,
+    this.flagged = false,
+    this.answered = false,
+  });
+
+  /// The id in the folder it came from; empty for mail from a file.
+  final String id;
+
+  /// The full message source (RFC 5322), never re-encoded.
+  final Uint8List bytes;
+
+  /// When it arrived; the copy keeps this date.
+  final DateTime? date;
+  final String? messageIdHeader;
+  final bool seen;
+  final bool flagged;
+  final bool answered;
+}
+
+/// Every message id in a folder, oldest first, with the folder's numbering
+/// generation (IMAP UIDVALIDITY): ids only compare within one generation.
+typedef FolderIds = ({int generation, List<String> ids});
 
 /// Why a mail server call failed, in terms the app can act on.
 enum MailFailure {
@@ -246,6 +326,32 @@ abstract interface class MailBackend {
   /// Sends [message] and stores a copy in the Sent folder when the server
   /// doesn't do that itself.
   Future<void> send(OutgoingMessage message);
+
+  /// Stores [message] in the Drafts folder (made when missing), replacing
+  /// the earlier version with the same [OutgoingMessage.messageIdHeader].
+  Future<void> saveDraft(OutgoingMessage message);
+
+  /// Removes every version of the draft with [messageIdHeader].
+  Future<void> deleteDraft(String messageIdHeader);
+
+  // Copying mail between accounts and from files (import).
+
+  /// Every message in [folderId].
+  Future<FolderIds> allIds(String folderId);
+
+  /// The Message-ID header of each message in [folderId], by id: to skip
+  /// mail already copied, before downloading it.
+  Future<Map<String, String>> messageIdHeaders(String folderId);
+
+  /// The full source of [ids] in [folderId].
+  Future<List<RawMessage>> raw(String folderId, List<String> ids);
+
+  /// Adds [message] to [folderId] with its date and flags.
+  Future<void> appendRaw(String folderId, RawMessage message);
+
+  /// Creates a folder called [name] (under [parentId], when given), or
+  /// returns the one that already has that name.
+  Future<MailFolder> createFolder(String name, {String? parentId});
 
   Future<void> close();
 }

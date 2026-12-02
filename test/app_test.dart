@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zerotrust_mail/accounts/mail_account.dart';
+import 'package:zerotrust_mail/ui/accounts_page.dart';
 import 'package:zerotrust_mail/ui/home_page.dart';
 
 import 'support/app.dart';
@@ -50,9 +51,11 @@ void main() {
     expect(repo.secrets.secrets[saved.id], 'abcd efgh ijkl mnop');
     expect(saved.toJson().toString(), isNot(contains('abcd')));
 
-    // Back on the list, with the account on it.
-    expect(find.text('dana@gmail.com'), findsOneWidget);
+    // Home is now the account's inbox, opened with the saved password.
+    expect(find.text('Inbox'), findsOneWidget);
+    expect(find.text('No messages here'), findsOneWidget);
     expect(find.text('Add your first mail account'), findsNothing);
+    expect(server.secretsUsed, contains('abcd efgh ijkl mnop'));
   });
 
   testWidgets('another provider: servers are typed, and checked', (
@@ -130,7 +133,7 @@ void main() {
 
   testWidgets('the same address cannot be added twice', (tester) async {
     await tester.pumpWidget(
-      app(const HomePage(), accounts: [work], secrets: {'a1': 'pw'}),
+      app(const AccountsPage(), accounts: [work], secrets: {'a1': 'pw'}),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add account'));
@@ -151,7 +154,7 @@ void main() {
   testWidgets('an account synced from another phone asks for its password', (
     tester,
   ) async {
-    await tester.pumpWidget(app(const HomePage(), accounts: [work]));
+    await tester.pumpWidget(app(const AccountsPage(), accounts: [work]));
     await tester.pumpAndSettle();
     expect(find.text('Dana Levi'), findsOneWidget);
     expect(find.text('Password needed on this phone'), findsOneWidget);
@@ -173,7 +176,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      app(const HomePage(), accounts: [work], secrets: {'a1': 'kept'}),
+      app(const AccountsPage(), accounts: [work], secrets: {'a1': 'kept'}),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dana Levi'));
@@ -191,7 +194,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      app(const HomePage(), accounts: [work], secrets: {'a1': 'pw'}),
+      app(const AccountsPage(), accounts: [work], secrets: {'a1': 'pw'}),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dana Levi'));
