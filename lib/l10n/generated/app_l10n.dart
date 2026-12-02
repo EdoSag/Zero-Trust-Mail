@@ -853,6 +853,54 @@ abstract class AppL10n {
   /// **'Close'**
   String get importClose;
 
+  /// No description provided for @notifySetting.
+  ///
+  /// In en, this message translates to:
+  /// **'New mail notifications'**
+  String get notifySetting;
+
+  /// No description provided for @notifySettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone checks each inbox about every 15 minutes. Your passwords and mail never leave it.'**
+  String get notifySettingHint;
+
+  /// No description provided for @notifyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sender and subject'**
+  String get notifyDetails;
+
+  /// No description provided for @notifyDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: notifications only say how many new messages there are.'**
+  String get notifyDetailsHint;
+
+  /// No description provided for @notifyRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for ZT Mail. Turn them on in the phone\'s settings.'**
+  String get notifyRefused;
+
+  /// No description provided for @notifyChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'New mail'**
+  String get notifyChannel;
+
+  /// No description provided for @notifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New mail'**
+  String get notifyTitle;
+
+  /// No description provided for @notifyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new message} other{{count} new messages}}'**
+  String notifyCount(int count);
+
   /// No description provided for @draftSaved.
   ///
   /// In en, this message translates to:

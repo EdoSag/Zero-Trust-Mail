@@ -432,6 +432,41 @@ class AppL10nEn extends AppL10n {
   String get importClose => 'Close';
 
   @override
+  String get notifySetting => 'New mail notifications';
+
+  @override
+  String get notifySettingHint =>
+      'This phone checks each inbox about every 15 minutes. Your passwords and mail never leave it.';
+
+  @override
+  String get notifyDetails => 'Show sender and subject';
+
+  @override
+  String get notifyDetailsHint =>
+      'Off: notifications only say how many new messages there are.';
+
+  @override
+  String get notifyRefused =>
+      'Notifications are off for ZT Mail. Turn them on in the phone\'s settings.';
+
+  @override
+  String get notifyChannel => 'New mail';
+
+  @override
+  String get notifyTitle => 'New mail';
+
+  @override
+  String notifyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new messages',
+      one: '1 new message',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get draftSaved => 'Saved to Drafts';
 
   @override

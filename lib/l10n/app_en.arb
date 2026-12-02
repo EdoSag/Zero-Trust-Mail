@@ -212,6 +212,19 @@
   },
   "importPause": "Pause",
   "importClose": "Close",
+  "notifySetting": "New mail notifications",
+  "notifySettingHint": "This phone checks each inbox about every 15 minutes. Your passwords and mail never leave it.",
+  "notifyDetails": "Show sender and subject",
+  "notifyDetailsHint": "Off: notifications only say how many new messages there are.",
+  "notifyRefused": "Notifications are off for ZT Mail. Turn them on in the phone's settings.",
+  "notifyChannel": "New mail",
+  "notifyTitle": "New mail",
+  "notifyCount": "{count, plural, =1{1 new message} other{{count} new messages}}",
+  "@notifyCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "draftSaved": "Saved to Drafts",
   "draftNotSaved": "Draft not saved",
   "saveAttachment": "Save to phone",

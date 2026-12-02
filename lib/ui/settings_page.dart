@@ -3,20 +3,69 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 
-/// The shared Zero-Trust settings screen. Mail's own rows join it as the
-/// features that need them arrive.
+import '../accounts/accounts_store.dart';
+import '../l10n/l10n.dart';
+import '../notify/notify_providers.dart';
+import 'common.dart';
+
+/// The shared Zero-Trust settings screen, with Mail's own rows on top.
 class MailSettingsPage extends ConsumerWidget {
   const MailSettingsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ZtSettingsPage(
+      appSection: const [NewMailSwitches()],
       showSyncStatus: true,
       onSignedOut: () => Navigator.of(context).popUntil((r) => r.isFirst),
       onOpenUrl: (url) => launchUrl(url, mode: LaunchMode.externalApplication),
       privacyPolicyUrl: Uri.parse('https://zerotrust.bz/privacy'),
       termsUrl: Uri.parse('https://zerotrust.bz/terms'),
       supportUrl: Uri.parse('https://zerotrust.bz/support'),
+    );
+  }
+}
+
+/// New-mail notifications on or off, and how much they say.
+class NewMailSwitches extends ConsumerWidget {
+  const NewMailSwitches({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final settings = ref.watch(newMailNotifyProvider).value;
+    final on = settings?.on ?? false;
+    final accounts = ref.watch(accountsProvider).value;
+    final notifier = ref.read(newMailNotifyProvider.notifier);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SwitchListTile(
+          secondary: const Icon(Icons.notifications_outlined),
+          title: Text(l.notifySetting),
+          subtitle: Text(l.notifySettingHint),
+          value: on,
+          onChanged: settings == null || accounts == null
+              ? null
+              : (value) async {
+                  final ok = await notifier.setOn(
+                    value,
+                    accounts: accounts,
+                    language: Localizations.localeOf(context).languageCode,
+                  );
+                  if (!ok && context.mounted) {
+                    showSnack(context, l.notifyRefused);
+                  }
+                },
+        ),
+        SwitchListTile(
+          secondary: const Icon(Icons.visibility_outlined),
+          title: Text(l.notifyDetails),
+          subtitle: Text(l.notifyDetailsHint),
+          value: settings?.details ?? false,
+          onChanged: on ? notifier.setDetails : null,
+        ),
+      ],
     );
   }
 }
