@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 
+import '../sync/mail_service.dart';
 import 'credential_store.dart';
 import 'mail_account.dart';
 
@@ -68,6 +69,7 @@ class AccountsRepository {
   Future<void> delete(String id) async {
     await accountsCollection.delete(_sync, id);
     await _secrets.delete(id);
+    await _ref.read(mailCacheProvider).clearAccount(id);
   }
 
   /// Whether this phone holds the account's password. False on a phone the

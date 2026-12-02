@@ -64,8 +64,16 @@ What works today:
   happens on the phone: no server of ours ever sees the other account's
   password. Outlook.com and Hotmail need Microsoft sign-in, not built yet.
 
-Not yet: the encrypted on-disk cache (mail is kept in memory
-and fetched again when the app starts), new-mail notifications and
+- **Mail on the phone:** folders, message lists and the messages you
+  opened are kept in one SQLite file encrypted as a whole
+  (ChaCha20-Poly1305, key derived from the Mail app key), so the inbox
+  shows at once after a restart and reads offline. Nothing in it is
+  readable while the app is locked. The last 3,000 opened messages per
+  account are kept (very large ones are fetched again); removing an
+  account clears its copy. A file that can't be opened is replaced, since
+  the server still has everything.
+
+Not yet: new-mail notifications and
 `@ztmail.me` mailboxes. How it is built:
 
 - `lib/protocol/mail_backend.dart`: the one interface IMAP + SMTP and JMAP

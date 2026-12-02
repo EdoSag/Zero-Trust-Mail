@@ -1,7 +1,7 @@
 name: zerotrust_mail
 description: "Zero-Trust Mail: private email for the accounts you have and encrypted ztmail.me mailboxes."
 publish_to: none
-version: 0.7.0+9
+version: 0.8.0+10
 
 environment:
   sdk: ^3.9.0
@@ -44,6 +44,9 @@ dependencies:
   open_filex: ^5.0.0
   # Same version the core resolves.
   path_provider: any
+  # The encrypted mail cache (sqlite3mc build, set under hooks above). Same
+  # version the core resolves.
+  sqlite3: any
 
 dev_dependencies:
   # Release checks every Zero-Trust app runs in CI (keys, sync, sign-in, app
