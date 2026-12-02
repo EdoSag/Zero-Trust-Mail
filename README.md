@@ -41,6 +41,18 @@ What works today:
   (Gmail and Outlook keep their own). A failed send keeps the message open
   and says why; back asks before throwing away what you wrote.
 
+- **Importing mail:** "Import mail" in the side menu copies whole folders
+  from another account (Gmail and any IMAP provider) into any account,
+  usually your `@ztmail.me` mailbox, keeping dates and read and starred
+  marks. Or pick files: a Google Takeout `.mbox` (labels become folders,
+  chats are left out) or other `.mbox` and `.eml` files (they go to a
+  folder called Imported). Big files are read in pieces, never whole.
+  Mail already there (same Message-ID) is skipped, and an import that
+  stops carries on where it stopped when started again. It runs on its
+  own connections, so reading mail stays quick meanwhile. The copying
+  happens on the phone: no server of ours ever sees the other account's
+  password. Outlook.com and Hotmail need Microsoft sign-in, not built yet.
+
 Not yet: saving drafts, opening attachments, the encrypted on-disk cache (mail is kept in memory
 and fetched again when the app starts), new-mail notifications and
 `@ztmail.me` mailboxes. How it is built:

@@ -159,5 +159,57 @@
   },
   "forwardedMessage": "Forwarded message",
   "sending": "Sending…",
-  "dateLabel": "Date"
+  "dateLabel": "Date",
+  "importMail": "Import mail",
+  "importInto": "Into",
+  "importFromAccount": "From another account",
+  "importNeedTwo": "Add the account you're moving from in Mail accounts, then copy its mail here.",
+  "importFoldersHint": "All mail is left out: in Gmail it repeats your other folders. Spam and Trash are left out unless you tick them.",
+  "importStart": "Start import",
+  "importNoFolders": "Pick at least one folder.",
+  "importOutlook": "Outlook.com and Hotmail need Microsoft sign-in, which isn't ready yet.",
+  "importFromFile": "From a file",
+  "importFileHint": "Google Takeout gives your Gmail as an .mbox file: its labels become folders, and read and starred marks are kept. Other .mbox and .eml files go to a folder called {folder}.",
+  "@importFileHint": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "importedFolder": "Imported",
+  "importChooseFiles": "Choose .mbox or .eml files",
+  "importKeepOpen": "Keep ZT Mail open while it copies. If it stops, start the same import again: it carries on where it stopped and never copies a message twice.",
+  "importPreparing": "Getting ready…",
+  "importRunning": "Importing…",
+  "importPaused": "Paused. Start the same import again to carry on.",
+  "importDone": "Import finished",
+  "importFailed": "Import stopped",
+  "importFailOffline": "No connection. Start the same import again to carry on.",
+  "importFailSignIn": "A server refused the password. Check Mail accounts, then start it again.",
+  "importFailCertificate": "A server's security certificate can't be trusted.",
+  "importFailServer": "The server had a problem. {detail}",
+  "@importFailServer": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "importCounts": "{copied} copied · {skipped} already there or left out · {failed} refused by the server",
+  "@importCounts": {
+    "placeholders": {
+      "copied": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "importPause": "Pause",
+  "importClose": "Close"
 }

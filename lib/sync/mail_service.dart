@@ -63,6 +63,17 @@ class MailBackends {
     return backend;
   }
 
+  /// A connection of its own for [accountId], for long work (an import)
+  /// that must not hold up the screens. The caller closes it.
+  Future<MailBackend> separate(String accountId) async {
+    final account = await this.account(accountId);
+    final secret = await _ref.read(credentialStoreProvider).read(accountId);
+    if (secret == null || secret.isEmpty) {
+      throw const MailException(MailFailure.signIn, 'No password');
+    }
+    return _ref.read(mailBackendFactoryProvider)(account, secret);
+  }
+
   Future<void> closeAll() async {
     final all = _open.values.toList();
     _open.clear();
