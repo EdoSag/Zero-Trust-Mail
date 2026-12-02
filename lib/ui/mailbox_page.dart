@@ -1,0 +1,570 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+import '../accounts/mail_account.dart';
+import '../l10n/l10n.dart';
+import '../protocol/mail_backend.dart';
+import '../sync/mail_service.dart';
+import 'account_page.dart';
+import 'accounts_page.dart';
+import 'common.dart';
+import 'message_page.dart';
+import 'settings_page.dart';
+
+/// The first folder with [role], if the account has one.
+MailFolder? folderWithRole(List<MailFolder> folders, FolderRole role) {
+  for (final f in folders) {
+    if (f.role == role) return f;
+  }
+  return null;
+}
+
+/// Where Archive and Delete move a message from [current].
+({String? archive, String? trash}) moveTargets(
+  List<MailFolder> folders,
+  String current,
+) {
+  final archive =
+      folderWithRole(folders, FolderRole.archive) ??
+      folderWithRole(folders, FolderRole.all);
+  final trash = folderWithRole(folders, FolderRole.trash);
+  return (
+    archive: archive == null || archive.id == current ? null : archive.id,
+    // In Trash itself (or with no Trash), Delete deletes for good.
+    trash: trash == null || trash.id == current ? null : trash.id,
+  );
+}
+
+String folderLabel(AppL10n l, MailFolder folder) => switch (folder.role) {
+  FolderRole.inbox => l.inbox,
+  FolderRole.drafts => l.drafts,
+  FolderRole.sent => l.sent,
+  FolderRole.archive => l.archive,
+  FolderRole.all => l.allMail,
+  FolderRole.junk => l.junk,
+  FolderRole.trash => l.trash,
+  FolderRole.other => folder.name,
+};
+
+IconData folderIcon(FolderRole role) => switch (role) {
+  FolderRole.inbox => Icons.inbox_outlined,
+  FolderRole.drafts => Icons.drafts_outlined,
+  FolderRole.sent => Icons.send_outlined,
+  FolderRole.archive => Icons.archive_outlined,
+  FolderRole.all => Icons.all_inbox_outlined,
+  FolderRole.junk => Icons.report_gmailerrorred_outlined,
+  FolderRole.trash => Icons.delete_outline,
+  FolderRole.other => Icons.folder_outlined,
+};
+
+/// Time today, "Yesterday", the day this year, or the full date.
+String listDate(BuildContext context, DateTime date, {DateTime? now}) {
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final local = date.toLocal();
+  final today = now ?? DateTime.now();
+  final day = DateTime(local.year, local.month, local.day);
+  final todayDay = DateTime(today.year, today.month, today.day);
+  final days = todayDay.difference(day).inDays;
+  if (days == 0) return DateFormat.Hm(locale).format(local);
+  if (days == 1) return context.l10n.yesterday;
+  if (local.year == today.year) return DateFormat.MMMd(locale).format(local);
+  return DateFormat.yMMMd(locale).format(local);
+}
+
+/// The message list of one folder, with the folders and accounts in the
+/// side menu.
+class MailboxPage extends ConsumerStatefulWidget {
+  const MailboxPage({super.key, required this.accounts});
+  final List<MailAccount> accounts;
+
+  @override
+  ConsumerState<MailboxPage> createState() => _MailboxPageState();
+}
+
+class _MailboxPageState extends ConsumerState<MailboxPage> {
+  String? _accountId;
+  String? _folderId;
+
+  MailAccount get _account => widget.accounts.firstWhere(
+    (a) => a.id == _accountId,
+    orElse: () => widget.accounts.first,
+  );
+
+  void _open(String accountId, String? folderId) {
+    setState(() {
+      _accountId = accountId;
+      _folderId = folderId;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final account = _account;
+    final folders = ref.watch(foldersProvider(account.id)).value ?? const [];
+    final inboxId = folderWithRole(folders, FolderRole.inbox)?.id ?? 'INBOX';
+    final folderId = _accountId == account.id && _folderId != null
+        ? _folderId!
+        : inboxId;
+    final folder =
+        folders.where((f) => f.id == folderId).firstOrNull ??
+        MailFolder(id: folderId, name: folderId, role: FolderRole.inbox);
+    final targets = moveTargets(folders, folderId);
+    return Scaffold(
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(folderLabel(l, folder)),
+            if (widget.accounts.length > 1)
+              Text(
+                account.label,
+                style: Theme.of(context).textTheme.bodySmall,
+                overflow: TextOverflow.ellipsis,
+              ),
+          ],
+        ),
+      ),
+      drawer: _MailDrawer(
+        accounts: widget.accounts,
+        current: FolderRef(account.id, folderId),
+        onOpen: (accountId, folderId) {
+          Navigator.of(context).pop();
+          _open(accountId, folderId);
+        },
+      ),
+      body: _MessageList(
+        key: ValueKey('${account.id}\u0000$folderId'),
+        account: account,
+        folder: FolderRef(account.id, folderId),
+        archiveTo: targets.archive,
+        trashTo: targets.trash,
+      ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: l.writingSoon,
+        onPressed: () => showSnack(context, l.writingSoon),
+        child: const Icon(Icons.edit_outlined),
+      ),
+    );
+  }
+}
+
+class _MailDrawer extends ConsumerWidget {
+  const _MailDrawer({
+    required this.accounts,
+    required this.current,
+    required this.onOpen,
+  });
+
+  final List<MailAccount> accounts;
+  final FolderRef current;
+  final void Function(String accountId, String? folderId) onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    return Drawer(
+      child: SafeArea(
+        child: ListView(
+          children: [
+            for (final account in accounts) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                child: Text(
+                  account.label,
+                  style: theme.textTheme.titleSmall,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (account.id == current.accountId)
+                ..._folderTiles(context, ref, account)
+              else
+                ListTile(
+                  leading: const Icon(Icons.inbox_outlined),
+                  title: Text(l.inbox),
+                  onTap: () => onOpen(account.id, null),
+                ),
+              const Divider(),
+            ],
+            ListTile(
+              leading: const Icon(Icons.manage_accounts_outlined),
+              title: Text(l.accounts),
+              onTap: () {
+                Navigator.of(context)
+                  ..pop()
+                  ..push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AccountsPage(),
+                    ),
+                  );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.settings_outlined),
+              title: Text(l.settings),
+              onTap: () {
+                Navigator.of(context)
+                  ..pop()
+                  ..push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const MailSettingsPage(),
+                    ),
+                  );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _folderTiles(
+    BuildContext context,
+    WidgetRef ref,
+    MailAccount account,
+  ) {
+    final l = context.l10n;
+    final folders = ref.watch(foldersProvider(account.id));
+    final list = folders.value;
+    if (list == null) {
+      return [
+        if (folders.isLoading)
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: LinearProgressIndicator(),
+          )
+        else
+          ListTile(
+            leading: const Icon(Icons.inbox_outlined),
+            title: Text(l.inbox),
+            selected: true,
+            onTap: () => onOpen(account.id, null),
+          ),
+      ];
+    }
+    return [
+      for (final f in list)
+        ListTile(
+          leading: Icon(folderIcon(f.role)),
+          title: Text(folderLabel(l, f), overflow: TextOverflow.ellipsis),
+          trailing: f.unread > 0 ? Text('${f.unread}') : null,
+          selected: f.id == current.folderId,
+          onTap: () => onOpen(account.id, f.id),
+        ),
+    ];
+  }
+}
+
+class _MessageList extends ConsumerWidget {
+  const _MessageList({
+    super.key,
+    required this.account,
+    required this.folder,
+    required this.archiveTo,
+    required this.trashTo,
+  });
+
+  final MailAccount account;
+  final FolderRef folder;
+  final String? archiveTo;
+  final String? trashTo;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final view = ref.watch(folderProvider(folder));
+    final notifier = ref.read(folderProvider(folder).notifier);
+    final messages = view.messages;
+
+    Widget? banner;
+    if (view.failure case final failure?) {
+      banner = _FailureBanner(
+        failure: failure,
+        onTap: failure == MailFailure.signIn
+            ? () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => AccountPage(account: account),
+                ),
+              )
+            : null,
+      );
+    }
+
+    if (messages.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: notifier.refresh,
+        child: ListView(
+          children: [
+            ?banner,
+            if (view.loading && !view.loaded)
+              Padding(
+                padding: const EdgeInsets.all(48),
+                child: Column(
+                  children: [
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: 16),
+                    Text(l.loadingMail, textAlign: TextAlign.center),
+                  ],
+                ),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.all(48),
+                child: Text(l.noMessages, textAlign: TextAlign.center),
+              ),
+          ],
+        ),
+      );
+    }
+
+    final showOlder =
+        !view.noOlder && messages.length >= FolderNotifier.pageSize;
+    return RefreshIndicator(
+      onRefresh: notifier.refresh,
+      child: ListView.builder(
+        padding: const EdgeInsets.only(bottom: 96),
+        itemCount: messages.length + 1 + (showOlder ? 1 : 0),
+        itemBuilder: (context, i) {
+          if (i == 0) {
+            return banner ??
+                (view.loading
+                    ? const LinearProgressIndicator(minHeight: 2)
+                    : const SizedBox(height: 2));
+          }
+          final index = i - 1;
+          if (index == messages.length) {
+            return Padding(
+              padding: const EdgeInsets.all(16),
+              child: Center(
+                child: view.loadingOlder
+                    ? const CircularProgressIndicator()
+                    : TextButton(
+                        onPressed: notifier.loadOlder,
+                        child: Text(l.loadOlder),
+                      ),
+              ),
+            );
+          }
+          final m = messages[index];
+          return _SwipeToMove(
+            key: ValueKey('${folder.folderId}\u0000${m.id}'),
+            message: m,
+            folder: folder,
+            archiveTo: archiveTo,
+            trashTo: trashTo,
+            child: MessageTile(
+              message: m,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => MessagePage(
+                    folder: folder,
+                    message: m,
+                    archiveTo: archiveTo,
+                    trashTo: trashTo,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _FailureBanner extends StatelessWidget {
+  const _FailureBanner({required this.failure, this.onTap});
+  final MailFailure failure;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final (icon, text) = switch (failure) {
+      MailFailure.offline => (Icons.cloud_off_outlined, l.failureOffline),
+      MailFailure.signIn => (Icons.key_off_outlined, l.failureSignIn),
+      MailFailure.certificate => (Icons.gpp_bad_outlined, l.failureCertificate),
+      MailFailure.server => (Icons.error_outline, l.failureServer),
+    };
+    final serious = failure != MailFailure.offline;
+    return Material(
+      color: serious ? scheme.errorContainer : scheme.surfaceContainerHighest,
+      child: ListTile(
+        leading: Icon(
+          icon,
+          color: serious ? scheme.onErrorContainer : scheme.onSurfaceVariant,
+        ),
+        title: Text(
+          text,
+          style: TextStyle(
+            color: serious ? scheme.onErrorContainer : scheme.onSurfaceVariant,
+          ),
+        ),
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+/// Swipe toward the end to archive, toward the start to delete.
+class _SwipeToMove extends ConsumerWidget {
+  const _SwipeToMove({
+    super.key,
+    required this.message,
+    required this.folder,
+    required this.archiveTo,
+    required this.trashTo,
+    required this.child,
+  });
+
+  final MessageSummary message;
+  final FolderRef folder;
+  final String? archiveTo;
+  final String? trashTo;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final canArchive = archiveTo != null;
+    Widget background(IconData icon, String label, Color color, bool start) =>
+        ColoredBox(
+          color: color,
+          child: Align(
+            alignment: start
+                ? AlignmentDirectional.centerStart
+                : AlignmentDirectional.centerEnd,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, color: scheme.onPrimary),
+                  const SizedBox(width: 8),
+                  Text(label, style: TextStyle(color: scheme.onPrimary)),
+                ],
+              ),
+            ),
+          ),
+        );
+    return Dismissible(
+      key: ValueKey('swipe\u0000${folder.folderId}\u0000${message.id}'),
+      direction: canArchive
+          ? DismissDirection.horizontal
+          : DismissDirection.endToStart,
+      background: canArchive
+          ? background(
+              Icons.archive_outlined,
+              l.archiveAction,
+              scheme.primary,
+              true,
+            )
+          : const SizedBox.shrink(),
+      secondaryBackground: background(
+        Icons.delete_outline,
+        trashTo == null ? l.deleteForever : l.deleteAction,
+        scheme.error,
+        false,
+      ),
+      confirmDismiss: (direction) async {
+        if (direction == DismissDirection.endToStart && trashTo == null) {
+          return confirm(
+            context,
+            title: l.deleteForever,
+            body: message.subject.isEmpty ? l.noSubject : message.subject,
+            action: l.deleteAction,
+            destructive: true,
+          );
+        }
+        return true;
+      },
+      onDismissed: (direction) {
+        final notifier = ref.read(folderProvider(folder).notifier);
+        if (direction == DismissDirection.startToEnd) {
+          notifier.moveOrDelete(message, archiveTo);
+          showSnack(context, l.archived);
+        } else {
+          notifier.moveOrDelete(message, trashTo);
+          showSnack(
+            context,
+            trashTo == null ? l.deletedForever : l.movedToTrash,
+          );
+        }
+      },
+      child: child,
+    );
+  }
+}
+
+class MessageTile extends StatelessWidget {
+  const MessageTile({super.key, required this.message, required this.onTap});
+  final MessageSummary message;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final unread = !message.seen;
+    final weight = unread ? FontWeight.bold : FontWeight.normal;
+    final sender = message.from.label.isEmpty
+        ? l.unknownSender
+        : message.from.label;
+    return ListTile(
+      onTap: onTap,
+      leading: CircleAvatar(
+        child: Text(
+          sender.characters.first.toUpperCase(),
+          style: TextStyle(fontWeight: weight),
+        ),
+      ),
+      title: Row(
+        children: [
+          Expanded(
+            child: Text(
+              sender,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontWeight: weight),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            listDate(context, message.date),
+            style: theme.textTheme.bodySmall?.copyWith(fontWeight: weight),
+          ),
+        ],
+      ),
+      subtitle: Row(
+        children: [
+          Expanded(
+            child: Text(
+              message.subject.isEmpty ? l.noSubject : message.subject,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontWeight: weight),
+            ),
+          ),
+          if (message.hasAttachments)
+            const Padding(
+              padding: EdgeInsetsDirectional.only(start: 4),
+              child: Icon(Icons.attach_file, size: 16),
+            ),
+          if (message.flagged)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 4),
+              child: Icon(
+                Icons.star,
+                size: 16,
+                color: theme.colorScheme.tertiary,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

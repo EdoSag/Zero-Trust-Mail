@@ -1,0 +1,426 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../accounts/accounts_store.dart';
+import '../accounts/credential_store.dart';
+import '../accounts/mail_account.dart';
+import '../protocol/imap_backend.dart';
+import '../protocol/mail_backend.dart';
+import '../store/mail_cache.dart';
+
+typedef MailBackendFactory =
+    MailBackend Function(MailAccount account, String secret);
+
+/// Makes the connection for an account. Tests put a fake server here.
+final mailBackendFactoryProvider = Provider<MailBackendFactory>(
+  (ref) =>
+      (account, secret) => ImapBackend(account: account, secret: secret),
+);
+
+/// The phone's copy of mail. In memory for now: it is filled again from the
+/// server each time the app starts.
+final mailCacheProvider = Provider<MailCache>((ref) => MemoryMailCache());
+
+/// One open connection per account, reused by every screen.
+final mailBackendsProvider = Provider<MailBackends>((ref) {
+  final backends = MailBackends(ref);
+  ref.onDispose(backends.closeAll);
+  return backends;
+});
+
+class MailBackends {
+  MailBackends(this._ref);
+  final Ref _ref;
+  final _open = <String, ({String fingerprint, MailBackend backend})>{};
+
+  /// The account with [accountId], as last synced.
+  Future<MailAccount> account(String accountId) async {
+    final accounts = await _ref.read(accountsProvider.future);
+    for (final a in accounts) {
+      if (a.id == accountId) return a;
+    }
+    throw const MailException(MailFailure.server, 'Account not found');
+  }
+
+  /// The connection for [accountId]. A changed account or password gets a
+  /// new one.
+  Future<MailBackend> of(String accountId) async {
+    final account = await this.account(accountId);
+    final secret = await _ref.read(credentialStoreProvider).read(accountId);
+    if (secret == null || secret.isEmpty) {
+      throw const MailException(MailFailure.signIn, 'No password');
+    }
+    // The secret is part of the fingerprint only as its length and hash,
+    // which never leave this object.
+    final fingerprint = '${account.toJson()}#${secret.hashCode}';
+    final open = _open[accountId];
+    if (open != null && open.fingerprint == fingerprint) return open.backend;
+    if (open != null) unawaited(open.backend.close().catchError((_) {}));
+    final backend = _ref.read(mailBackendFactoryProvider)(account, secret);
+    _open[accountId] = (fingerprint: fingerprint, backend: backend);
+    return backend;
+  }
+
+  Future<void> closeAll() async {
+    final all = _open.values.toList();
+    _open.clear();
+    for (final o in all) {
+      try {
+        await o.backend.close();
+      } catch (_) {}
+    }
+  }
+}
+
+MailFailure _failureOf(Object e) =>
+    e is MailException ? e.failure : MailFailure.server;
+
+/// Folders of one account: from the phone's copy first, then the server.
+final foldersProvider =
+    AsyncNotifierProvider.family<FoldersNotifier, List<MailFolder>, String>(
+      FoldersNotifier.new,
+    );
+
+class FoldersNotifier extends AsyncNotifier<List<MailFolder>> {
+  FoldersNotifier(this.accountId);
+  final String accountId;
+
+  MailCache get _cache => ref.read(mailCacheProvider);
+
+  @override
+  Future<List<MailFolder>> build() async {
+    final cached = await _cache.folders(accountId);
+    if (cached.isNotEmpty) {
+      unawaited(Future.microtask(refresh));
+      return _ordered(cached);
+    }
+    return _fetch();
+  }
+
+  Future<List<MailFolder>> _fetch() async {
+    final backend = await ref.read(mailBackendsProvider).of(accountId);
+    final folders = await backend.folders();
+    await _cache.putFolders(accountId, folders);
+    return _ordered(folders);
+  }
+
+  /// Asks the server again; keeps the list shown if that fails.
+  Future<void> refresh() async {
+    try {
+      final folders = await _fetch();
+      if (ref.mounted) state = AsyncData(folders);
+    } catch (_) {
+      // The folder list on screen stays; the message list shows the error.
+    }
+  }
+
+  static const _roleOrder = [
+    FolderRole.inbox,
+    FolderRole.drafts,
+    FolderRole.sent,
+    FolderRole.archive,
+    FolderRole.all,
+    FolderRole.junk,
+    FolderRole.trash,
+    FolderRole.other,
+  ];
+
+  static List<MailFolder> _ordered(List<MailFolder> folders) {
+    final seen = <FolderRole>{};
+    final ordered = [...folders]
+      ..sort((a, b) {
+        final byRole = _roleOrder
+            .indexOf(a.role)
+            .compareTo(_roleOrder.indexOf(b.role));
+        return byRole != 0
+            ? byRole
+            : a.id.toLowerCase().compareTo(b.id.toLowerCase());
+      });
+    // A second folder claiming a role (two "Sent" folders) is shown as an
+    // ordinary folder, so the menu has one of each.
+    return [
+      for (final f in ordered)
+        if (f.role == FolderRole.other || seen.add(f.role))
+          f
+        else
+          MailFolder(
+            id: f.id,
+            name: f.name,
+            parentId: f.parentId,
+            unread: f.unread,
+            total: f.total,
+          ),
+    ];
+  }
+}
+
+@immutable
+class FolderRef {
+  const FolderRef(this.accountId, this.folderId);
+  final String accountId;
+  final String folderId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is FolderRef &&
+      other.accountId == accountId &&
+      other.folderId == folderId;
+
+  @override
+  int get hashCode => Object.hash(accountId, folderId);
+}
+
+/// What the message list shows.
+@immutable
+class FolderView {
+  const FolderView({
+    this.messages = const [],
+    this.loading = false,
+    this.loadingOlder = false,
+    this.failure,
+    this.loaded = false,
+    this.noOlder = false,
+  });
+
+  final List<MessageSummary> messages;
+
+  /// Asking the server for news.
+  final bool loading;
+  final bool loadingOlder;
+
+  /// Why the last server call failed; the list shows the phone's copy.
+  final MailFailure? failure;
+
+  /// The server answered at least once since the app started.
+  final bool loaded;
+
+  /// Nothing older left on the server.
+  final bool noOlder;
+
+  FolderView copyWith({
+    List<MessageSummary>? messages,
+    bool? loading,
+    bool? loadingOlder,
+    MailFailure? failure,
+    bool clearFailure = false,
+    bool? loaded,
+    bool? noOlder,
+  }) => FolderView(
+    messages: messages ?? this.messages,
+    loading: loading ?? this.loading,
+    loadingOlder: loadingOlder ?? this.loadingOlder,
+    failure: clearFailure ? null : failure ?? this.failure,
+    loaded: loaded ?? this.loaded,
+    noOlder: noOlder ?? this.noOlder,
+  );
+}
+
+final folderProvider =
+    NotifierProvider.family<FolderNotifier, FolderView, FolderRef>(
+      FolderNotifier.new,
+    );
+
+/// One folder's messages: the phone's copy at once, then what the server
+/// says, and the changes the user makes (read, star, archive, delete).
+class FolderNotifier extends Notifier<FolderView> {
+  FolderNotifier(this.folder);
+  final FolderRef folder;
+
+  static const pageSize = 50;
+
+  MailCache get _cache => ref.read(mailCacheProvider);
+  String get _accountId => folder.accountId;
+  String get _folderId => folder.folderId;
+
+  Future<MailBackend> get _backend =>
+      ref.read(mailBackendsProvider).of(_accountId);
+
+  @override
+  FolderView build() {
+    Future.microtask(() async {
+      await _showCached();
+      await refresh();
+    });
+    return const FolderView(loading: true);
+  }
+
+  Future<List<MessageSummary>> _cached([int? atLeast]) => _cache.messages(
+    _accountId,
+    _folderId,
+    limit: atLeast == null || atLeast < pageSize ? pageSize : atLeast,
+  );
+
+  Future<void> _showCached() async {
+    final messages = await _cached();
+    if (ref.mounted) state = state.copyWith(messages: messages);
+  }
+
+  /// Asks the server what is new.
+  Future<void> refresh() async {
+    if (!ref.mounted) return;
+    state = state.copyWith(loading: true);
+    try {
+      final backend = await _backend;
+      final changes = await backend.changes(
+        _folderId,
+        sinceState: await _cache.folderState(_accountId, _folderId),
+        limit: pageSize,
+      );
+      await _cache.applyChanges(_accountId, _folderId, changes);
+      final messages = await _cached(state.messages.length);
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        messages: messages,
+        loading: false,
+        loaded: true,
+        clearFailure: true,
+      );
+    } catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(loading: false, failure: _failureOf(e));
+    }
+  }
+
+  /// The next page of older messages.
+  Future<void> loadOlder() async {
+    final current = state.messages;
+    if (current.isEmpty || state.loadingOlder || state.noOlder) return;
+    state = state.copyWith(loadingOlder: true);
+    try {
+      final backend = await _backend;
+      final older = await backend.older(
+        _folderId,
+        beforeId: current.last.id,
+        limit: pageSize,
+      );
+      await _apply(upserted: older);
+      final messages = await _cached(current.length + older.length);
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        messages: messages,
+        loadingOlder: false,
+        noOlder: older.isEmpty,
+        clearFailure: true,
+      );
+    } catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(loadingOlder: false, failure: _failureOf(e));
+    }
+  }
+
+  /// Writes to the phone's copy without changing the sync marker.
+  Future<void> _apply({
+    List<MessageSummary> upserted = const [],
+    List<String> removedIds = const [],
+  }) async {
+    final marker = await _cache.folderState(_accountId, _folderId);
+    await _cache.applyChanges(
+      _accountId,
+      _folderId,
+      FolderChanges(
+        state: marker ?? '',
+        upserted: upserted,
+        removedIds: removedIds,
+      ),
+    );
+  }
+
+  Future<void> _showChanged() async {
+    final messages = await _cached(state.messages.length);
+    if (ref.mounted) state = state.copyWith(messages: messages);
+  }
+
+  /// Changes the phone's copy first, so the screen answers at once, then
+  /// the server. If the server refuses, the next refresh puts it back.
+  Future<void> _change(
+    List<MessageSummary> changed,
+    Future<void> Function(MailBackend backend) remote,
+  ) async {
+    await _apply(upserted: changed);
+    await _showChanged();
+    try {
+      await remote(await _backend);
+    } catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(failure: _failureOf(e));
+      unawaited(refresh());
+    }
+  }
+
+  Future<void> setSeen(List<MessageSummary> messages, bool seen) {
+    final changed = [
+      for (final m in messages)
+        if (m.seen != seen) m.copyWith(seen: seen),
+    ];
+    if (changed.isEmpty) return Future.value();
+    return _change(
+      changed,
+      (b) => b.setSeen(_folderId, [for (final m in changed) m.id], seen),
+    );
+  }
+
+  Future<void> setFlagged(MessageSummary message, bool flagged) => _change([
+    message.copyWith(flagged: flagged),
+  ], (b) => b.setFlagged(_folderId, [message.id], flagged));
+
+  /// Moves [message] to [toFolderId]; with null, deletes it for good.
+  Future<void> moveOrDelete(MessageSummary message, String? toFolderId) async {
+    // Off the list in this frame: a swiped row must leave at once.
+    state = state.copyWith(
+      messages: [
+        for (final m in state.messages)
+          if (m.id != message.id) m,
+      ],
+    );
+    await _apply(removedIds: [message.id]);
+    await _showChanged();
+    try {
+      final backend = await _backend;
+      if (toFolderId == null) {
+        await backend.expunge(_folderId, [message.id]);
+      } else {
+        await backend.move(_folderId, [message.id], toFolderId);
+        // The target folder fetches the message under its new id.
+        ref.invalidate(folderProvider(FolderRef(_accountId, toFolderId)));
+      }
+    } catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(failure: _failureOf(e));
+      unawaited(refresh());
+    }
+  }
+}
+
+@immutable
+class MessageRef {
+  const MessageRef(this.accountId, this.folderId, this.id);
+  final String accountId;
+  final String folderId;
+  final String id;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MessageRef &&
+      other.accountId == accountId &&
+      other.folderId == folderId &&
+      other.id == id;
+
+  @override
+  int get hashCode => Object.hash(accountId, folderId, id);
+}
+
+/// A message's text and attachment list: the phone's copy, or the server's.
+final messageBodyProvider = FutureProvider.family<MessageBody, MessageRef>((
+  ref,
+  m,
+) async {
+  final cache = ref.read(mailCacheProvider);
+  final cached = await cache.body(m.accountId, m.folderId, m.id);
+  if (cached != null) return cached;
+  final backend = await ref.read(mailBackendsProvider).of(m.accountId);
+  final body = await backend.body(m.folderId, m.id);
+  await cache.putBody(m.accountId, m.folderId, m.id, body);
+  return body;
+});

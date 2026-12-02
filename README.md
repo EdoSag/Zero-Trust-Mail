@@ -7,8 +7,8 @@ Same account, settings and look as the other Zero-Trust apps, built on
 [Zero-Trust-Core](https://github.com/EdoSag/Zero-Trust-Core). Part of the
 [Zero-Trust suite](https://zerotrust.bz).
 
-> **Status: early.** Mail accounts can be added; reading and sending mail
-> are not built yet, and `@ztmail.me` mailboxes are not open.
+> **Status: early.** Mail can be read from any IMAP account; writing mail
+> is not built yet, and `@ztmail.me` mailboxes are not open.
 
 ## What it does
 
@@ -23,14 +23,32 @@ What works today:
   devices (item kind `mail_account` of app `mail`). **Passwords never sync:**
   they stay in this phone's keystore, and another phone asks for them again.
 
-Not yet: reading and sending mail. The pieces it will plug into are here:
+- **Reading mail (IMAP):** the inbox opens as soon as an account exists.
+  Folders and other accounts are in the side menu, with unread counts.
+  Pull down to check for new mail, load older messages at the end of the
+  list.
+- **A message:** sender, recipients, date, text and the attachment list.
+  HTML mail is shown as plain text: nothing is loaded from the sender's
+  servers, so tracking pixels never fire. Opening a message marks it read.
+- **Tidying:** star, mark as unread, archive and delete from the message,
+  or swipe a row (towards the end to archive, towards the start to
+  delete). In Trash, delete asks first and deletes for good.
+
+Not yet: writing mail (the SMTP sending code is in, the screen is next),
+opening attachments, the encrypted on-disk cache (mail is kept in memory
+and fetched again when the app starts), new-mail notifications and
+`@ztmail.me` mailboxes. How it is built:
 
 - `lib/protocol/mail_backend.dart`: the one interface IMAP + SMTP and JMAP
   both implement, so screens and the cache never care which one an account
-  uses.
+  uses. `lib/protocol/imap_backend.dart` is the IMAP + SMTP one
+  ([enough_mail](https://pub.dev/packages/enough_mail)).
 - `lib/store/mail_cache.dart`: the phone's copy of folders, message lists and
   opened bodies. In memory for now; the encrypted on-disk cache implements
   the same interface.
+- `lib/sync/mail_service.dart`: shows the phone's copy at once, then asks
+  the server what changed. Changes you make show at once and are sent to
+  the server after.
 
 ## Privacy
 

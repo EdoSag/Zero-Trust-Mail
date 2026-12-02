@@ -9,7 +9,6 @@
   "editAccount": "Edit account",
   "noAccountsTitle": "Add your first mail account",
   "noAccountsBody": "Use the mail you already have: Gmail, Outlook, iCloud or any other provider. Your password stays on this phone.",
-  "comingSoon": "Reading and sending mail arrives in the next update. Your accounts are saved and ready.",
   "passwordNeeded": "Password needed on this phone",
   "protocolImap": "IMAP",
   "protocolJmap": "JMAP",
@@ -20,7 +19,13 @@
   "password": "Password",
   "passwordKeep": "Leave empty to keep the saved password",
   "appPasswordHint": "{provider} needs an app password, not your normal one. Create it in your {provider} account's security settings.",
-  "@appPasswordHint": {"placeholders": {"provider": {"type": "String"}}},
+  "@appPasswordHint": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "serverSettings": "Server settings",
   "incomingServer": "Incoming server (IMAP)",
   "outgoingServer": "Outgoing server (SMTP)",
@@ -35,7 +40,55 @@
   "accountSaved": "Account saved",
   "removeAccountTitle": "Remove this account?",
   "removeAccountBody": "{email} is removed from ZT Mail on all your devices. Your mail stays with your provider.",
-  "@removeAccountBody": {"placeholders": {"email": {"type": "String"}}},
+  "@removeAccountBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "accountRemoved": "Account removed",
-  "saveFailed": "Could not save. Try again."
+  "saveFailed": "Could not save. Try again.",
+  "inbox": "Inbox",
+  "drafts": "Drafts",
+  "sent": "Sent",
+  "archive": "Archive",
+  "allMail": "All mail",
+  "junk": "Spam",
+  "trash": "Trash",
+  "folders": "Folders",
+  "noMessages": "No messages here",
+  "loadingMail": "Getting your mail…",
+  "failureOffline": "No connection. Showing the mail saved on this phone.",
+  "failureSignIn": "The server refused the password. Tap to fix it.",
+  "failureCertificate": "The server's security certificate can't be trusted, so ZT Mail didn't connect.",
+  "failureServer": "The mail server had a problem. Pull down to try again.",
+  "loadOlder": "Load older messages",
+  "archiveAction": "Archive",
+  "deleteAction": "Delete",
+  "deleteForever": "Delete forever",
+  "markUnread": "Mark as unread",
+  "markRead": "Mark as read",
+  "star": "Star",
+  "unstar": "Remove star",
+  "archived": "Archived",
+  "movedToTrash": "Moved to Trash",
+  "deletedForever": "Deleted",
+  "noSubject": "(no subject)",
+  "unknownSender": "(unknown sender)",
+  "toLabel": "To",
+  "ccLabel": "Cc",
+  "attachments": "{count, plural, =1{1 attachment} other{{count} attachments}}",
+  "@attachments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plainTextNote": "Shown as plain text. Nothing is loaded from the sender's servers.",
+  "bodyFailed": "Couldn't open this message. Check the connection and try again.",
+  "tryAgain": "Try again",
+  "writingSoon": "Writing mail arrives in the next update.",
+  "yesterday": "Yesterday"
 }

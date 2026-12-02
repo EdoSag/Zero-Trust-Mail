@@ -84,6 +84,26 @@ class MessageSummary {
   final bool answered;
   final bool hasAttachments;
   final int size;
+
+  MessageSummary copyWith({bool? seen, bool? flagged, String? folderId}) =>
+      MessageSummary(
+        id: id,
+        folderId: folderId ?? this.folderId,
+        from: from,
+        to: to,
+        cc: cc,
+        subject: subject,
+        date: date,
+        preview: preview,
+        threadId: threadId,
+        messageIdHeader: messageIdHeader,
+        references: references,
+        seen: seen ?? this.seen,
+        flagged: flagged ?? this.flagged,
+        answered: answered,
+        hasAttachments: hasAttachments,
+        size: size,
+      );
 }
 
 @immutable
