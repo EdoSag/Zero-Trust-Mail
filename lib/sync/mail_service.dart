@@ -299,8 +299,14 @@ class FolderNotifier extends Notifier<FolderView> {
   );
 
   Future<void> _showCached() async {
-    final messages = await _cached();
-    if (ref.mounted) state = state.copyWith(messages: messages);
+    // One more than a page, to know whether the phone has older ones too.
+    final messages = await _cached(pageSize + 1);
+    if (!ref.mounted) return;
+    final more = messages.length > pageSize;
+    state = state.copyWith(
+      messages: more ? messages.sublist(0, pageSize) : messages,
+      mayHaveOlder: state.mayHaveOlder || more,
+    );
   }
 
   /// Asks the server what is new.
@@ -340,6 +346,14 @@ class FolderNotifier extends Notifier<FolderView> {
     final current = state.messages;
     if (current.isEmpty || state.loadingOlder || state.noOlder) return;
     state = state.copyWith(loadingOlder: true);
+    // Older messages already on the phone come first: they show offline
+    // too. The server is asked once the phone has no more.
+    final kept = await _cached(current.length + pageSize);
+    if (kept.length > current.length) {
+      if (!ref.mounted) return;
+      state = state.copyWith(messages: kept, loadingOlder: false);
+      return;
+    }
     try {
       final backend = await _backend;
       final older = await backend.older(
