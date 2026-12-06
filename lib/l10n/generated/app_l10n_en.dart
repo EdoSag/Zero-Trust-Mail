@@ -752,4 +752,98 @@ class AppL10nEn extends AppL10n {
   String warnReplyTo(String domain) {
     return 'A reply would go to $domain, not to the sender.';
   }
+
+  @override
+  String get pgpLockedTitle => 'Encrypted mail';
+
+  @override
+  String get pgpLockedBody =>
+      'It was encrypted to a key this phone doesn\'t have, so it can\'t be opened here.';
+
+  @override
+  String get pgpEncrypted => 'Encrypted end to end';
+
+  @override
+  String get pgpSigned => 'signed by the sender';
+
+  @override
+  String get pgpSignedUnknown =>
+      'signed with a key this phone doesn\'t know yet';
+
+  @override
+  String get pgpSignedBad =>
+      'the signature doesn\'t match: it may have been changed on the way';
+
+  @override
+  String get encryptOn => 'Encrypted end to end';
+
+  @override
+  String get encryptOff => 'Not encrypted';
+
+  @override
+  String get encryptNeedsKeys =>
+      'Can be encrypted only when every recipient has a key';
+
+  @override
+  String get encryptionKeys => 'Encryption keys';
+
+  @override
+  String get encryptionKeysHint => 'Your keys, and keys of people you write to';
+
+  @override
+  String get encryptionIntro =>
+      'Mail between people who have keys is encrypted on this phone and opened only on theirs. Your key is offered in every mail you send, and keys are looked up in the recipient\'s domain.';
+
+  @override
+  String get yourKeys => 'Your keys';
+
+  @override
+  String get othersKeys => 'Other people\'s keys';
+
+  @override
+  String get noOthersKeys =>
+      'None yet. Keys come with mail from apps that offer them.';
+
+  @override
+  String get noKeyYet => 'No key yet. One is made with your first mail.';
+
+  @override
+  String get makeKey => 'Make key';
+
+  @override
+  String get copyPublicKey => 'Copy public key';
+
+  @override
+  String get publicKeyCopied => 'Public key copied';
+
+  @override
+  String get addAction => 'Add';
+
+  @override
+  String get addPublicKey => 'Add a public key';
+
+  @override
+  String get addPublicKeyHint =>
+      'Paste a key that starts with -----BEGIN PGP PUBLIC KEY BLOCK-----';
+
+  @override
+  String get publicKeyInvalid =>
+      'That is not a public key with an email address';
+
+  @override
+  String publicKeyAdded(String email) {
+    return 'Key of $email added';
+  }
+
+  @override
+  String get keyFromMail => 'From their mail';
+
+  @override
+  String get keyFromDirectory => 'From their domain\'s key directory';
+
+  @override
+  String get keyAddedByYou => 'Added by you';
+
+  @override
+  String get forgetKey => 'Forget key';
 }

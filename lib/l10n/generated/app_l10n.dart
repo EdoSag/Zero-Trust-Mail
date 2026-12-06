@@ -1380,6 +1380,174 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'A reply would go to {domain}, not to the sender.'**
   String warnReplyTo(String domain);
+
+  /// No description provided for @pgpLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted mail'**
+  String get pgpLockedTitle;
+
+  /// No description provided for @pgpLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It was encrypted to a key this phone doesn\'t have, so it can\'t be opened here.'**
+  String get pgpLockedBody;
+
+  /// No description provided for @pgpEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted end to end'**
+  String get pgpEncrypted;
+
+  /// No description provided for @pgpSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'signed by the sender'**
+  String get pgpSigned;
+
+  /// No description provided for @pgpSignedUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'signed with a key this phone doesn\'t know yet'**
+  String get pgpSignedUnknown;
+
+  /// No description provided for @pgpSignedBad.
+  ///
+  /// In en, this message translates to:
+  /// **'the signature doesn\'t match: it may have been changed on the way'**
+  String get pgpSignedBad;
+
+  /// No description provided for @encryptOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted end to end'**
+  String get encryptOn;
+
+  /// No description provided for @encryptOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not encrypted'**
+  String get encryptOff;
+
+  /// No description provided for @encryptNeedsKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be encrypted only when every recipient has a key'**
+  String get encryptNeedsKeys;
+
+  /// No description provided for @encryptionKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Encryption keys'**
+  String get encryptionKeys;
+
+  /// No description provided for @encryptionKeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your keys, and keys of people you write to'**
+  String get encryptionKeysHint;
+
+  /// No description provided for @encryptionIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Mail between people who have keys is encrypted on this phone and opened only on theirs. Your key is offered in every mail you send, and keys are looked up in the recipient\'s domain.'**
+  String get encryptionIntro;
+
+  /// No description provided for @yourKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Your keys'**
+  String get yourKeys;
+
+  /// No description provided for @othersKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Other people\'s keys'**
+  String get othersKeys;
+
+  /// No description provided for @noOthersKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'None yet. Keys come with mail from apps that offer them.'**
+  String get noOthersKeys;
+
+  /// No description provided for @noKeyYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No key yet. One is made with your first mail.'**
+  String get noKeyYet;
+
+  /// No description provided for @makeKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Make key'**
+  String get makeKey;
+
+  /// No description provided for @copyPublicKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy public key'**
+  String get copyPublicKey;
+
+  /// No description provided for @publicKeyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Public key copied'**
+  String get publicKeyCopied;
+
+  /// No description provided for @addAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addAction;
+
+  /// No description provided for @addPublicKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a public key'**
+  String get addPublicKey;
+
+  /// No description provided for @addPublicKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a key that starts with -----BEGIN PGP PUBLIC KEY BLOCK-----'**
+  String get addPublicKeyHint;
+
+  /// No description provided for @publicKeyInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a public key with an email address'**
+  String get publicKeyInvalid;
+
+  /// No description provided for @publicKeyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Key of {email} added'**
+  String publicKeyAdded(String email);
+
+  /// No description provided for @keyFromMail.
+  ///
+  /// In en, this message translates to:
+  /// **'From their mail'**
+  String get keyFromMail;
+
+  /// No description provided for @keyFromDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'From their domain\'s key directory'**
+  String get keyFromDirectory;
+
+  /// No description provided for @keyAddedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by you'**
+  String get keyAddedByYou;
+
+  /// No description provided for @forgetKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget key'**
+  String get forgetKey;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

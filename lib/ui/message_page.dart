@@ -21,6 +21,7 @@ import 'folder_actions.dart';
 import 'html_text.dart';
 import 'html_view.dart';
 import 'mailbox_page.dart';
+import 'pgp_status.dart';
 
 /// One message: who, when, the text and the attachment list. Opening it
 /// marks it read.
@@ -66,6 +67,8 @@ class _MessagePageState extends ConsumerState<MessagePage> {
     AttachmentInfo a,
     Future<void> Function(Uint8List bytes) use,
   ) async {
+    // From an encrypted mail, the file is already open on the phone.
+    if (a.data case final data?) return use(data);
     if (_busy.contains(a.partId)) return;
     final l = context.l10n;
     setState(() => _busy.add(a.partId));
@@ -432,6 +435,7 @@ class _MessagePageState extends ConsumerState<MessagePage> {
     final text = _readable(body);
     return [
       SenderCheckCard(message: widget.message, auth: body.auth),
+      PgpStatusLine(body: body),
       if (files.isNotEmpty) ...[
         Text(l.attachments(files.length), style: theme.textTheme.titleSmall),
         for (final a in files)

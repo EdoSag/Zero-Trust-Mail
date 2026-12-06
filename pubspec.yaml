@@ -1,7 +1,7 @@
 name: zerotrust_mail
 description: "Zero-Trust Mail: private email for the accounts you have and encrypted ztmail.me mailboxes."
 publish_to: none
-version: 0.14.0+18
+version: 0.15.0+19
 
 environment:
   sdk: ^3.9.0
@@ -53,6 +53,15 @@ dependencies:
   # Shows formatted mail: JavaScript off, every load blocked but the page.
   webview_flutter: ^4.14.1
   webview_flutter_android: ^4.14.1
+  # OpenPGP (pure Dart): keys, encrypt, decrypt, sign. dart_pg 2.1.0 kept
+  # in packages/dart_pg with fixes for 25519 keys and signatures whose
+  # leading byte is zero (see packages/dart_pg/ZERO_TRUST_PATCHES.md).
+  dart_pg:
+    path: packages/dart_pg
+  # Web Key Directory lookups (SHA-1 of the address, HTTPS). Same versions
+  # the other packages resolve.
+  crypto: any
+  http: any
 
 dev_dependencies:
   # Release checks every Zero-Trust app runs in CI (keys, sync, sign-in, app

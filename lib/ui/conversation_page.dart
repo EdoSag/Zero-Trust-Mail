@@ -14,6 +14,7 @@ import 'common.dart';
 import 'html_text.dart';
 import 'mailbox_page.dart';
 import 'message_page.dart';
+import 'pgp_status.dart';
 
 /// Every message of one conversation, oldest first: the ones in [folder]
 /// and the user's own replies from Sent. The newest and the unread ones are
@@ -342,6 +343,7 @@ class _CardBody extends ConsumerWidget {
         children: [
           // The same sender warnings as a message on its own.
           SenderCheckCard(message: message, auth: value.auth),
+          PgpStatusLine(body: value),
           SelectableText(
             readableText(value),
             style: Theme.of(context).textTheme.bodyLarge,

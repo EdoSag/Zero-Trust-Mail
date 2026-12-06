@@ -11,6 +11,7 @@ import '../accounts/mail_account.dart';
 import '../compose/draft.dart';
 import '../compose/file_pick.dart';
 import '../compose/mail_sender.dart';
+import '../crypto/pgp_keys.dart';
 import '../l10n/l10n.dart';
 import '../app/mail_prefs.dart';
 import '../outbox/outbox.dart';
@@ -64,8 +65,67 @@ class _ComposePageState extends ConsumerState<ComposePage> {
   String? _ccError;
   String? _bccError;
 
+  /// Every recipient has a key, so the mail can go end-to-end encrypted.
+  bool _canEncrypt = false;
+
+  /// The user's choice; null encrypts whenever it can.
+  bool? _encryptChoice;
+  Timer? _keyCheck;
+  int _keyRun = 0;
+
+  bool get _encrypt => _canEncrypt && (_encryptChoice ?? true);
+
+  @override
+  void initState() {
+    super.initState();
+    for (final c in [_to, _cc, _bcc]) {
+      c.addListener(_recipientsChanged);
+    }
+    _checkKeys();
+  }
+
+  String _lastRecipients = '';
+
+  void _recipientsChanged() {
+    final now = '${_to.text}\u0000${_cc.text}\u0000${_bcc.text}';
+    if (now == _lastRecipients) return;
+    _lastRecipients = now;
+    _keyCheck?.cancel();
+    _keyCheck = Timer(const Duration(milliseconds: 700), _checkKeys);
+  }
+
+  List<MailAddress> _recipients() => [
+    ...parseAddresses(_to.text).valid,
+    if (_showCc) ...parseAddresses(_cc.text).valid,
+    if (_showCc) ...parseAddresses(_bcc.text).valid,
+  ];
+
+  /// The public key of every recipient, or null when one has none.
+  Future<List<String>?> _recipientKeys(List<MailAddress> recipients) async {
+    if (recipients.isEmpty) return null;
+    final keys = ref.read(pgpKeysProvider);
+    final found = await Future.wait([
+      for (final r in recipients) keys.keyFor(r.email),
+    ]);
+    if (found.contains(null)) return null;
+    return found.whereType<String>().toList();
+  }
+
+  Future<void> _checkKeys() async {
+    final run = ++_keyRun;
+    List<String>? keys;
+    try {
+      keys = await _recipientKeys(_recipients());
+    } on Object {
+      keys = null;
+    }
+    if (!mounted || run != _keyRun) return;
+    setState(() => _canEncrypt = keys != null);
+  }
+
   @override
   void dispose() {
+    _keyCheck?.cancel();
     for (final c in [_to, _cc, _bcc, _subject, _body]) {
       c.dispose();
     }
@@ -133,6 +193,8 @@ class _ComposePageState extends ConsumerState<ComposePage> {
           MailFailure.certificate => l.sendFailedCertificate,
           MailFailure.server => l.sendFailedServer(e.detail),
         }
+      : e is PgpMissingKeys
+      ? l.encryptNeedsKeys
       : l.sendFailedServer('');
 
   /// Back: unchanged leaves; anything written is saved to Drafts first.
@@ -212,6 +274,27 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     if (mounted) Navigator.of(context).pop(false);
   }
 
+  /// [message] with the sender's key offered (Autocrypt) and, when
+  /// [_encrypt], encrypted to every recipient.
+  Future<OutgoingMessage> _protect(
+    MailAccount from,
+    OutgoingMessage message,
+  ) async {
+    final keys = ref.read(pgpKeysProvider);
+    final encrypt = _encrypt;
+    final own = await keys.ensureOwn(from);
+    var out = message.withPgp(autocrypt: PgpKeys.autocryptOf(own));
+    if (!encrypt) return out;
+    final recipientKeys = await _recipientKeys([
+      ...message.to,
+      ...message.cc,
+      ...message.bcc,
+    ]);
+    if (recipientKeys == null) throw const PgpMissingKeys();
+    out = await keys.encrypt(out, recipients: recipientKeys, sender: own);
+    return out;
+  }
+
   Future<void> _send(MailAccount from, {DateTime? at}) async {
     final l = context.l10n;
     final to = parseAddresses(_to.text);
@@ -262,9 +345,12 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     try {
       // Files of a forward are fetched now: the outbox sends without the
       // original message.
-      message = await sender.withForwarded(
-        _message(from, to: to.valid, cc: cc.valid, bcc: bcc.valid),
-        _forwarded,
+      message = await _protect(
+        from,
+        await sender.withForwarded(
+          _message(from, to: to.valid, cc: cc.valid, bcc: bcc.valid),
+          _forwarded,
+        ),
       );
       undo = (await ref.read(mailPrefsProvider.future)).undoSeconds;
       final now = clock.now();
@@ -458,6 +544,13 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(labelText: l.subjectLabel),
               ),
+              _EncryptRow(
+                canEncrypt: _canEncrypt,
+                on: _encrypt,
+                onChanged: _sending
+                    ? null
+                    : (v) => setState(() => _encryptChoice = v),
+              ),
               if (_forwarded.isNotEmpty || _files.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Wrap(
@@ -591,4 +684,42 @@ sendLaterChoices(DateTime now, {int weekStart = DateTime.monday}) {
       8,
     ),
   );
+}
+
+/// Thrown when a recipient's key went missing between the check and the
+/// send.
+class PgpMissingKeys implements Exception {
+  const PgpMissingKeys();
+}
+
+/// Encrypted or not, and the switch for it.
+class _EncryptRow extends StatelessWidget {
+  const _EncryptRow({
+    required this.canEncrypt,
+    required this.on,
+    required this.onChanged,
+  });
+
+  final bool canEncrypt;
+  final bool on;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    return SwitchListTile(
+      key: const Key('compose-encrypt'),
+      contentPadding: EdgeInsets.zero,
+      dense: true,
+      secondary: Icon(
+        on ? Icons.lock : Icons.lock_open_outlined,
+        color: on ? theme.colorScheme.primary : null,
+      ),
+      title: Text(on ? l.encryptOn : l.encryptOff),
+      subtitle: canEncrypt ? null : Text(l.encryptNeedsKeys),
+      value: on,
+      onChanged: canEncrypt ? onChanged : null,
+    );
+  }
 }

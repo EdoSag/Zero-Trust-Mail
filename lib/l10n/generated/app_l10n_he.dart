@@ -746,4 +746,94 @@ class AppL10nHe extends AppL10n {
   String warnReplyTo(String domain) {
     return 'תשובה תישלח אל $domain ולא אל השולח.';
   }
+
+  @override
+  String get pgpLockedTitle => 'דואר מוצפן';
+
+  @override
+  String get pgpLockedBody =>
+      'ההודעה הוצפנה למפתח שאין בטלפון הזה, לכן אי אפשר לפתוח אותה כאן.';
+
+  @override
+  String get pgpEncrypted => 'מוצפן מקצה לקצה';
+
+  @override
+  String get pgpSigned => 'חתום בידי השולח';
+
+  @override
+  String get pgpSignedUnknown => 'חתום במפתח שהטלפון עוד לא מכיר';
+
+  @override
+  String get pgpSignedBad => 'החתימה לא תואמת: ייתכן שההודעה שונתה בדרך';
+
+  @override
+  String get encryptOn => 'מוצפן מקצה לקצה';
+
+  @override
+  String get encryptOff => 'לא מוצפן';
+
+  @override
+  String get encryptNeedsKeys => 'אפשר להצפין רק כשלכל הנמענים יש מפתח';
+
+  @override
+  String get encryptionKeys => 'מפתחות הצפנה';
+
+  @override
+  String get encryptionKeysHint => 'המפתחות שלך, ומפתחות של מי שכותבים אליהם';
+
+  @override
+  String get encryptionIntro =>
+      'דואר בין אנשים שיש להם מפתחות מוצפן בטלפון הזה ונפתח רק אצלם. המפתח שלך מצורף לכל דואר שנשלח, ומפתחות מחפשים בדומיין של הנמען.';
+
+  @override
+  String get yourKeys => 'המפתחות שלך';
+
+  @override
+  String get othersKeys => 'מפתחות של אחרים';
+
+  @override
+  String get noOthersKeys =>
+      'עדיין אין. מפתחות מגיעים עם דואר מאפליקציות שמצרפות אותם.';
+
+  @override
+  String get noKeyYet => 'עדיין אין מפתח. הוא נוצר עם הדואר הראשון שלך.';
+
+  @override
+  String get makeKey => 'יצירת מפתח';
+
+  @override
+  String get copyPublicKey => 'העתקת המפתח הציבורי';
+
+  @override
+  String get publicKeyCopied => 'המפתח הציבורי הועתק';
+
+  @override
+  String get addAction => 'הוספה';
+
+  @override
+  String get addPublicKey => 'הוספת מפתח ציבורי';
+
+  @override
+  String get addPublicKeyHint =>
+      'הדביקו מפתח שמתחיל ב- -----BEGIN PGP PUBLIC KEY BLOCK-----';
+
+  @override
+  String get publicKeyInvalid => 'זה לא מפתח ציבורי עם כתובת דואר';
+
+  @override
+  String publicKeyAdded(String email) {
+    return 'המפתח של $email נוסף';
+  }
+
+  @override
+  String get keyFromMail => 'מהדואר שלהם';
+
+  @override
+  String get keyFromDirectory => 'מספריית המפתחות של הדומיין שלהם';
+
+  @override
+  String get keyAddedByYou => 'נוסף על ידך';
+
+  @override
+  String get forgetKey => 'שכחת המפתח';
 }

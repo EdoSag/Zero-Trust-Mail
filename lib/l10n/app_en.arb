@@ -417,5 +417,40 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pgpLockedTitle": "Encrypted mail",
+  "pgpLockedBody": "It was encrypted to a key this phone doesn't have, so it can't be opened here.",
+  "pgpEncrypted": "Encrypted end to end",
+  "pgpSigned": "signed by the sender",
+  "pgpSignedUnknown": "signed with a key this phone doesn't know yet",
+  "pgpSignedBad": "the signature doesn't match: it may have been changed on the way",
+  "encryptOn": "Encrypted end to end",
+  "encryptOff": "Not encrypted",
+  "encryptNeedsKeys": "Can be encrypted only when every recipient has a key",
+  "encryptionKeys": "Encryption keys",
+  "encryptionKeysHint": "Your keys, and keys of people you write to",
+  "encryptionIntro": "Mail between people who have keys is encrypted on this phone and opened only on theirs. Your key is offered in every mail you send, and keys are looked up in the recipient's domain.",
+  "yourKeys": "Your keys",
+  "othersKeys": "Other people's keys",
+  "noOthersKeys": "None yet. Keys come with mail from apps that offer them.",
+  "noKeyYet": "No key yet. One is made with your first mail.",
+  "makeKey": "Make key",
+  "copyPublicKey": "Copy public key",
+  "publicKeyCopied": "Public key copied",
+  "addAction": "Add",
+  "addPublicKey": "Add a public key",
+  "addPublicKeyHint": "Paste a key that starts with -----BEGIN PGP PUBLIC KEY BLOCK-----",
+  "publicKeyInvalid": "That is not a public key with an email address",
+  "publicKeyAdded": "Key of {email} added",
+  "@publicKeyAdded": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "keyFromMail": "From their mail",
+  "keyFromDirectory": "From their domain's key directory",
+  "keyAddedByYou": "Added by you",
+  "forgetKey": "Forget key"
 }

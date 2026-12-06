@@ -30,12 +30,12 @@ class MailSender {
     final backends = _ref.read(mailBackendsProvider);
     final carried = <OutgoingAttachment>[];
     for (final f in forwarded) {
-      final source = await backends.of(f.accountId);
-      final bytes = await source.attachment(
-        f.folderId,
-        f.messageId,
-        f.info.partId,
-      );
+      // From an encrypted mail, the file is already open on the phone.
+      final bytes =
+          f.info.data ??
+          await (await backends.of(
+            f.accountId,
+          )).attachment(f.folderId, f.messageId, f.info.partId);
       carried.add(
         OutgoingAttachment(
           fileName: f.info.fileName,
