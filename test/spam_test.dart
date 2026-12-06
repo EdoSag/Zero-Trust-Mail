@@ -298,4 +298,31 @@ void main() {
     expect(find.text('Be careful with this message'), findsNothing);
     expect(find.text('Sender confirmed by bank.example'), findsOneWidget);
   });
+
+  testWidgets('a reply from a look-alike sender warns in the conversation', (
+    tester,
+  ) async {
+    final mail = FakeMailServer()
+      ..add(
+        'INBOX',
+        from: 'service@paypa1.com',
+        fromName: 'PayPal',
+        subject: 'Re: Your account',
+        references: const ['<old@paypal.com>'],
+        text: 'Sign in here',
+        date: DateTime(2026, 12, 1, 9),
+      );
+    await tester.pumpWidget(
+      app(
+        const HomePage(),
+        accounts: const [work],
+        secrets: const {'a1': 'pw'},
+        mail: mail,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Re: Your account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Be careful with this message'), findsOneWidget);
+  });
 }

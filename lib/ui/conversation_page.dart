@@ -341,6 +341,8 @@ class _CardBody extends ConsumerWidget {
       AsyncData(:final value) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // The same sender warnings as a message on its own.
+          SenderCheckCard(message: message, auth: value.auth),
           PgpStatusLine(body: value),
           SelectableText(
             readableText(value),
