@@ -106,13 +106,23 @@ class _MessagePageState extends ConsumerState<MessagePage> {
     }
   }
 
+  /// Flag changes made here, for a message the loaded list does not hold
+  /// (a search result from further back).
+  MessageSummary? _latest;
+
   /// The message as the list has it now (flags change while it is open).
   MessageSummary _current() {
     final view = ref.watch(folderProvider(widget.folder));
     for (final m in view.messages) {
       if (m.id == widget.message.id) return m;
     }
-    return widget.message;
+    return _latest ?? widget.message;
+  }
+
+  void _star(MessageSummary message) {
+    final flagged = !message.flagged;
+    setState(() => _latest = message.copyWith(flagged: flagged));
+    unawaited(_folder.setFlagged(message, flagged));
   }
 
   void _moveAndClose(String? to, String done) {
@@ -232,7 +242,7 @@ class _MessagePageState extends ConsumerState<MessagePage> {
           IconButton(
             tooltip: message.flagged ? l.unstar : l.star,
             icon: Icon(message.flagged ? Icons.star : Icons.star_border),
-            onPressed: () => _folder.setFlagged(message, !message.flagged),
+            onPressed: () => _star(message),
           ),
           if (widget.archiveTo != null)
             IconButton(
