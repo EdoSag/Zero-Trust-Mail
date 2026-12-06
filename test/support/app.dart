@@ -19,9 +19,11 @@ import 'package:zerotrust_mail/notify/notify_host.dart';
 import 'package:zerotrust_mail/notify/notify_providers.dart';
 import 'package:zerotrust_mail/outbox/outbox.dart';
 import 'package:zerotrust_mail/outbox/outbox_providers.dart';
+import 'package:zerotrust_mail/protocol/mail_backend.dart';
 import 'package:zerotrust_mail/protect/unsubscribe.dart';
 import 'package:zerotrust_mail/rules/rules.dart';
 import 'package:zerotrust_mail/snooze/snooze.dart';
+import 'package:zerotrust_mail/suite/suite_host.dart';
 import 'package:zerotrust_mail/store/item_list.dart';
 import 'package:zerotrust_mail/templates/templates.dart';
 import 'package:zerotrust_mail/sync/mail_service.dart';
@@ -166,6 +168,43 @@ late MemoryItemList<Snooze> snoozeList;
 late MemoryItemList<MailRule> ruleList;
 late PreferencesStore notifyPrefs;
 
+/// Stands in for the other Zero-Trust apps on the phone.
+class FakeSuiteHost implements SuiteHost {
+  final shared = <(String, String, String)>[];
+  var installed = true;
+  var allowed = false;
+  var grants = true;
+  final contacts = <MailAddress>[];
+
+  @override
+  Future<bool> shareText(String package, String subject, String text) async {
+    if (!installed) return false;
+    shared.add((package, subject, text));
+    return true;
+  }
+
+  @override
+  Future<bool> contactsAllowed() async => allowed;
+
+  @override
+  Future<bool> askContacts() async => allowed = allowed || grants;
+
+  @override
+  Future<List<MailAddress>> findContacts(String query, {int limit = 8}) async {
+    if (!allowed) return const [];
+    final q = query.toLowerCase();
+    return [
+      for (final c in contacts)
+        if (c.email.toLowerCase().contains(q) ||
+            c.name.toLowerCase().contains(q))
+          c,
+    ].take(limit).toList();
+  }
+}
+
+/// The other apps of the last [app].
+late FakeSuiteHost suite;
+
 /// One-click unsubscribe requests the last [app] sent; [oneClickWorks]
 /// says whether the list takes them.
 final oneClickPosts = <Uri>[];
@@ -206,6 +245,7 @@ Widget app(
   oneClickWorks = true;
   final snoozes = snoozeList = MemoryItemList<Snooze>((s) => s.id);
   final rules = ruleList = MemoryItemList<MailRule>((r) => r.id);
+  final apps = suite = FakeSuiteHost();
   final keystore = notifyPrefs = notifyStore ?? InMemoryPreferencesStore();
   return ProviderScope(
     key: key,
@@ -234,6 +274,7 @@ Widget app(
         return oneClickWorks;
       }),
       snoozeListProvider.overrideWithValue(snoozes),
+      suiteHostProvider.overrideWithValue(apps),
       ruleListProvider.overrideWithValue(rules),
       notifyStoreProvider.overrideWithValue(keystore),
       if (notifyHost != null) notifyHostProvider.overrideWithValue(notifyHost),

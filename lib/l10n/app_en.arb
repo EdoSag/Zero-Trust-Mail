@@ -592,5 +592,94 @@
         "type": "String"
       }
     }
-  }
+  },
+  "invite": "Invitation",
+  "inviteAllDay": "All day",
+  "inviteCanceled": "This event was canceled",
+  "inviteOrganizer": "Organizer: {name}",
+  "@inviteOrganizer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteGuests": "{count} guests",
+  "@inviteGuests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteGoing": "Going?",
+  "inviteYes": "Yes",
+  "inviteMaybe": "Maybe",
+  "inviteNo": "No",
+  "inviteYouAnswered": "You answered: {answer}",
+  "@inviteYouAnswered": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteAdd": "Add to calendar",
+  "inviteOpenCalendar": "Open in calendar",
+  "inviteAnswerSent": "Answer sent",
+  "inviteNoOrganizer": "This invite doesn't say whom to answer",
+  "inviteNoCalendar": "Install ZT Calendar to add it",
+  "inviteAcceptedSubject": "Accepted: {title}",
+  "@inviteAcceptedSubject": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteMaybeSubject": "Tentative: {title}",
+  "@inviteMaybeSubject": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteDeclinedSubject": "Declined: {title}",
+  "@inviteDeclinedSubject": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteAcceptedText": "{name} accepted this invitation.",
+  "@inviteAcceptedText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteMaybeText": "{name} might attend.",
+  "@inviteMaybeText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteDeclinedText": "{name} declined this invitation.",
+  "@inviteDeclinedText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "turnIntoTask": "Turn into task",
+  "noTasksApp": "Install ZT Tasks to make tasks from mail",
+  "contactsLookupSetting": "Addresses from ZT Contacts",
+  "contactsLookupHint": "Suggest people from ZT Contacts while you type a recipient. ZT Contacts must copy them to the phone (its Phone contacts setting).",
+  "contactsLookupDenied": "Mail can't read the phone's contacts. Allow it in Android settings."
 }

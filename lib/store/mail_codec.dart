@@ -103,6 +103,7 @@ Map<String, Object?> bodyToJson(MessageBody b) => {
   if (b.autocrypt != null) 'ac': b.autocrypt,
   if (b.sender != null) 'fr': b.sender,
   if (b.unsubscribe case final u?) 'un': u.toJson(),
+  if (b.invite != null) 'iv': b.invite,
   if (b.text != null) 'tx': b.text,
   if (b.html != null) 'h': b.html,
   if (b.attachments.isNotEmpty)
@@ -128,6 +129,7 @@ MessageBody bodyFromJson(Object? json) {
     autocrypt: m['ac'] as String?,
     sender: m['fr'] as String?,
     unsubscribe: Unsubscribe.fromJson(m['un']),
+    invite: m['iv'] as String?,
     attachments: [
       for (final a in (m['a'] as List<Object?>?) ?? const [])
         if (a case final Map<String, Object?> a)

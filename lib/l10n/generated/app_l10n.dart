@@ -1908,6 +1908,162 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'To {folder}'**
   String ruleMoveTo(String folder);
+
+  /// No description provided for @invite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation'**
+  String get invite;
+
+  /// No description provided for @inviteAllDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get inviteAllDay;
+
+  /// No description provided for @inviteCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'This event was canceled'**
+  String get inviteCanceled;
+
+  /// No description provided for @inviteOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizer: {name}'**
+  String inviteOrganizer(String name);
+
+  /// No description provided for @inviteGuests.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} guests'**
+  String inviteGuests(int count);
+
+  /// No description provided for @inviteGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Going?'**
+  String get inviteGoing;
+
+  /// No description provided for @inviteYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get inviteYes;
+
+  /// No description provided for @inviteMaybe.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe'**
+  String get inviteMaybe;
+
+  /// No description provided for @inviteNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get inviteNo;
+
+  /// No description provided for @inviteYouAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'You answered: {answer}'**
+  String inviteYouAnswered(String answer);
+
+  /// No description provided for @inviteAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get inviteAdd;
+
+  /// No description provided for @inviteOpenCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in calendar'**
+  String get inviteOpenCalendar;
+
+  /// No description provided for @inviteAnswerSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer sent'**
+  String get inviteAnswerSent;
+
+  /// No description provided for @inviteNoOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite doesn\'t say whom to answer'**
+  String get inviteNoOrganizer;
+
+  /// No description provided for @inviteNoCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Install ZT Calendar to add it'**
+  String get inviteNoCalendar;
+
+  /// No description provided for @inviteAcceptedSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted: {title}'**
+  String inviteAcceptedSubject(String title);
+
+  /// No description provided for @inviteMaybeSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Tentative: {title}'**
+  String inviteMaybeSubject(String title);
+
+  /// No description provided for @inviteDeclinedSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined: {title}'**
+  String inviteDeclinedSubject(String title);
+
+  /// No description provided for @inviteAcceptedText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} accepted this invitation.'**
+  String inviteAcceptedText(String name);
+
+  /// No description provided for @inviteMaybeText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} might attend.'**
+  String inviteMaybeText(String name);
+
+  /// No description provided for @inviteDeclinedText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} declined this invitation.'**
+  String inviteDeclinedText(String name);
+
+  /// No description provided for @turnIntoTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn into task'**
+  String get turnIntoTask;
+
+  /// No description provided for @noTasksApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Install ZT Tasks to make tasks from mail'**
+  String get noTasksApp;
+
+  /// No description provided for @contactsLookupSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Addresses from ZT Contacts'**
+  String get contactsLookupSetting;
+
+  /// No description provided for @contactsLookupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest people from ZT Contacts while you type a recipient. ZT Contacts must copy them to the phone (its Phone contacts setting).'**
+  String get contactsLookupHint;
+
+  /// No description provided for @contactsLookupDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Mail can\'t read the phone\'s contacts. Allow it in Android settings.'**
+  String get contactsLookupDenied;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

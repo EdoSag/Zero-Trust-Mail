@@ -60,6 +60,7 @@ class FakeMailServer {
     bool answered = false,
     List<AttachmentInfo> attachments = const [],
     MailAuth? auth,
+    String? invite,
   }) {
     final id = '${_nextUid++}';
     final m = MessageSummary(
@@ -84,6 +85,7 @@ class FakeMailServer {
       html: html,
       attachments: attachments,
       auth: auth,
+      invite: invite,
     );
     return m;
   }
