@@ -144,6 +144,7 @@ void main() {
             row('1', subject: 'Lunch 50% off', day: 1),
             row('2', subject: 'פגישה מחר', day: 2),
             row('3', subject: 'Other', from: 'bank@example.com', day: 3),
+            row('5', subject: r'Files in C:\Users\dana', day: 4),
           ],
         ),
       );
@@ -183,6 +184,11 @@ void main() {
       // "s" is a JSON key in every row, but only matches real text.
       expect(await cache.search('a1', '"f"'), isEmpty);
       expect([for (final m in await cache.search('a1', 'bank')) m.id], ['3']);
+      // JSON doubles a backslash, so such words skip the SQL narrowing.
+      expect(
+        [for (final m in await cache.search('a1', r'C:\Users')) m.id],
+        ['5'],
+      );
     });
   });
 
