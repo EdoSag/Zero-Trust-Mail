@@ -10,6 +10,7 @@ import '../notify/notify_providers.dart';
 import '../spam/spam_providers.dart';
 import 'common.dart';
 import 'encryption_page.dart';
+import 'templates_page.dart';
 
 /// The shared Zero-Trust settings screen, with Mail's own rows on top.
 class MailSettingsPage extends ConsumerWidget {
@@ -22,6 +23,7 @@ class MailSettingsPage extends ConsumerWidget {
         MailViewSwitches(),
         BlockedSendersTile(),
         EncryptionTile(),
+        TemplatesTile(),
         NewMailSwitches(),
       ],
       showSyncStatus: true,

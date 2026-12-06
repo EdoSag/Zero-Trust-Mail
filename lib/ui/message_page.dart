@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' hide TextDirection;
+import 'package:uuid/uuid.dart';
 
 import '../accounts/accounts_store.dart';
 import '../app/mail_prefs.dart';
@@ -11,12 +13,16 @@ import '../attachments/attachment_files.dart';
 import '../compose/draft.dart';
 import '../html/safe_html.dart';
 import '../l10n/l10n.dart';
+import '../outbox/outbox.dart';
+import '../outbox/outbox_providers.dart';
 import '../protect/sender_check.dart';
+import '../protect/unsubscribe.dart';
 import '../protocol/mail_backend.dart';
 import '../spam/spam_providers.dart';
 import '../sync/mail_service.dart';
 import 'common.dart';
 import 'compose_page.dart';
+import 'export_actions.dart';
 import 'folder_actions.dart';
 import 'html_text.dart';
 import 'html_view.dart';
@@ -143,6 +149,56 @@ class _MessagePageState extends ConsumerState<MessagePage> {
     final flagged = !message.flagged;
     setState(() => _latest = message.copyWith(flagged: flagged));
     unawaited(_folder.setFlagged(message, flagged));
+  }
+
+  /// Leaves the mailing list: the one-click request when the list takes
+  /// one, else a mail to its address, else its page in the browser.
+  Future<void> _unsubscribe(Unsubscribe u) async {
+    final l = context.l10n;
+    final sender = widget.message.from.name.isEmpty
+        ? widget.message.from.email
+        : widget.message.from.name;
+    final ok = await confirm(
+      context,
+      title: l.unsubscribeTitle(sender),
+      body: l.unsubscribeBody,
+      action: l.unsubscribeAction,
+    );
+    if (!ok || !mounted) return;
+    final web = u.web;
+    if (u.oneClick && web != null) {
+      if (await ref.read(oneClickUnsubscribeProvider)(web)) {
+        if (mounted) showSnack(context, l.unsubscribed);
+        return;
+      }
+    }
+    final mail = u.mail;
+    final accounts = ref.read(accountsProvider).value ?? const [];
+    final account = accounts
+        .where((a) => a.id == widget.folder.accountId)
+        .firstOrNull;
+    if (mail != null && account != null) {
+      final now = clock.now();
+      await ref
+          .read(outboxProvider.notifier)
+          .queue(
+            OutboxEntry(
+              id: const Uuid().v4(),
+              account: account,
+              message: OutgoingMessage(
+                from: MailAddress(account.email, account.displayName),
+                to: [MailAddress(mail.path)],
+                subject: mail.queryParameters['subject'] ?? 'unsubscribe',
+                text: mail.queryParameters['body'] ?? 'unsubscribe',
+              ),
+              sendAt: now,
+              queuedAt: now,
+            ),
+          );
+      if (mounted) showSnack(context, l.unsubscribeSent);
+      return;
+    }
+    if (web != null) await ref.read(linkOpenerProvider)(web);
   }
 
   void _moveAndClose(String? to, String done) {
@@ -302,6 +358,13 @@ class _MessagePageState extends ConsumerState<MessagePage> {
                   unawaited(_folder.moveOrDelete(widget.message, target.id));
                   showSnack(context, l.movedTo(folderLabel(l, target)));
                   navigator.pop();
+                case 'eml':
+                  await saveMessageAsEml(
+                    context,
+                    ref,
+                    accountId: widget.folder.accountId,
+                    message: message,
+                  );
               }
             },
             itemBuilder: (_) => [
@@ -312,6 +375,7 @@ class _MessagePageState extends ConsumerState<MessagePage> {
                 PopupMenuItem(value: 'spam', child: Text(l.reportSpam)),
                 PopupMenuItem(value: 'block', child: Text(l.blockSender)),
               ],
+              PopupMenuItem(value: 'eml', child: Text(l.saveAsEml)),
             ],
           ),
         ],
@@ -436,6 +500,23 @@ class _MessagePageState extends ConsumerState<MessagePage> {
     return [
       SenderCheckCard(message: widget.message, auth: body.auth),
       PgpStatusLine(body: body),
+      if (body.unsubscribe case final u?)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            children: [
+              const Icon(Icons.campaign_outlined, size: 18),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(l.mailingList, style: theme.textTheme.bodySmall),
+              ),
+              TextButton(
+                onPressed: () => _unsubscribe(u),
+                child: Text(l.unsubscribeAction),
+              ),
+            ],
+          ),
+        ),
       if (files.isNotEmpty) ...[
         Text(l.attachments(files.length), style: theme.textTheme.titleSmall),
         for (final a in files)

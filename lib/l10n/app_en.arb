@@ -452,5 +452,64 @@
   "keyFromMail": "From their mail",
   "keyFromDirectory": "From their domain's key directory",
   "keyAddedByYou": "Added by you",
-  "forgetKey": "Forget key"
+  "forgetKey": "Forget key",
+  "mailingList": "From a mailing list",
+  "unsubscribeAction": "Unsubscribe",
+  "unsubscribeTitle": "Unsubscribe from {sender}?",
+  "@unsubscribeTitle": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "unsubscribeBody": "The list is asked to stop sending you mail. It may take a few days.",
+  "unsubscribed": "Unsubscribed",
+  "unsubscribeSent": "Unsubscribe request sent",
+  "exportFolder": "Export folder (.mbox)",
+  "exportingFolder": "Exporting {folder}",
+  "@exportingFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "exportProgress": "{done} of {total} messages",
+  "@exportProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exportDone": "{count, plural, =1{1 message exported} other{{count} messages exported}}",
+  "@exportDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportNotSaved": "Not saved",
+  "exportFailed": "Couldn't export. Check your connection and try again.",
+  "saveAsEml": "Save as file (.eml)",
+  "insertTemplate": "Insert template",
+  "saveAsTemplate": "Save as template",
+  "templateName": "Template name",
+  "templateSaved": "Template \"{name}\" saved",
+  "@templateSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noTemplates": "No templates yet. Write a message and choose Save as template.",
+  "templates": "Templates",
+  "templatesHint": "Messages you send often",
+  "deleteTemplate": "Delete template"
 }

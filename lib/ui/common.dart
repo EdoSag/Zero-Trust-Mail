@@ -48,3 +48,68 @@ Future<bool> confirm(
   );
   return ok ?? false;
 }
+
+/// Asks for one line of text; null when cancelled.
+Future<String?> askText(
+  BuildContext context, {
+  required String title,
+  required String label,
+  required String action,
+  String initial = '',
+}) => showDialog<String>(
+  context: context,
+  builder: (_) =>
+      _TextDialog(title: title, label: label, action: action, initial: initial),
+);
+
+class _TextDialog extends StatefulWidget {
+  const _TextDialog({
+    required this.title,
+    required this.label,
+    required this.action,
+    required this.initial,
+  });
+
+  final String title;
+  final String label;
+  final String action;
+  final String initial;
+
+  @override
+  State<_TextDialog> createState() => _TextDialogState();
+}
+
+class _TextDialogState extends State<_TextDialog> {
+  late final _text = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        key: const Key('ask-text'),
+        controller: _text,
+        autofocus: true,
+        decoration: InputDecoration(labelText: widget.label),
+        onSubmitted: (v) => Navigator.of(context).pop(v),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_text.text),
+          child: Text(widget.action),
+        ),
+      ],
+    );
+  }
+}

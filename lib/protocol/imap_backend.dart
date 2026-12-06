@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import '../accounts/mail_account.dart';
 import '../html/safe_html.dart';
 import '../protect/sender_check.dart';
+import '../protect/unsubscribe.dart';
 import 'mail_backend.dart';
 
 /// What an IMAP folder looked like at the last sync: which UIDs were the
@@ -880,6 +881,10 @@ MessageBody bodyOf(em.MimeMessage m) {
     auth: auth,
     autocrypt: autocrypt,
     sender: sender,
+    unsubscribe: Unsubscribe.parse(
+      m.getHeaderValue('list-unsubscribe'),
+      m.getHeaderValue('list-unsubscribe-post'),
+    ),
   );
 }
 

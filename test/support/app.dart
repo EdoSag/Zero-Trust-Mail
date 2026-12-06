@@ -19,6 +19,9 @@ import 'package:zerotrust_mail/notify/notify_host.dart';
 import 'package:zerotrust_mail/notify/notify_providers.dart';
 import 'package:zerotrust_mail/outbox/outbox.dart';
 import 'package:zerotrust_mail/outbox/outbox_providers.dart';
+import 'package:zerotrust_mail/protect/unsubscribe.dart';
+import 'package:zerotrust_mail/store/item_list.dart';
+import 'package:zerotrust_mail/templates/templates.dart';
 import 'package:zerotrust_mail/sync/mail_service.dart';
 import 'package:zerotrust_mail/ui/html_text.dart';
 import 'package:zerotrust_mail/ui/html_view.dart';
@@ -152,6 +155,14 @@ late MemoryPgpKeyStore pgpKeyStore;
 /// Directory keys the last [app] finds, by address.
 final wkdKeys = <String, Uint8List>{};
 
+/// Templates of the last [app].
+late MemoryItemList<MailTemplate> templateList;
+
+/// One-click unsubscribe requests the last [app] sent; [oneClickWorks]
+/// says whether the list takes them.
+final oneClickPosts = <Uri>[];
+var oneClickWorks = true;
+
 /// The outbox of the last [app], and its Android runs.
 late MemoryOutboxStore outboxStore;
 late FakeOutboxScheduler outboxScheduler;
@@ -182,6 +193,9 @@ Widget app(
     own: [for (final a in accounts) testKey(a.email.toLowerCase())],
   );
   wkdKeys.clear();
+  final templates = templateList = MemoryItemList<MailTemplate>((t) => t.id);
+  oneClickPosts.clear();
+  oneClickWorks = true;
   return ProviderScope(
     key: key,
     overrides: [
@@ -203,6 +217,11 @@ Widget app(
       pgpKeyStoreProvider.overrideWithValue(keys),
       offThreadProvider.overrideWithValue(<R>(task) async => task()),
       wkdLookupProvider.overrideWithValue((email) async => wkdKeys[email]),
+      templateListProvider.overrideWithValue(templates),
+      oneClickUnsubscribeProvider.overrideWithValue((uri) async {
+        oneClickPosts.add(uri);
+        return oneClickWorks;
+      }),
       notifyStoreProvider.overrideWithValue(
         notifyStore ?? InMemoryPreferencesStore(),
       ),

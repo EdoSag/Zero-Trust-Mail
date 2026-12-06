@@ -836,4 +836,84 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get forgetKey => 'שכחת המפתח';
+
+  @override
+  String get mailingList => 'מרשימת תפוצה';
+
+  @override
+  String get unsubscribeAction => 'ביטול הרשמה';
+
+  @override
+  String unsubscribeTitle(String sender) {
+    return 'לבטל את ההרשמה ל-$sender?';
+  }
+
+  @override
+  String get unsubscribeBody =>
+      'הרשימה תתבקש להפסיק לשלוח לך דואר. זה עשוי לקחת כמה ימים.';
+
+  @override
+  String get unsubscribed => 'ההרשמה בוטלה';
+
+  @override
+  String get unsubscribeSent => 'בקשת ביטול ההרשמה נשלחה';
+
+  @override
+  String get exportFolder => 'ייצוא התיקייה (‎.mbox)';
+
+  @override
+  String exportingFolder(String folder) {
+    return 'מייצאים את $folder';
+  }
+
+  @override
+  String exportProgress(int done, int total) {
+    return '$done מתוך $total הודעות';
+  }
+
+  @override
+  String exportDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count הודעות יוצאו',
+      one: 'הודעה אחת יוצאה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportNotSaved => 'לא נשמר';
+
+  @override
+  String get exportFailed => 'הייצוא נכשל. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get saveAsEml => 'שמירה כקובץ (‎.eml)';
+
+  @override
+  String get insertTemplate => 'הוספת תבנית';
+
+  @override
+  String get saveAsTemplate => 'שמירה כתבנית';
+
+  @override
+  String get templateName => 'שם התבנית';
+
+  @override
+  String templateSaved(String name) {
+    return 'התבנית \"$name\" נשמרה';
+  }
+
+  @override
+  String get noTemplates => 'עדיין אין תבניות. כתבו הודעה ובחרו שמירה כתבנית.';
+
+  @override
+  String get templates => 'תבניות';
+
+  @override
+  String get templatesHint => 'הודעות שנשלחות לעיתים קרובות';
+
+  @override
+  String get deleteTemplate => 'מחיקת התבנית';
 }
