@@ -111,6 +111,12 @@ void main() {
     // Nothing from the HTML's code or remote parts shows up.
     expect(find.textContaining('color:red'), findsNothing);
     expect(find.textContaining('track.example.com'), findsNothing);
+    // Formatted, with the tracking pixel taken out before anything loads.
+    expect(shownHtml.last, isNot(contains('track.example.com')));
+    expect(find.text('1 tracker removed'), findsOneWidget);
+    await tester.tap(find.text('Show as plain text'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hello Dana,'), findsOneWidget);
     expect(find.textContaining('Shown as plain text'), findsOneWidget);
     expect(find.text('1 attachment'), findsOneWidget);
     expect(find.text('statement.pdf'), findsOneWidget);

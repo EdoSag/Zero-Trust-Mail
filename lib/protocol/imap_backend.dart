@@ -6,6 +6,7 @@ import 'package:enough_mail/enough_mail.dart' as em;
 import 'package:flutter/foundation.dart';
 
 import '../accounts/mail_account.dart';
+import '../html/safe_html.dart';
 import 'mail_backend.dart';
 
 /// What an IMAP folder looked like at the last sync: which UIDs were the
@@ -818,9 +819,18 @@ MessageBody bodyOf(em.MimeMessage m) {
             em.ContentDisposition.inline,
       ),
   ];
+  final html = m.decodeTextHtmlPart();
   return MessageBody(
     text: m.decodeTextPlainPart(),
-    html: m.decodeTextHtmlPart(),
+    // Pictures sent inside the mail show without another fetch.
+    html: html == null
+        ? null
+        : embedInlineImages(html, (cid) {
+            final part = m.getPartWithContentId(cid);
+            final bytes = part?.decodeContentBinary();
+            if (part == null || bytes == null) return null;
+            return (mimeType: part.mediaType.text, bytes: bytes);
+          }),
     attachments: attachments,
   );
 }

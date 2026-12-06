@@ -49,6 +49,15 @@ class MailViewSwitches extends ConsumerWidget {
               ? null
               : (on) => notifier.change((p) => p.copyWith(conversations: on)),
         ),
+        SwitchListTile(
+          secondary: const Icon(Icons.web_outlined),
+          title: Text(l.formattedSetting),
+          subtitle: Text(l.formattedSettingHint),
+          value: prefs?.formatted ?? true,
+          onChanged: prefs == null
+              ? null
+              : (on) => notifier.change((p) => p.copyWith(formatted: on)),
+        ),
         ListTile(
           leading: const Icon(Icons.undo),
           title: Text(l.undoSetting),

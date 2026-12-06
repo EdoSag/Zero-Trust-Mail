@@ -1,7 +1,7 @@
 name: zerotrust_mail
 description: "Zero-Trust Mail: private email for the accounts you have and encrypted ztmail.me mailboxes."
 publish_to: none
-version: 0.12.0+16
+version: 0.13.0+17
 
 environment:
   sdk: ^3.9.0
@@ -34,6 +34,8 @@ dependencies:
   intl: any
   url_launcher: ^6.3.1
   clock: ^1.1.1
+  # Mail HTML is cleaned (safe_html.dart) before it is shown.
+  html: ^0.15.6
   uuid: ^4.5.1
   # Account passwords, on this phone only. Same version the core resolves;
   # never raise it on its own (v11 wipes data written by v9).
@@ -48,6 +50,9 @@ dependencies:
   # The encrypted mail cache (sqlite3mc build, set under hooks above). Same
   # version the core resolves.
   sqlite3: any
+  # Shows formatted mail: JavaScript off, every load blocked but the page.
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1
 
 dev_dependencies:
   # Release checks every Zero-Trust app runs in CI (keys, sync, sign-in, app
