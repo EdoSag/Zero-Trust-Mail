@@ -13,6 +13,7 @@ import 'common.dart';
 import 'encryption_page.dart';
 import 'rules_page.dart';
 import 'templates_page.dart';
+import '../widget/home_widget.dart';
 
 /// The shared Zero-Trust settings screen, with Mail's own rows on top.
 class MailSettingsPage extends ConsumerWidget {
@@ -28,6 +29,7 @@ class MailSettingsPage extends ConsumerWidget {
         TemplatesTile(),
         RulesTile(),
         NewMailSwitches(),
+        WidgetDetailsSwitch(),
       ],
       showSyncStatus: true,
       onSignedOut: () => Navigator.of(context).popUntil((r) => r.isFirst),
@@ -165,6 +167,27 @@ class NewMailSwitches extends ConsumerWidget {
           onChanged: on ? notifier.setDetails : null,
         ),
       ],
+    );
+  }
+}
+
+/// What the home screen widget may show (the suite's W3 switch).
+class WidgetDetailsSwitch extends ConsumerWidget {
+  const WidgetDetailsSwitch({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final on = ref.watch(widgetDetailsProvider).value;
+    return SwitchListTile(
+      key: const Key('widget-details'),
+      secondary: const Icon(Icons.widgets_outlined),
+      title: Text(l.widgetDetails),
+      subtitle: Text(l.widgetDetailsHint),
+      value: on ?? false,
+      onChanged: on == null
+          ? null
+          : ref.read(widgetDetailsProvider.notifier).set,
     );
   }
 }

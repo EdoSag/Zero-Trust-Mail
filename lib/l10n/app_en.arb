@@ -681,5 +681,7 @@
   "noTasksApp": "Install ZT Tasks to make tasks from mail",
   "contactsLookupSetting": "Addresses from ZT Contacts",
   "contactsLookupHint": "Suggest people from ZT Contacts while you type a recipient. ZT Contacts must copy them to the phone (its Phone contacts setting).",
-  "contactsLookupDenied": "Mail can't read the phone's contacts. Allow it in Android settings."
+  "contactsLookupDenied": "Mail can't read the phone's contacts. Allow it in Android settings.",
+  "widgetDetails": "Show details on the home screen",
+  "widgetDetailsHint": "Off: the widget shows only how many unread messages there are. On: senders and subjects are stored unencrypted on this phone for the home screen."
 }

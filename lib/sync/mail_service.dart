@@ -18,6 +18,7 @@ import '../snooze/snooze.dart';
 import '../store/disk_mail_cache.dart';
 import '../store/item_list.dart';
 import '../store/mail_cache.dart';
+import '../widget/home_widget.dart';
 
 typedef MailBackendFactory =
     MailBackend Function(MailAccount account, String secret);
@@ -307,6 +308,12 @@ class FolderNotifier extends Notifier<FolderView> {
   @override
   FolderView build() {
     ref.onDispose(() => _wakeTimer?.cancel());
+    // The details switch changed: the widget hears about this inbox again.
+    ref.listen(widgetDetailsProvider, (before, next) {
+      if (before?.value != null && before?.value != next.value) {
+        _showOnWidget();
+      }
+    });
     Future.microtask(() async {
       await _showCached();
       await refresh();
@@ -373,6 +380,7 @@ class FolderNotifier extends Notifier<FolderView> {
         noOlder: changes.resync ? false : null,
       );
       await _sweep(changes.upserted);
+      await _showOnWidget();
       return true;
     } catch (e) {
       if (!ref.mounted) return false;
@@ -671,6 +679,25 @@ class FolderNotifier extends Notifier<FolderView> {
     final messages = await _cached(state.messages.length);
     if (ref.mounted) state = state.copyWith(messages: messages);
     await _refreshBack();
+    await _showOnWidget();
+  }
+
+  /// Inbox only: tells the home screen widget how many are unread (and,
+  /// when the user allowed it, who from and the subjects).
+  Future<void> _showOnWidget() async {
+    if (!ref.mounted || !await _isInbox()) return;
+    try {
+      final host = ref.read(widgetHostProvider);
+      final details = await widgetDetails(ref.read(notifyStoreProvider));
+      final newest = await _cache.messages(
+        _accountId,
+        _folderId,
+        limit: widgetWindow,
+      );
+      await showInboxOnWidget(host, _accountId, newest, details: details);
+    } on Object {
+      // The widget keeps what it had; the next change tries again.
+    }
   }
 
   /// Changes the phone's copy first, so the screen answers at once, then

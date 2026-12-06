@@ -180,6 +180,11 @@ abstract class DartJobWorker(
                             else -> result.notImplemented()
                         }
                     }
+                // The background check keeps the home screen widget current.
+                MethodChannel(engine.dartExecutor.binaryMessenger, "zt_mail/widget")
+                    .setMethodCallHandler { call, result ->
+                        MailWidget.handle(context, call, result)
+                    }
                 engine.dartExecutor.executeDartEntrypoint(
                     DartExecutor.DartEntrypoint(loader.findAppBundlePath(), entrypoint),
                 )

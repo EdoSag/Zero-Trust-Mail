@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 
 import '../ui/home_page.dart';
+import '../widget/home_widget.dart';
 import 'auth_providers.dart';
 import 'email_links.dart';
 
@@ -82,6 +83,8 @@ class _AppGateState extends ConsumerState<AppGate> with WidgetsBindingObserver {
     ref.listen(currentUserProvider, (_, user) {
       if (user == null) {
         ref.read(vaultControllerProvider.notifier).lock();
+        // Nothing of the account stays on the home screen.
+        ref.read(widgetHostProvider).clear();
         setState(() => _signingIn = true);
       }
     });

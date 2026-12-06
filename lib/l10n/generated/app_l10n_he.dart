@@ -1146,4 +1146,11 @@ class AppL10nHe extends AppL10n {
   @override
   String get contactsLookupDenied =>
       'לדואר אין הרשאה לקרוא את אנשי הקשר בטלפון. אפשרו זאת בהגדרות Android.';
+
+  @override
+  String get widgetDetails => 'הצגת פרטים במסך הבית';
+
+  @override
+  String get widgetDetailsHint =>
+      'כבוי: הווידג\'ט מציג רק כמה הודעות לא נקראו. מופעל: שולחים ונושאים נשמרים בטלפון הזה ללא הצפנה בשביל מסך הבית.';
 }

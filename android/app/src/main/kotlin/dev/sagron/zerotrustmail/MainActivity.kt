@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
 import android.provider.ContactsContract
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -21,9 +22,75 @@ class MainActivity : FlutterFragmentActivity() {
     // The answer owed for Android's question about contacts.
     private var contactsResult: MethodChannel.Result? = null
 
+    // What Android opened the app for (a mailto: link, a widget tap), until
+    // the Dart side takes it (lib/widget/launch.dart).
+    private var launch: Map<String, Any?>? = null
+    private var launchChannel: MethodChannel? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Not again when Android rebuilds the screen (rotation, dark mode).
+        if (savedInstanceState == null) launch = launchOf(intent)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val request = launchOf(intent) ?: return
+        launch = request
+        launchChannel?.invokeMethod("pending", null)
+    }
+
+    /** A mailto: link or a widget tap, as lib/widget/launch.dart reads it. */
+    private fun launchOf(intent: Intent?): Map<String, Any?>? {
+        intent ?: return null
+        return when (intent.action) {
+            Intent.ACTION_VIEW, Intent.ACTION_SENDTO -> {
+                val data = intent.data
+                if (data == null || !data.scheme.equals("mailto", ignoreCase = true)) {
+                    null
+                } else {
+                    mapOf(
+                        "kind" to "compose",
+                        "mailto" to data.toString(),
+                        "to" to intent.getStringArrayExtra(Intent.EXTRA_EMAIL)?.toList(),
+                        "cc" to intent.getStringArrayExtra(Intent.EXTRA_CC)?.toList(),
+                        "bcc" to intent.getStringArrayExtra(Intent.EXTRA_BCC)?.toList(),
+                        "subject" to intent.getStringExtra(Intent.EXTRA_SUBJECT),
+                        "text" to intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString(),
+                    )
+                }
+            }
+            MailWidget.ACTION_COMPOSE -> mapOf("kind" to "compose")
+            MailWidget.ACTION_INBOX -> mapOf(
+                "kind" to "inbox",
+                "account" to intent.getStringExtra(MailWidget.EXTRA_ACCOUNT),
+            )
+            else -> null
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         suiteChannel(flutterEngine)
+        // Read by lib/widget/home_widget.dart.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zt_mail/widget")
+            .setMethodCallHandler { call, result ->
+                MailWidget.handle(applicationContext, call, result)
+            }
+        // Read by lib/widget/launch.dart.
+        launchChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zt_mail/launch")
+            .also { channel ->
+                channel.setMethodCallHandler { call, result ->
+                    when (call.method) {
+                        "take" -> {
+                            result.success(launch)
+                            launch = null
+                        }
+                        else -> result.notImplemented()
+                    }
+                }
+            }
         // Read by lib/notify/notify_host.dart.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zt_mail/notify")
             .setMethodCallHandler { call, result ->

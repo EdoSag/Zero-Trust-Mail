@@ -29,6 +29,8 @@ import 'package:zerotrust_mail/templates/templates.dart';
 import 'package:zerotrust_mail/sync/mail_service.dart';
 import 'package:zerotrust_mail/ui/html_text.dart';
 import 'package:zerotrust_mail/ui/html_view.dart';
+import 'package:zerotrust_mail/widget/home_widget.dart';
+import 'package:zerotrust_mail/widget/launch.dart';
 
 import 'fake_mail.dart';
 
@@ -205,6 +207,49 @@ class FakeSuiteHost implements SuiteHost {
 /// The other apps of the last [app].
 late FakeSuiteHost suite;
 
+/// Stands in for the home screen widget: what each account last showed.
+class FakeWidgetHost implements WidgetHost {
+  final shown = <String, ({int unread, List<WidgetRow> rows, bool more})>{};
+  var cleared = 0;
+
+  @override
+  Future<void> show(
+    String accountId,
+    int unread,
+    List<WidgetRow> rows, {
+    bool more = false,
+  }) async {
+    shown[accountId] = (unread: unread, rows: rows, more: more);
+  }
+
+  @override
+  Future<void> keepOnly(Set<String> keep) async {
+    shown.removeWhere((id, _) => !keep.contains(id));
+  }
+
+  @override
+  Future<void> clear() async {
+    cleared++;
+    shown.clear();
+  }
+}
+
+/// Stands in for Android opening the app with a link or a widget tap.
+class FakeLaunchHost implements LaunchHost {
+  void Function(LaunchRequest request)? _onRequest;
+
+  /// Android opens the app with [request].
+  void open(LaunchRequest request) => _onRequest?.call(request);
+
+  @override
+  void listen(void Function(LaunchRequest request) onRequest) =>
+      _onRequest = onRequest;
+}
+
+/// The home screen widget and launches of the last [app].
+late FakeWidgetHost homeWidget;
+late FakeLaunchHost launches;
+
 /// One-click unsubscribe requests the last [app] sent; [oneClickWorks]
 /// says whether the list takes them.
 final oneClickPosts = <Uri>[];
@@ -247,6 +292,8 @@ Widget app(
   final rules = ruleList = MemoryItemList<MailRule>((r) => r.id);
   final apps = suite = FakeSuiteHost();
   final keystore = notifyPrefs = notifyStore ?? InMemoryPreferencesStore();
+  final widgetHost = homeWidget = FakeWidgetHost();
+  final launchHost = launches = FakeLaunchHost();
   return ProviderScope(
     key: key,
     overrides: [
@@ -277,6 +324,8 @@ Widget app(
       suiteHostProvider.overrideWithValue(apps),
       ruleListProvider.overrideWithValue(rules),
       notifyStoreProvider.overrideWithValue(keystore),
+      widgetHostProvider.overrideWithValue(widgetHost),
+      launchHostProvider.overrideWithValue(launchHost),
       if (notifyHost != null) notifyHostProvider.overrideWithValue(notifyHost),
       if (picker != null) attachmentPickerProvider.overrideWithValue(picker),
       if (importPicker != null)

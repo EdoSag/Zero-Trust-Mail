@@ -21,6 +21,7 @@ import '../protocol/mail_backend.dart';
 import '../rules/rules.dart';
 import '../spam/spam_providers.dart';
 import '../suite/invite.dart';
+import '../widget/launch.dart';
 import '../suite/suite_host.dart';
 import '../sync/mail_service.dart';
 import 'common.dart';
@@ -742,13 +743,10 @@ Future<void> openMailLink(
 ) async {
   final l = context.l10n;
   if (link.isScheme('mailto')) {
-    final to = parseAddresses(Uri.decodeComponent(link.path)).valid;
     await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => ComposePage(
-          accountId: accountId,
-          draft: Draft(to: to, subject: link.queryParameters['subject'] ?? ''),
-        ),
+        builder: (_) =>
+            ComposePage(accountId: accountId, draft: draftFromMailto(link)),
       ),
     );
     return;
