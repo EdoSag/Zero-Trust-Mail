@@ -100,6 +100,17 @@ void main() {
       expect(safe.html, contains('data:image/png'));
       expect(safe.html, isNot(contains('cid:')), reason: 'unknown ones go');
     });
+
+    test('a broken escape in a picture reference leaves the rest', () {
+      final html = embedInlineImages(
+        '<p>Hi</p><img src="cid:bad%"><img src="cid:ok">',
+        (cid) => cid == 'ok'
+            ? (mimeType: 'image/png', bytes: Uint8List.fromList([1]))
+            : null,
+      );
+      expect(html, contains('cid:bad%'));
+      expect(html, contains('data:image/png'));
+    });
   });
 
   group('on screen', () {
