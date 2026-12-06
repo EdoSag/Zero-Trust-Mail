@@ -456,7 +456,7 @@ class _MessageList extends ConsumerWidget {
     final rows = grouped && !isDrafts
         ? groupConversations(messages)
         : [
-            for (final m in messages) Conversation('u:${m.id}', [m]),
+            for (final m in messages) Conversation(conversationKey(m), [m]),
           ];
     final showOlder = view.mayHaveOlder && !view.noOlder;
     // In the Snoozed folder, each row says until when.
@@ -641,7 +641,8 @@ class _UnifiedInbox extends ConsumerWidget {
       final conversations = grouped
           ? groupConversations(view.messages)
           : [
-              for (final m in view.messages) Conversation('u:${m.id}', [m]),
+              for (final m in view.messages)
+                Conversation(conversationKey(m), [m]),
             ];
       for (final c in conversations) {
         rows.add((
