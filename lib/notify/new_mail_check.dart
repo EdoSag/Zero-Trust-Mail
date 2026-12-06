@@ -10,6 +10,7 @@ import '../l10n/l10n.dart';
 import '../protocol/imap_backend.dart';
 import '../protocol/mail_backend.dart';
 import '../snooze/snooze.dart';
+import '../widget/home_widget.dart';
 import 'notify_host.dart';
 
 /// What the new-mail check needs, kept on this phone only (Android
@@ -168,9 +169,11 @@ Future<int> runNewMailCheck({
   required CredentialStore credentials,
   required MailBackend Function(MailAccount account, String secret) connect,
   required NotifyHost host,
+  WidgetHost? widget,
 }) async {
   final settings = await NotifySettings.load(store);
   if (!settings.on) return 0;
+  final details = widget != null && await widgetDetails(store);
   final l = lookupAppL10n(
     AppL10n.supportedLocales.any((x) => x.languageCode == settings.language)
         ? Locale(settings.language)
@@ -190,6 +193,18 @@ Future<int> runNewMailCheck({
       await _wakeSnoozed(store, backend, watched.account.id);
       final changes = await backend.changes(inboxId, limit: _window);
       final latest = changes.upserted;
+      if (widget != null) {
+        try {
+          await showInboxOnWidget(
+            widget,
+            watched.account.id,
+            latest,
+            details: details,
+          );
+        } on Object {
+          // The home screen keeps what it had.
+        }
+      }
       final validity = ImapWindow.decode(changes.state)?.uidValidity;
       int? topNow = watched.top;
       for (final m in latest) {

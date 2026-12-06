@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../widget/launch.dart';
 import '../accounts/mail_account.dart';
 import '../app/mail_prefs.dart';
 import '../l10n/l10n.dart';
@@ -100,6 +101,36 @@ class _MailboxPageState extends ConsumerState<MailboxPage> {
     orElse: () => widget.accounts.first,
   );
 
+  @override
+  void initState() {
+    super.initState();
+    // A link or widget tap that came while the app was locked or starting.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _launched());
+  }
+
+  /// Does what Android opened the app for: a mailto: link starts a new
+  /// message from the account shown, a widget row shows that inbox.
+  Future<void> _launched() async {
+    if (!mounted) return;
+    final request = ref.read(launchRequestsProvider.notifier).take();
+    switch (request) {
+      case null:
+        return;
+      case InboxRequest(:final accountId):
+        Navigator.of(context).popUntil((r) => r.isFirst);
+        if (accountId != null &&
+            widget.accounts.any((a) => a.id == accountId)) {
+          _open(accountId, null);
+        }
+      case ComposeRequest(:final draft):
+        await Navigator.of(context).push<bool>(
+          MaterialPageRoute(
+            builder: (_) => ComposePage(accountId: _account.id, draft: draft),
+          ),
+        );
+    }
+  }
+
   void _open(String accountId, String? folderId) {
     setState(() {
       _all = false;
@@ -110,6 +141,9 @@ class _MailboxPageState extends ConsumerState<MailboxPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(launchRequestsProvider, (_, next) {
+      if (next != null) _launched();
+    });
     final l = context.l10n;
     final account = _account;
     final folders = ref.watch(foldersProvider(account.id)).value ?? const [];

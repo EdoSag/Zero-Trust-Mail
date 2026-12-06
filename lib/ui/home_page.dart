@@ -11,6 +11,7 @@ import 'common.dart';
 import 'mailbox_page.dart';
 import 'outbox_page.dart';
 import 'settings_page.dart';
+import '../widget/home_widget.dart';
 
 /// The mailbox once an account exists; before that, the welcome screen
 /// that adds the first one.
@@ -28,6 +29,8 @@ class HomePage extends ConsumerWidget {
         ref
             .read(newMailNotifyProvider.notifier)
             .accountsChanged(accounts, language);
+        // A removed account leaves the home screen widget too.
+        ref.read(widgetHostProvider).keepOnly({for (final a in accounts) a.id});
       }
     });
     // The outbox sends what is due from the moment the app opens.

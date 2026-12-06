@@ -2064,6 +2064,18 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Mail can\'t read the phone\'s contacts. Allow it in Android settings.'**
   String get contactsLookupDenied;
+
+  /// No description provided for @widgetDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Show details on the home screen'**
+  String get widgetDetails;
+
+  /// No description provided for @widgetDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: the widget shows only how many unread messages there are. On: senders and subjects are stored unencrypted on this phone for the home screen.'**
+  String get widgetDetailsHint;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ZT Mail home screen widget (MailWidget.kt), built from the Zero-Trust
+     widget kit: header with the unread count and a new-message button,
+     then the newest unread mail when details are allowed. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    style="@style/ZtWidget.Root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/mail_widget_header"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="@dimen/zt_widget_header_icon"
+                    android:layout_height="@dimen/zt_widget_header_icon"
+                    android:importantForAccessibility="no"
+                    android:src="@mipmap/ic_launcher" />
+
+                <TextView
+                    style="@style/ZtWidget.AppName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/mail_widget_app" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/mail_widget_count"
+                style="@style/ZtWidget.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/mail_widget_none" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/mail_widget_compose"
+            style="@style/ZtWidget.Action"
+            android:contentDescription="@string/mail_widget_compose"
+            android:src="@drawable/ic_zt_widget_add" />
+    </LinearLayout>
+
+    <ListView
+        android:id="@+id/mail_widget_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:divider="@null"
+        android:dividerHeight="0dp" />
+
+    <TextView
+        android:id="@+id/mail_widget_empty"
+        style="@style/ZtWidget.Caption"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="@string/mail_widget_none"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/mail_widget_hidden"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_zt_widget_lock"
+            android:tint="@color/zt_widget_on_surface_variant" />
+
+        <TextView
+            style="@style/ZtWidget.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:maxLines="2"
+            android:text="@string/mail_widget_hidden" />
+    </LinearLayout>
+</LinearLayout>

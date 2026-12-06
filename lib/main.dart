@@ -18,6 +18,7 @@ import 'protocol/imap_backend.dart';
 import 'app/mail_config.dart';
 import 'l10n/l10n.dart';
 import 'app/email_links.dart';
+import 'widget/home_widget.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -54,6 +55,7 @@ Future<void> newMailCheck() async {
       connect: (account, secret) =>
           ImapBackend(account: account, secret: secret),
       host: host,
+      widget: const ChannelWidgetHost(),
     );
   } on Object {
     // Tried again at the next check.

@@ -327,5 +327,7 @@
   "noTasksApp": "התקינו את ZT Tasks כדי ליצור משימות מדואר",
   "contactsLookupSetting": "כתובות מ-ZT Contacts",
   "contactsLookupHint": "הצעת אנשים מ-ZT Contacts בזמן הקלדת נמען. ZT Contacts צריך להעתיק אותם לטלפון (ההגדרה אנשי קשר בטלפון).",
-  "contactsLookupDenied": "לדואר אין הרשאה לקרוא את אנשי הקשר בטלפון. אפשרו זאת בהגדרות Android."
+  "contactsLookupDenied": "לדואר אין הרשאה לקרוא את אנשי הקשר בטלפון. אפשרו זאת בהגדרות Android.",
+  "widgetDetails": "הצגת פרטים במסך הבית",
+  "widgetDetailsHint": "כבוי: הווידג'ט מציג רק כמה הודעות לא נקראו. מופעל: שולחים ונושאים נשמרים בטלפון הזה ללא הצפנה בשביל מסך הבית."
 }

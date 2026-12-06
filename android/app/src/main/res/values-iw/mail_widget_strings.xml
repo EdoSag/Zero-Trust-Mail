@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- מילים בווידג'ט של מסך הבית (MailWidget.kt). -->
+<resources>
+    <string name="mail_widget_label">דואר שלא נקרא</string>
+    <string name="mail_widget_description">כמה דואר שלא נקרא יש בתיבות הדואר הנכנס, וכפתור לכתיבת הודעה חדשה.</string>
+    <string name="mail_widget_unread">%s לא נקראו</string>
+    <string name="mail_widget_none">אין דואר שלא נקרא</string>
+    <string name="mail_widget_hidden">פתחו את ZT Mail כדי לראות ממי</string>
+    <string name="mail_widget_compose">הודעה חדשה</string>
+    <string name="mail_widget_sample_count">3 לא נקראו</string>
+    <string name="mail_widget_sample_from_1">נועה לוי</string>
+    <string name="mail_widget_sample_subject_1">ארוחת צהריים ביום חמישי?</string>
+    <string name="mail_widget_sample_from_2">מועדון האופניים</string>
+    <string name="mail_widget_sample_subject_2">רכיבת שבת: מסלול חדש</string>
+    <string name="mail_widget_sample_from_3">דן כהן</string>
+    <string name="mail_widget_sample_subject_3">תמונות מהטיול</string>
+    <string name="mail_widget_sample_time_3">5 בדצמ׳</string>
+</resources>

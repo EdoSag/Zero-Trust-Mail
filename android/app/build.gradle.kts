@@ -86,4 +86,6 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // Runs the new-mail check (MailCheck.kt).
     implementation("androidx.work:work-runtime-ktx:2.10.1")
+    // The home screen widget's list (MailWidget.kt).
+    implementation("androidx.core:core-remoteviews:1.1.0")
 }

@@ -1159,4 +1159,11 @@ class AppL10nEn extends AppL10n {
   @override
   String get contactsLookupDenied =>
       'Mail can\'t read the phone\'s contacts. Allow it in Android settings.';
+
+  @override
+  String get widgetDetails => 'Show details on the home screen';
+
+  @override
+  String get widgetDetailsHint =>
+      'Off: the widget shows only how many unread messages there are. On: senders and subjects are stored unencrypted on this phone for the home screen.';
 }
