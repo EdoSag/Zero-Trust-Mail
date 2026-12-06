@@ -13,7 +13,9 @@ import '../protocol/mail_backend.dart';
 import '../sync/mail_service.dart';
 import 'common.dart';
 import 'compose_page.dart';
+import 'folder_actions.dart';
 import 'html_text.dart';
+import 'mailbox_page.dart';
 
 /// One message: who, when, the text and the attachment list. Opening it
 /// marks it read.
@@ -264,6 +266,26 @@ class _MessagePageState extends ConsumerState<MessagePage> {
               unawaited(_folder.setSeen([message], false));
               Navigator.of(context).pop();
             },
+          ),
+          PopupMenuButton<String>(
+            onSelected: (choice) async {
+              if (choice == 'move') {
+                final navigator = Navigator.of(context);
+                final target = await pickFolder(
+                  context,
+                  ref,
+                  widget.folder.accountId,
+                  current: widget.folder.folderId,
+                );
+                if (target == null || !context.mounted) return;
+                unawaited(_folder.moveOrDelete(widget.message, target.id));
+                showSnack(context, l.movedTo(folderLabel(l, target)));
+                navigator.pop();
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'move', child: Text(l.moveToFolder)),
+            ],
           ),
         ],
       ),

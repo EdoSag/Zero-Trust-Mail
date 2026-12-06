@@ -222,7 +222,9 @@
   "notifyCount": "{count, plural, =1{1 new message} other{{count} new messages}}",
   "@notifyCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "draftSaved": "Saved to Drafts",
@@ -231,5 +233,20 @@
   "attachmentSaved": "Saved",
   "attachmentNoApp": "No app on this phone opens this kind of file. Save it instead.",
   "attachmentOpenFailed": "Couldn't open this file.",
-  "attachmentDownloadFailed": "Couldn't download this file. Check the connection and try again."
+  "attachmentDownloadFailed": "Couldn't download this file. Check the connection and try again.",
+  "search": "Search",
+  "searchHint": "Search mail",
+  "searchNoResults": "No messages found",
+  "searchSavedOnly": "Showing only mail saved on this phone. The server couldn't be reached.",
+  "searchSearching": "Searching the server…",
+  "allInboxes": "All inboxes",
+  "moveToFolder": "Move to folder",
+  "movedTo": "Moved to {folder}",
+  "@movedTo": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  }
 }

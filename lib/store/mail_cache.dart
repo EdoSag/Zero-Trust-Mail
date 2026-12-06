@@ -35,8 +35,37 @@ abstract interface class MailCache {
     MessageBody body,
   );
 
+  /// Messages of [accountId] in any folder that match [query] (see
+  /// [summaryMatches]), newest first. Works offline.
+  Future<List<MessageSummary>> search(
+    String accountId,
+    String query, {
+    int limit = 100,
+  });
+
   /// Forgets everything kept for [accountId] (the account was removed).
   Future<void> clearAccount(String accountId);
+}
+
+/// The words of a search, lower case. Empty when there is nothing to find.
+List<String> searchWords(String query) => [
+  for (final w in query.toLowerCase().split(RegExp(r'\s+')))
+    if (w.isNotEmpty) w,
+];
+
+/// Whether every word of [query] is in [m]'s sender, recipients, subject
+/// or first words, ignoring case.
+bool summaryMatches(MessageSummary m, String query) {
+  final words = searchWords(query);
+  if (words.isEmpty) return false;
+  final hay = [
+    m.from.name,
+    m.from.email,
+    for (final a in [...m.to, ...m.cc]) ...[a.name, a.email],
+    m.subject,
+    m.preview,
+  ].join('\n').toLowerCase();
+  return words.every(hay.contains);
 }
 
 class MemoryMailCache implements MailCache {
@@ -114,6 +143,22 @@ class MemoryMailCache implements MailCache {
     MessageBody body,
   ) async {
     _bodies[_messageKey(accountId, folderId, id)] = body;
+  }
+
+  @override
+  Future<List<MessageSummary>> search(
+    String accountId,
+    String query, {
+    int limit = 100,
+  }) async {
+    final prefix = '$accountId\u0000';
+    final found = [
+      for (final e in _messages.entries)
+        if (e.key.startsWith(prefix))
+          for (final m in e.value.values)
+            if (summaryMatches(m, query)) m,
+    ]..sort((a, b) => b.date.compareTo(a.date));
+    return found.take(limit).toList();
   }
 
   @override

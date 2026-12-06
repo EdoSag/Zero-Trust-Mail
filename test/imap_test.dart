@@ -191,4 +191,12 @@ void main() {
       );
     });
   });
+
+  test('search text: quoted, or a UTF-8 literal for Hebrew', () {
+    expect(imapSearchCriteria('lunch'), 'TEXT "lunch"');
+    expect(imapSearchCriteria('say "hi"'), r'TEXT "say \"hi\""');
+    final hebrew = imapSearchCriteria('שלום');
+    expect(hebrew, startsWith('CHARSET "UTF-8" TEXT {8}'));
+    expect(hebrew, endsWith('שלום'));
+  });
 }

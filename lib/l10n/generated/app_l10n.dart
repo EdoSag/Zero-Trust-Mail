@@ -942,6 +942,54 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Couldn\'t download this file. Check the connection and try again.'**
   String get attachmentDownloadFailed;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search mail'**
+  String get searchHint;
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages found'**
+  String get searchNoResults;
+
+  /// No description provided for @searchSavedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing only mail saved on this phone. The server couldn\'t be reached.'**
+  String get searchSavedOnly;
+
+  /// No description provided for @searchSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching the server…'**
+  String get searchSearching;
+
+  /// No description provided for @allInboxes.
+  ///
+  /// In en, this message translates to:
+  /// **'All inboxes'**
+  String get allInboxes;
+
+  /// No description provided for @moveToFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to folder'**
+  String get moveToFolder;
+
+  /// No description provided for @movedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {folder}'**
+  String movedTo(String folder);
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {
