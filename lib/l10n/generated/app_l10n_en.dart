@@ -677,4 +677,79 @@ class AppL10nEn extends AppL10n {
   @override
   String get formattedSettingHint =>
       'Pictures from the internet stay hidden until you allow them. Off: plain text.';
+
+  @override
+  String get reportSpam => 'Report spam';
+
+  @override
+  String get notSpam => 'Not spam';
+
+  @override
+  String get reportSpamTitle => 'Report as spam?';
+
+  @override
+  String get reportSpamBody =>
+      'It moves to Spam, and this phone learns what your spam looks like. Nothing is sent anywhere.';
+
+  @override
+  String blockSenderCheck(String sender) {
+    return 'Also block $sender';
+  }
+
+  @override
+  String get reportedSpam => 'Moved to Spam';
+
+  @override
+  String get reportedSpamNoJunk =>
+      'Reported. This account has no Spam folder, so it stays here.';
+
+  @override
+  String get markedNotSpam => 'Moved to Inbox';
+
+  @override
+  String get blockSender => 'Block sender';
+
+  @override
+  String blockedSender(String sender) {
+    return '$sender is blocked. New mail from them goes to Spam.';
+  }
+
+  @override
+  String get blockedSenders => 'Blocked senders';
+
+  @override
+  String get blockedSendersHint => 'New mail from them goes straight to Spam';
+
+  @override
+  String get blockedNone => 'No one is blocked.';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String senderVerified(String domain) {
+    return 'Sender confirmed by $domain';
+  }
+
+  @override
+  String get warnTitle => 'Be careful with this message';
+
+  @override
+  String warnAuthFailed(String domain) {
+    return '$domain says this message did not come from it.';
+  }
+
+  @override
+  String get warnNameAddress =>
+      'The sender\'s name shows another address than the one it really came from.';
+
+  @override
+  String warnLookAlike(String domain, String real) {
+    return '$domain looks like $real but is not.';
+  }
+
+  @override
+  String warnReplyTo(String domain) {
+    return 'A reply would go to $domain, not to the sender.';
+  }
 }

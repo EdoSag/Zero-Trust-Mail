@@ -24,14 +24,6 @@ import 'outbox_page.dart';
 import 'search_page.dart';
 import 'settings_page.dart';
 
-/// The first folder with [role], if the account has one.
-MailFolder? folderWithRole(List<MailFolder> folders, FolderRole role) {
-  for (final f in folders) {
-    if (f.role == role) return f;
-  }
-  return null;
-}
-
 /// Where Archive and Delete move a message from [current].
 ({String? archive, String? trash}) moveTargets(
   List<MailFolder> folders,
@@ -405,7 +397,7 @@ class _MessageList extends ConsumerWidget {
     final rows = grouped && !isDrafts
         ? groupConversations(messages)
         : [
-            for (final m in messages) Conversation('u:${m.id}', [m]),
+            for (final m in messages) Conversation(conversationKey(m), [m]),
           ];
     final showOlder = view.mayHaveOlder && !view.noOlder;
     return RefreshIndicator(
@@ -548,7 +540,8 @@ class _UnifiedInbox extends ConsumerWidget {
       final conversations = grouped
           ? groupConversations(view.messages)
           : [
-              for (final m in view.messages) Conversation('u:${m.id}', [m]),
+              for (final m in view.messages)
+                Conversation(conversationKey(m), [m]),
             ];
       for (final c in conversations) {
         rows.add((

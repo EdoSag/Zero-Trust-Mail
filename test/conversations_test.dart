@@ -253,6 +253,12 @@ void main() {
     expect(find.text('Noa (2)'), findsNothing);
     expect(find.text('Noa'), findsNWidgets(2));
     expect(find.text('Trip to the north'), findsOneWidget);
+
+    // A reply on its own row still opens with its conversation.
+    await tester.tap(find.text('Re: Trip to the north'));
+    await tester.pumpAndSettle();
+    expect(find.text('No messages here'), findsNothing);
+    expect(find.text('Great, I will book the cabin.'), findsOneWidget);
   });
 
   testWidgets('Hebrew conversation fits right to left', (tester) async {

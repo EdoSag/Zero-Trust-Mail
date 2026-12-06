@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';
 import '../protocol/mail_backend.dart';
+import '../spam/spam_providers.dart';
 import '../sync/mail_service.dart';
 import 'common.dart';
 import 'mailbox_page.dart';
@@ -110,6 +111,7 @@ Future<void> showRowActions(
   final message = messages.first;
   final seen = messages.every((m) => m.seen);
   final flagged = messages.any((m) => m.flagged);
+  final junk = isJunkFolder(ref, folder);
   final choice = await showModalBottomSheet<String>(
     context: context,
     showDragHandle: true,
@@ -136,6 +138,18 @@ Future<void> showRowActions(
             title: Text(l.moveToFolder),
             onTap: () => Navigator.of(ctx).pop('move'),
           ),
+          if (junk)
+            ListTile(
+              leading: const Icon(Icons.move_to_inbox_outlined),
+              title: Text(l.notSpam),
+              onTap: () => Navigator.of(ctx).pop('notSpam'),
+            )
+          else
+            ListTile(
+              leading: const Icon(Icons.report_gmailerrorred_outlined),
+              title: Text(l.reportSpam),
+              onTap: () => Navigator.of(ctx).pop('spam'),
+            ),
         ],
       ),
     ),
@@ -156,5 +170,81 @@ Future<void> showRowActions(
       }
     case 'move':
       await moveToPickedFolder(context, ref, folder, messages);
+    case 'spam':
+      await reportSpam(context, ref, folder, messages);
+    case 'notSpam':
+      await markNotSpam(context, ref, folder, messages);
   }
+}
+
+/// Whether [folder] is its account's Junk folder.
+bool isJunkFolder(WidgetRef ref, FolderRef folder) =>
+    (ref.read(foldersProvider(folder.accountId)).value ?? const []).any(
+      (f) => f.id == folder.folderId && f.role == FolderRole.junk,
+    );
+
+/// Asks, then reports [messages] as spam (to Junk, and learned from),
+/// blocking the sender too when the user ticks it. True when reported.
+Future<bool> reportSpam(
+  BuildContext context,
+  WidgetRef ref,
+  FolderRef folder,
+  List<MessageSummary> messages,
+) async {
+  final l = context.l10n;
+  final senders = {for (final m in messages) m.from.email.toLowerCase()};
+  var block = false;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setState) => AlertDialog(
+        title: Text(l.reportSpamTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.reportSpamBody),
+            if (senders.length == 1)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: block,
+                onChanged: (v) => setState(() => block = v ?? false),
+                title: Text(
+                  l.blockSenderCheck(senders.single),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
+                ),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.reportSpam),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (ok != true || !context.mounted) return false;
+  final spam = ref.read(spamProvider.notifier);
+  final hasJunk = spam.junkOf(folder.accountId) != null;
+  showSnack(context, hasJunk ? l.reportedSpam : l.reportedSpamNoJunk);
+  await spam.reportSpam(folder, messages, block: block);
+  return hasJunk;
+}
+
+/// Moves [messages] out of Junk to the inbox and learns from them.
+Future<void> markNotSpam(
+  BuildContext context,
+  WidgetRef ref,
+  FolderRef folder,
+  List<MessageSummary> messages,
+) async {
+  showSnack(context, context.l10n.markedNotSpam);
+  await ref.read(spamProvider.notifier).notSpam(folder, messages);
 }

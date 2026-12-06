@@ -332,7 +332,14 @@ String embedInlineImages(
   return html.replaceAllMapped(
     RegExp(r'''(src\s*=\s*)(["']?)cid:([^"'\s>]+)\2''', caseSensitive: false),
     (m) {
-      final image = find(Uri.decodeComponent(m[3]!));
+      String id;
+      try {
+        id = Uri.decodeComponent(m[3]!);
+      } on ArgumentError {
+        // A broken escape: this picture stays out, the rest still shows.
+        return m[0]!;
+      }
+      final image = find(id);
       if (image == null || !image.mimeType.startsWith('image/')) return m[0]!;
       total += image.bytes.length;
       if (total > maxTotal) return m[0]!;

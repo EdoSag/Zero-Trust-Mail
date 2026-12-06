@@ -1,8 +1,18 @@
 import 'package:flutter/foundation.dart';
 
+import '../protect/sender_check.dart';
+
 /// What a folder is for, so the app can show Inbox, Sent and the rest in
 /// the same places whatever the server calls them.
 enum FolderRole { inbox, drafts, sent, archive, junk, trash, all, other }
+
+/// The first folder with [role], if the account has one.
+MailFolder? folderWithRole(List<MailFolder> folders, FolderRole role) {
+  for (final f in folders) {
+    if (f.role == role) return f;
+  }
+  return null;
+}
 
 @immutable
 class MailFolder {
@@ -138,10 +148,19 @@ class AttachmentInfo {
 /// The readable parts of a message. Attachments are fetched one by one.
 @immutable
 class MessageBody {
-  const MessageBody({this.text, this.html, this.attachments = const []});
+  const MessageBody({
+    this.text,
+    this.html,
+    this.attachments = const [],
+    this.auth,
+  });
   final String? text;
   final String? html;
   final List<AttachmentInfo> attachments;
+
+  /// What the user's server found checking the sender; null when it
+  /// didn't say.
+  final MailAuth? auth;
 }
 
 /// What changed in a folder since the app last looked.

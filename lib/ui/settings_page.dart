@@ -7,6 +7,7 @@ import '../accounts/accounts_store.dart';
 import '../app/mail_prefs.dart';
 import '../l10n/l10n.dart';
 import '../notify/notify_providers.dart';
+import '../spam/spam_providers.dart';
 import 'common.dart';
 
 /// The shared Zero-Trust settings screen, with Mail's own rows on top.
@@ -16,7 +17,11 @@ class MailSettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ZtSettingsPage(
-      appSection: const [MailViewSwitches(), NewMailSwitches()],
+      appSection: const [
+        MailViewSwitches(),
+        BlockedSendersTile(),
+        NewMailSwitches(),
+      ],
       showSyncStatus: true,
       onSignedOut: () => Navigator.of(context).popUntil((r) => r.isFirst),
       onOpenUrl: (url) => launchUrl(url, mode: LaunchMode.externalApplication),
@@ -135,6 +140,55 @@ class NewMailSwitches extends ConsumerWidget {
           onChanged: on ? notifier.setDetails : null,
         ),
       ],
+    );
+  }
+}
+
+/// Opens the list of blocked senders.
+class BlockedSendersTile extends ConsumerWidget {
+  const BlockedSendersTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final count = ref.watch(spamProvider).value?.blocked.length ?? 0;
+    return ListTile(
+      leading: const Icon(Icons.block),
+      title: Text(l.blockedSenders),
+      subtitle: Text(l.blockedSendersHint),
+      trailing: count > 0 ? Text('$count') : null,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const BlockedSendersPage()),
+      ),
+    );
+  }
+}
+
+class BlockedSendersPage extends ConsumerWidget {
+  const BlockedSendersPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final blocked = [...?ref.watch(spamProvider).value?.blocked]..sort();
+    return Scaffold(
+      appBar: AppBar(title: Text(l.blockedSenders)),
+      body: blocked.isEmpty
+          ? Center(child: Text(l.blockedNone))
+          : ListView(
+              children: [
+                for (final b in blocked)
+                  ListTile(
+                    leading: const Icon(Icons.block),
+                    title: Text(b, overflow: TextOverflow.ellipsis),
+                    trailing: TextButton(
+                      onPressed: () =>
+                          ref.read(spamProvider.notifier).unblock(b),
+                      child: Text(l.unblock),
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 }

@@ -352,5 +352,70 @@
   "linkCopied": "Link copied",
   "linkOpenFailed": "No app on this phone opens this link.",
   "formattedSetting": "Show mail formatted",
-  "formattedSettingHint": "Pictures from the internet stay hidden until you allow them. Off: plain text."
+  "formattedSettingHint": "Pictures from the internet stay hidden until you allow them. Off: plain text.",
+  "reportSpam": "Report spam",
+  "notSpam": "Not spam",
+  "reportSpamTitle": "Report as spam?",
+  "reportSpamBody": "It moves to Spam, and this phone learns what your spam looks like. Nothing is sent anywhere.",
+  "blockSenderCheck": "Also block {sender}",
+  "@blockSenderCheck": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "reportedSpam": "Moved to Spam",
+  "reportedSpamNoJunk": "Reported. This account has no Spam folder, so it stays here.",
+  "markedNotSpam": "Moved to Inbox",
+  "blockSender": "Block sender",
+  "blockedSender": "{sender} is blocked. New mail from them goes to Spam.",
+  "@blockedSender": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedSenders": "Blocked senders",
+  "blockedSendersHint": "New mail from them goes straight to Spam",
+  "blockedNone": "No one is blocked.",
+  "unblock": "Unblock",
+  "senderVerified": "Sender confirmed by {domain}",
+  "@senderVerified": {
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "warnTitle": "Be careful with this message",
+  "warnAuthFailed": "{domain} says this message did not come from it.",
+  "@warnAuthFailed": {
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "warnNameAddress": "The sender's name shows another address than the one it really came from.",
+  "warnLookAlike": "{domain} looks like {real} but is not.",
+  "@warnLookAlike": {
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      },
+      "real": {
+        "type": "String"
+      }
+    }
+  },
+  "warnReplyTo": "A reply would go to {domain}, not to the sender.",
+  "@warnReplyTo": {
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import '../accounts/mail_account.dart';
 import '../html/safe_html.dart';
+import '../protect/sender_check.dart';
 import 'mail_backend.dart';
 
 /// What an IMAP folder looked like at the last sync: which UIDs were the
@@ -838,6 +839,7 @@ MessageBody bodyOf(em.MimeMessage m) {
             return (mimeType: part.mediaType.text, bytes: bytes);
           }),
     attachments: attachments,
+    auth: MailAuth.parse(m.getHeaderValue('authentication-results')),
   );
 }
 

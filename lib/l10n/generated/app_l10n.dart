@@ -1260,6 +1260,126 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Pictures from the internet stay hidden until you allow them. Off: plain text.'**
   String get formattedSettingHint;
+
+  /// No description provided for @reportSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Report spam'**
+  String get reportSpam;
+
+  /// No description provided for @notSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Not spam'**
+  String get notSpam;
+
+  /// No description provided for @reportSpamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report as spam?'**
+  String get reportSpamTitle;
+
+  /// No description provided for @reportSpamBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It moves to Spam, and this phone learns what your spam looks like. Nothing is sent anywhere.'**
+  String get reportSpamBody;
+
+  /// No description provided for @blockSenderCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Also block {sender}'**
+  String blockSenderCheck(String sender);
+
+  /// No description provided for @reportedSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to Spam'**
+  String get reportedSpam;
+
+  /// No description provided for @reportedSpamNoJunk.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported. This account has no Spam folder, so it stays here.'**
+  String get reportedSpamNoJunk;
+
+  /// No description provided for @markedNotSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to Inbox'**
+  String get markedNotSpam;
+
+  /// No description provided for @blockSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Block sender'**
+  String get blockSender;
+
+  /// No description provided for @blockedSender.
+  ///
+  /// In en, this message translates to:
+  /// **'{sender} is blocked. New mail from them goes to Spam.'**
+  String blockedSender(String sender);
+
+  /// No description provided for @blockedSenders.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked senders'**
+  String get blockedSenders;
+
+  /// No description provided for @blockedSendersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New mail from them goes straight to Spam'**
+  String get blockedSendersHint;
+
+  /// No description provided for @blockedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No one is blocked.'**
+  String get blockedNone;
+
+  /// No description provided for @unblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get unblock;
+
+  /// No description provided for @senderVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender confirmed by {domain}'**
+  String senderVerified(String domain);
+
+  /// No description provided for @warnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Be careful with this message'**
+  String get warnTitle;
+
+  /// No description provided for @warnAuthFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain} says this message did not come from it.'**
+  String warnAuthFailed(String domain);
+
+  /// No description provided for @warnNameAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'The sender\'s name shows another address than the one it really came from.'**
+  String get warnNameAddress;
+
+  /// No description provided for @warnLookAlike.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain} looks like {real} but is not.'**
+  String warnLookAlike(String domain, String real);
+
+  /// No description provided for @warnReplyTo.
+  ///
+  /// In en, this message translates to:
+  /// **'A reply would go to {domain}, not to the sender.'**
+  String warnReplyTo(String domain);
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {
