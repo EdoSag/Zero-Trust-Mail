@@ -340,6 +340,8 @@ class _CardBody extends ConsumerWidget {
       AsyncData(:final value) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // The same sender warnings as a message on its own.
+          SenderCheckCard(message: message, auth: value.auth),
           SelectableText(
             readableText(value),
             style: Theme.of(context).textTheme.bodyLarge,
