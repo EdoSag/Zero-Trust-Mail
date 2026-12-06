@@ -124,11 +124,17 @@ class Outbox extends AsyncNotifier<List<OutboxEntry>> {
   /// Takes [id] out before it goes. Null when it is already on its way or
   /// gone.
   Future<OutboxEntry?> takeBack(String id) async {
-    final e = await _store.get(id);
-    if (e == null || e.sendingAt(clock.now())) return null;
-    await _store.remove(id);
-    await _reload();
-    return e;
+    // Held while it is taken out, so no sender starts on it meanwhile.
+    if (!await _store.claim(id, clock.now())) return null;
+    try {
+      final e = await _store.get(id);
+      if (e == null || e.sendingAt(clock.now())) return null;
+      await _store.remove(id);
+      await _reload();
+      return e;
+    } finally {
+      await _store.unclaim(id);
+    }
   }
 
   /// Sends [id] now, whatever its time or last failure.

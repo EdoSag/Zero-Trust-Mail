@@ -82,9 +82,11 @@ class _ConversationPageState extends ConsumerState<ConversationPage> {
 
   void _moveAll(String? to, String done) {
     final all = _inFolder();
+    // Read once: the page (and its ref) is gone before the moves finish.
+    final folder = _folder;
     unawaited(() async {
       for (final m in all) {
-        await _folder.moveOrDelete(m, to);
+        await folder.moveOrDelete(m, to);
       }
     }());
     showSnack(context, done);

@@ -80,18 +80,21 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final local = await ref.read(mailCacheProvider).search(widget.accountId, q);
     if (!mounted || run != _run) return;
     setState(() => _rows = mergeResults(local));
-    final found = <MessageSummary>[...local];
+    final server = <MessageSummary>[];
     var failed = false;
     try {
       final backend = await ref.read(mailBackendsProvider).of(widget.accountId);
       final folders =
           ref.read(foldersProvider(widget.accountId)).value ?? const [];
+      // The open folder first: a message in both it and All mail keeps
+      // its copy here, so Archive and the rest still apply to it.
       for (final f in searchFolders(folders, widget.folderId)) {
-        found.insertAll(0, await backend.search(f, q));
+        server.addAll(await backend.search(f, q));
       }
     } catch (_) {
       failed = true;
     }
+    final found = [...server, ...local];
     if (!mounted || run != _run) return;
     setState(() {
       // Server rows first: their folder and flags are the newest.

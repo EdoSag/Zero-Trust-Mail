@@ -220,6 +220,15 @@ abstract interface class OutboxStore {
   Future<OutboxEntry?> get(String id);
   Future<void> put(OutboxEntry entry);
   Future<void> remove(String id);
+
+  /// Takes [id] for one sender only (the app and the background job may
+  /// both run): false while another holds it. A hold older than
+  /// [sendingTimeout] at [now] is taken over, as its holder
+  /// stopped.
+  Future<bool> claim(String id, DateTime now);
+
+  /// Gives back what [claim] took.
+  Future<void> unclaim(String id);
 }
 
 class MemoryOutboxStore implements OutboxStore {
@@ -236,6 +245,21 @@ class MemoryOutboxStore implements OutboxStore {
 
   @override
   Future<void> remove(String id) async => entries.remove(id);
+
+  final claims = <String, DateTime>{};
+
+  @override
+  Future<bool> claim(String id, DateTime now) async {
+    final since = claims[id];
+    if (since != null && now.difference(since) < sendingTimeout) {
+      return false;
+    }
+    claims[id] = now;
+    return true;
+  }
+
+  @override
+  Future<void> unclaim(String id) async => claims.remove(id);
 }
 
 /// One file per entry, each sealed (AES-256-GCM) under a key of its own
@@ -352,6 +376,52 @@ class FileOutboxStore implements OutboxStore {
     final f = await _file(id);
     if (await f.exists()) await f.delete();
   }
+
+  Future<File> _claimFile(String id) async =>
+      File('${(await _file(id)).path}.claim');
+
+  @override
+  Future<bool> claim(String id, DateTime now) async {
+    final f = await _claimFile(id);
+    await f.parent.create(recursive: true);
+    for (var tries = 0; tries < 2; tries++) {
+      try {
+        // Made only if it is not there: the file system decides who won,
+        // even across the app and the background job.
+        await f.create(exclusive: true);
+        await f.writeAsString('${now.millisecondsSinceEpoch}', flush: true);
+        return true;
+      } on FileSystemException {
+        DateTime since;
+        try {
+          final ms = int.tryParse(await f.readAsString());
+          since = ms != null
+              ? DateTime.fromMillisecondsSinceEpoch(ms)
+              : await f.lastModified();
+        } on FileSystemException {
+          continue; // Given back meanwhile: try again.
+        }
+        if (now.difference(since) < sendingTimeout) return false;
+        // Left by a sender that stopped.
+        try {
+          await f.delete();
+        } on FileSystemException {
+          // Someone else cleared it first.
+        }
+      }
+    }
+    return false;
+  }
+
+  @override
+  Future<void> unclaim(String id) async {
+    final f = await _claimFile(id);
+    try {
+      await f.delete();
+    } on FileSystemException {
+      // Not there.
+    }
+  }
 }
 
 /// What one run did.
@@ -388,13 +458,17 @@ Future<OutboxRun> runOutbox({
         e,
   ]..sort((a, b) => a.sendAt.compareTo(b.sendAt));
   for (final candidate in due) {
-    // Read again: the user may have taken it back, or the other side
-    // (app or background job) may be sending it.
+    // The other side (app or background job) may be sending it.
+    if (!await store.claim(candidate.id, now())) continue;
+    // Read again: the user may have taken it back.
     final e = await store.get(candidate.id);
-    if (e == null || e.sendingAt(now())) continue;
-    await store.put(e.copyWith(sendingSince: () => now()));
+    if (e == null) {
+      await store.unclaim(candidate.id);
+      continue;
+    }
     MailBackend? backend;
     try {
+      await store.put(e.copyWith(sendingSince: () => now()));
       backend = await backendFor(e);
       await backend.send(e.message);
       await store.remove(e.id);
@@ -417,6 +491,7 @@ Future<OutboxRun> runOutbox({
         failed.add(after);
       }
     } finally {
+      await store.unclaim(e.id);
       if (backend != null && release != null) {
         try {
           await release(backend);

@@ -485,7 +485,10 @@ Widget conversationRow(
           ? () => openDraft(context, ref, folder, m)
           : () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => c.count == 1
+                builder: (_) =>
+                    // A lone message that was answered, or answers another,
+                    // may have its other half in Sent.
+                    c.count == 1 && !m.answered && m.references.isEmpty
                     ? MessagePage(
                         folder: folder,
                         message: m,
