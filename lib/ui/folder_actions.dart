@@ -73,12 +73,12 @@ Future<MailFolder?> pickFolder(
   );
 }
 
-/// Asks for a folder and moves [message] there. True when it moved.
+/// Asks for a folder and moves [messages] there. True when they moved.
 Future<bool> moveToPickedFolder(
   BuildContext context,
   WidgetRef ref,
   FolderRef folder,
-  MessageSummary message,
+  List<MessageSummary> messages,
 ) async {
   final l = context.l10n;
   final target = await pickFolder(
@@ -91,19 +91,25 @@ Future<bool> moveToPickedFolder(
   final label = folderLabel(l, target);
   final notifier = ref.read(folderProvider(folder).notifier);
   showSnack(context, l.movedTo(label));
-  await notifier.moveOrDelete(message, target.id);
+  for (final m in messages) {
+    await notifier.moveOrDelete(m, target.id);
+  }
   return true;
 }
 
-/// The long-press menu of a message row: read, star, move.
+/// The long-press menu of a message row: read, star, move. With a
+/// conversation, [messages] holds all of it, newest first.
 Future<void> showRowActions(
   BuildContext context,
   WidgetRef ref,
   FolderRef folder,
-  MessageSummary message,
+  List<MessageSummary> messages,
 ) async {
   final l = context.l10n;
   final notifier = ref.read(folderProvider(folder).notifier);
+  final message = messages.first;
+  final seen = messages.every((m) => m.seen);
+  final flagged = messages.any((m) => m.flagged);
   final choice = await showModalBottomSheet<String>(
     context: context,
     showDragHandle: true,
@@ -113,16 +119,16 @@ Future<void> showRowActions(
         children: [
           ListTile(
             leading: Icon(
-              message.seen
+              seen
                   ? Icons.mark_email_unread_outlined
                   : Icons.mark_email_read_outlined,
             ),
-            title: Text(message.seen ? l.markUnread : l.markRead),
+            title: Text(seen ? l.markUnread : l.markRead),
             onTap: () => Navigator.of(ctx).pop('seen'),
           ),
           ListTile(
-            leading: Icon(message.flagged ? Icons.star : Icons.star_border),
-            title: Text(message.flagged ? l.unstar : l.star),
+            leading: Icon(flagged ? Icons.star : Icons.star_border),
+            title: Text(flagged ? l.unstar : l.star),
             onTap: () => Navigator.of(ctx).pop('star'),
           ),
           ListTile(
@@ -137,10 +143,18 @@ Future<void> showRowActions(
   if (!context.mounted) return;
   switch (choice) {
     case 'seen':
-      await notifier.setSeen([message], !message.seen);
+      // Unread again means the newest one, like opening it would read it.
+      await notifier.setSeen(seen ? [message] : messages, !seen);
     case 'star':
-      await notifier.setFlagged(message, !message.flagged);
+      // The star goes on the newest message, and off every one.
+      if (flagged) {
+        for (final m in messages.where((m) => m.flagged)) {
+          await notifier.setFlagged(m, false);
+        }
+      } else {
+        await notifier.setFlagged(message, true);
+      }
     case 'move':
-      await moveToPickedFolder(context, ref, folder, message);
+      await moveToPickedFolder(context, ref, folder, messages);
   }
 }

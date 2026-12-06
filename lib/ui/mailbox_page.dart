@@ -3,13 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../accounts/mail_account.dart';
+import '../app/mail_prefs.dart';
 import '../l10n/l10n.dart';
 import '../protocol/mail_backend.dart';
+import '../sync/conversations.dart';
 import '../sync/mail_service.dart';
 import 'account_page.dart';
 import 'accounts_page.dart';
 import 'common.dart';
 import 'compose_page.dart';
+import 'conversation_page.dart';
 import 'folder_actions.dart';
 import 'html_text.dart';
 import '../compose/draft.dart';
@@ -382,6 +385,12 @@ class _MessageList extends ConsumerWidget {
       );
     }
 
+    final grouped = ref.watch(mailPrefsProvider).value?.conversations ?? true;
+    final rows = grouped && !isDrafts
+        ? groupConversations(messages)
+        : [
+            for (final m in messages) Conversation('u:${m.id}', [m]),
+          ];
     final showOlder = view.mayHaveOlder && !view.noOlder;
     return RefreshIndicator(
       onRefresh: notifier.refresh,
@@ -389,7 +398,7 @@ class _MessageList extends ConsumerWidget {
         // Pull to refresh works even when the rows fit on the screen.
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 96),
-        itemCount: messages.length + 1 + (showOlder ? 1 : 0),
+        itemCount: rows.length + 1 + (showOlder ? 1 : 0),
         itemBuilder: (context, i) {
           if (i == 0) {
             return banner ??
@@ -398,7 +407,7 @@ class _MessageList extends ConsumerWidget {
                     : const SizedBox(height: 2));
           }
           final index = i - 1;
-          if (index == messages.length) {
+          if (index == rows.length) {
             return Padding(
               padding: const EdgeInsets.all(16),
               child: Center(
@@ -411,32 +420,15 @@ class _MessageList extends ConsumerWidget {
               ),
             );
           }
-          final m = messages[index];
-          return _SwipeToMove(
-            key: ValueKey(
-              '${folder.folderId}\u0000${m.id}\u0000${view.restored}',
-            ),
-            message: m,
+          return conversationRow(
+            context,
+            ref,
             folder: folder,
+            conversation: rows[index],
             archiveTo: archiveTo,
             trashTo: trashTo,
             generation: view.restored,
-            child: MessageTile(
-              message: m,
-              onLongPress: () => showRowActions(context, ref, folder, m),
-              onTap: isDrafts
-                  ? () => openDraft(context, ref, folder, m)
-                  : () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => MessagePage(
-                          folder: folder,
-                          message: m,
-                          archiveTo: archiveTo,
-                          trashTo: trashTo,
-                        ),
-                      ),
-                    ),
-            ),
+            isDrafts: isDrafts,
           );
         },
       ),
@@ -444,8 +436,61 @@ class _MessageList extends ConsumerWidget {
   }
 }
 
-/// Every account's inbox in one list, newest first. Each row keeps its own
-/// account's swipe targets and menu.
+/// One row of a message list: a message, or a conversation of several,
+/// with swipes, long press and opening.
+Widget conversationRow(
+  BuildContext context,
+  WidgetRef ref, {
+  required FolderRef folder,
+  required Conversation conversation,
+  required String? archiveTo,
+  required String? trashTo,
+  required int generation,
+  bool isDrafts = false,
+  String? note,
+}) {
+  final c = conversation;
+  final m = c.latest;
+  return _SwipeToMove(
+    key: ValueKey(
+      '${folder.accountId}\u0000${folder.folderId}\u0000${m.id}\u0000$generation',
+    ),
+    messages: c.messages,
+    folder: folder,
+    archiveTo: archiveTo,
+    trashTo: trashTo,
+    generation: generation,
+    child: MessageTile(
+      message: c.row,
+      count: c.count,
+      note: note,
+      onLongPress: () => showRowActions(context, ref, folder, c.messages),
+      onTap: isDrafts
+          ? () => openDraft(context, ref, folder, m)
+          : () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    // A lone message that was answered, or answers another,
+                    // may have its other half in Sent.
+                    c.count == 1 && !m.answered && m.references.isEmpty
+                    ? MessagePage(
+                        folder: folder,
+                        message: m,
+                        archiveTo: archiveTo,
+                        trashTo: trashTo,
+                      )
+                    : ConversationPage(
+                        folder: folder,
+                        conversationKey: c.key,
+                        archiveTo: archiveTo,
+                        trashTo: trashTo,
+                      ),
+              ),
+            ),
+    ),
+  );
+}
+
 class _UnifiedInbox extends ConsumerWidget {
   const _UnifiedInbox({required this.accounts});
   final List<MailAccount> accounts;
@@ -458,12 +503,13 @@ class _UnifiedInbox extends ConsumerWidget {
           ({
             MailAccount account,
             FolderRef folder,
-            MessageSummary message,
+            Conversation conversation,
             ({String? archive, String? trash}) targets,
             int generation,
           })
         >[];
     final inboxes = <FolderRef>[];
+    final grouped = ref.watch(mailPrefsProvider).value?.conversations ?? true;
     var loading = false;
     var loaded = false;
     var older = false;
@@ -483,17 +529,25 @@ class _UnifiedInbox extends ConsumerWidget {
       if (view.failure case final f? when failed == null) {
         failed = (account: account, failure: f);
       }
-      for (final m in view.messages) {
+      final conversations = grouped
+          ? groupConversations(view.messages)
+          : [
+              for (final m in view.messages) Conversation('u:${m.id}', [m]),
+            ];
+      for (final c in conversations) {
         rows.add((
           account: account,
           folder: folder,
-          message: m,
+          conversation: c,
           targets: targets,
           generation: view.restored,
         ));
       }
     }
-    rows.sort((a, b) => b.message.date.compareTo(a.message.date));
+    rows.sort(
+      (a, b) =>
+          b.conversation.latest.date.compareTo(a.conversation.latest.date),
+    );
 
     Future<void> refreshAll() => Future.wait([
       for (final f in inboxes) ref.read(folderProvider(f).notifier).refresh(),
@@ -564,31 +618,15 @@ class _UnifiedInbox extends ConsumerWidget {
             );
           }
           final r = rows[index];
-          return _SwipeToMove(
-            key: ValueKey(
-              '${r.account.id}\u0000${r.message.id}\u0000${r.generation}',
-            ),
-            message: r.message,
+          return conversationRow(
+            context,
+            ref,
             folder: r.folder,
+            conversation: r.conversation,
             archiveTo: r.targets.archive,
             trashTo: r.targets.trash,
             generation: r.generation,
-            child: MessageTile(
-              message: r.message,
-              note: r.account.label,
-              onLongPress: () =>
-                  showRowActions(context, ref, r.folder, r.message),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => MessagePage(
-                    folder: r.folder,
-                    message: r.message,
-                    archiveTo: r.targets.archive,
-                    trashTo: r.targets.trash,
-                  ),
-                ),
-              ),
-            ),
+            note: r.account.label,
           );
         },
       ),
@@ -648,7 +686,7 @@ class _FailureBanner extends StatelessWidget {
 class _SwipeToMove extends ConsumerWidget {
   const _SwipeToMove({
     super.key,
-    required this.message,
+    required this.messages,
     required this.folder,
     required this.archiveTo,
     required this.trashTo,
@@ -656,12 +694,19 @@ class _SwipeToMove extends ConsumerWidget {
     required this.child,
   });
 
-  final MessageSummary message;
+  /// The row's messages: one, or a whole conversation.
+  final List<MessageSummary> messages;
   final FolderRef folder;
   final String? archiveTo;
   final String? trashTo;
   final int generation;
   final Widget child;
+
+  Future<void> _moveAll(FolderNotifier notifier, String? to) async {
+    for (final m in messages) {
+      await notifier.moveOrDelete(m, to);
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -690,7 +735,7 @@ class _SwipeToMove extends ConsumerWidget {
         );
     return Dismissible(
       key: ValueKey(
-        'swipe\u0000${folder.folderId}\u0000${message.id}\u0000$generation',
+        'swipe\u0000${folder.folderId}\u0000${messages.first.id}\u0000$generation',
       ),
       direction: canArchive
           ? DismissDirection.horizontal
@@ -714,7 +759,9 @@ class _SwipeToMove extends ConsumerWidget {
           return confirm(
             context,
             title: l.deleteForever,
-            body: message.subject.isEmpty ? l.noSubject : message.subject,
+            body: messages.first.subject.isEmpty
+                ? l.noSubject
+                : messages.first.subject,
             action: l.deleteAction,
             destructive: true,
           );
@@ -724,10 +771,10 @@ class _SwipeToMove extends ConsumerWidget {
       onDismissed: (direction) {
         final notifier = ref.read(folderProvider(folder).notifier);
         if (direction == DismissDirection.startToEnd) {
-          notifier.moveOrDelete(message, archiveTo);
+          _moveAll(notifier, archiveTo);
           showSnack(context, l.archived);
         } else {
-          notifier.moveOrDelete(message, trashTo);
+          _moveAll(notifier, trashTo);
           showSnack(
             context,
             trashTo == null ? l.deletedForever : l.movedToTrash,
@@ -746,8 +793,13 @@ class MessageTile extends StatelessWidget {
     required this.onTap,
     this.onLongPress,
     this.note,
+    this.count = 1,
   });
   final MessageSummary message;
+
+  /// Messages in the row's conversation; shown after the sender when more
+  /// than one.
+  final int count;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
@@ -776,7 +828,7 @@ class MessageTile extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              sender,
+              count > 1 ? '$sender ($count)' : sender,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontWeight: weight),

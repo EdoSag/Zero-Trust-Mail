@@ -148,5 +148,8 @@
   "searchSearching": "מחפש בשרת…",
   "allInboxes": "כל תיבות הדואר הנכנס",
   "moveToFolder": "העברה לתיקייה",
-  "movedTo": "הועבר אל {folder}"
+  "movedTo": "הועבר אל {folder}",
+  "openMessage": "פתיחת ההודעה",
+  "conversationsSetting": "קיבוץ לפי שיחה",
+  "conversationsSettingHint": "תשובות מוצגות בשורה אחת עם ההודעה שהן עונות לה."
 }

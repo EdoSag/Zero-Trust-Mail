@@ -1,7 +1,7 @@
 name: zerotrust_mail
 description: "Zero-Trust Mail: private email for the accounts you have and encrypted ztmail.me mailboxes."
 publish_to: none
-version: 0.10.0+14
+version: 0.11.0+15
 
 environment:
   sdk: ^3.9.0

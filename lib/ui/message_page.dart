@@ -135,44 +135,14 @@ class _MessagePageState extends ConsumerState<MessagePage> {
     ComposeMode mode,
     MessageSummary message,
     MessageBody? body,
-  ) async {
-    final l = context.l10n;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final accounts = ref.read(accountsProvider).value ?? const [];
-    final date = DateFormat.yMMMEd(
-      locale,
-    ).add_Hm().format(message.date.toLocal());
-    final sender = formatAddresses([message.from]);
-    final draft = draftFrom(
-      mode: mode,
-      message: message,
-      accountId: widget.folder.accountId,
-      ownEmails: {for (final a in accounts) a.email},
-      bodyText: body == null ? '' : _readable(body),
-      attachments: body?.attachments ?? const [],
-      quoteHeader: l.quoteHeader(date, sender),
-      forwardHeader: [
-        '---------- ${l.forwardedMessage} ----------',
-        '${l.fromLabel}: $sender',
-        '${l.dateLabel}: $date',
-        '${l.subjectLabel}: ${message.subject}',
-        if (message.to.isNotEmpty)
-          '${l.toLabel}: ${formatAddresses(message.to)}',
-        if (message.cc.isNotEmpty)
-          '${l.ccLabel}: ${formatAddresses(message.cc)}',
-      ].join('\n'),
-    );
-    final sent = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => ComposePage(
-          accountId: widget.folder.accountId,
-          mode: mode,
-          draft: draft,
-        ),
-      ),
-    );
-    if (sent == true && mounted) showSnack(context, l.messageSent);
-  }
+  ) => writeMessage(
+    context,
+    ref,
+    accountId: widget.folder.accountId,
+    mode: mode,
+    message: message,
+    body: body,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -404,4 +374,47 @@ String _readable(MessageBody body) {
   if (plain.isNotEmpty) return plain;
   final html = body.html;
   return html == null ? '' : htmlToText(html);
+}
+
+/// Opens the compose screen to reply to, reply to all of, or forward
+/// [message] from [accountId], quoting [body] when it is loaded.
+Future<void> writeMessage(
+  BuildContext context,
+  WidgetRef ref, {
+  required String accountId,
+  required ComposeMode mode,
+  required MessageSummary message,
+  MessageBody? body,
+}) async {
+  final l = context.l10n;
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final accounts = ref.read(accountsProvider).value ?? const [];
+  final date = DateFormat.yMMMEd(
+    locale,
+  ).add_Hm().format(message.date.toLocal());
+  final sender = formatAddresses([message.from]);
+  final draft = draftFrom(
+    mode: mode,
+    message: message,
+    accountId: accountId,
+    ownEmails: {for (final a in accounts) a.email},
+    bodyText: body == null ? '' : _readable(body),
+    attachments: body?.attachments ?? const [],
+    quoteHeader: l.quoteHeader(date, sender),
+    forwardHeader: [
+      '---------- ${l.forwardedMessage} ----------',
+      '${l.fromLabel}: $sender',
+      '${l.dateLabel}: $date',
+      '${l.subjectLabel}: ${message.subject}',
+      if (message.to.isNotEmpty) '${l.toLabel}: ${formatAddresses(message.to)}',
+      if (message.cc.isNotEmpty) '${l.ccLabel}: ${formatAddresses(message.cc)}',
+    ].join('\n'),
+  );
+  final sent = await Navigator.of(context).push<bool>(
+    MaterialPageRoute(
+      builder: (_) =>
+          ComposePage(accountId: accountId, mode: mode, draft: draft),
+    ),
+  );
+  if (sent == true && context.mounted) showSnack(context, l.messageSent);
 }
