@@ -1548,6 +1548,132 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Forget key'**
   String get forgetKey;
+
+  /// No description provided for @mailingList.
+  ///
+  /// In en, this message translates to:
+  /// **'From a mailing list'**
+  String get mailingList;
+
+  /// No description provided for @unsubscribeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsubscribe'**
+  String get unsubscribeAction;
+
+  /// No description provided for @unsubscribeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsubscribe from {sender}?'**
+  String unsubscribeTitle(String sender);
+
+  /// No description provided for @unsubscribeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The list is asked to stop sending you mail. It may take a few days.'**
+  String get unsubscribeBody;
+
+  /// No description provided for @unsubscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsubscribed'**
+  String get unsubscribed;
+
+  /// No description provided for @unsubscribeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsubscribe request sent'**
+  String get unsubscribeSent;
+
+  /// No description provided for @exportFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Export folder (.mbox)'**
+  String get exportFolder;
+
+  /// No description provided for @exportingFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting {folder}'**
+  String exportingFolder(String folder);
+
+  /// No description provided for @exportProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} messages'**
+  String exportProgress(int done, int total);
+
+  /// No description provided for @exportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 message exported} other{{count} messages exported}}'**
+  String exportDone(int count);
+
+  /// No description provided for @exportNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved'**
+  String get exportNotSaved;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export. Check your connection and try again.'**
+  String get exportFailed;
+
+  /// No description provided for @saveAsEml.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as file (.eml)'**
+  String get saveAsEml;
+
+  /// No description provided for @insertTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert template'**
+  String get insertTemplate;
+
+  /// No description provided for @saveAsTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as template'**
+  String get saveAsTemplate;
+
+  /// No description provided for @templateName.
+  ///
+  /// In en, this message translates to:
+  /// **'Template name'**
+  String get templateName;
+
+  /// No description provided for @templateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Template \"{name}\" saved'**
+  String templateSaved(String name);
+
+  /// No description provided for @noTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'No templates yet. Write a message and choose Save as template.'**
+  String get noTemplates;
+
+  /// No description provided for @templates.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get templates;
+
+  /// No description provided for @templatesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages you send often'**
+  String get templatesHint;
+
+  /// No description provided for @deleteTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete template'**
+  String get deleteTemplate;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

@@ -846,4 +846,86 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get forgetKey => 'Forget key';
+
+  @override
+  String get mailingList => 'From a mailing list';
+
+  @override
+  String get unsubscribeAction => 'Unsubscribe';
+
+  @override
+  String unsubscribeTitle(String sender) {
+    return 'Unsubscribe from $sender?';
+  }
+
+  @override
+  String get unsubscribeBody =>
+      'The list is asked to stop sending you mail. It may take a few days.';
+
+  @override
+  String get unsubscribed => 'Unsubscribed';
+
+  @override
+  String get unsubscribeSent => 'Unsubscribe request sent';
+
+  @override
+  String get exportFolder => 'Export folder (.mbox)';
+
+  @override
+  String exportingFolder(String folder) {
+    return 'Exporting $folder';
+  }
+
+  @override
+  String exportProgress(int done, int total) {
+    return '$done of $total messages';
+  }
+
+  @override
+  String exportDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages exported',
+      one: '1 message exported',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportNotSaved => 'Not saved';
+
+  @override
+  String get exportFailed =>
+      'Couldn\'t export. Check your connection and try again.';
+
+  @override
+  String get saveAsEml => 'Save as file (.eml)';
+
+  @override
+  String get insertTemplate => 'Insert template';
+
+  @override
+  String get saveAsTemplate => 'Save as template';
+
+  @override
+  String get templateName => 'Template name';
+
+  @override
+  String templateSaved(String name) {
+    return 'Template \"$name\" saved';
+  }
+
+  @override
+  String get noTemplates =>
+      'No templates yet. Write a message and choose Save as template.';
+
+  @override
+  String get templates => 'Templates';
+
+  @override
+  String get templatesHint => 'Messages you send often';
+
+  @override
+  String get deleteTemplate => 'Delete template';
 }

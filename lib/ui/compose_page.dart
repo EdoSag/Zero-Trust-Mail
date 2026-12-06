@@ -17,6 +17,7 @@ import '../app/mail_prefs.dart';
 import '../outbox/outbox.dart';
 import '../outbox/outbox_providers.dart';
 import '../protocol/mail_backend.dart';
+import '../templates/templates.dart';
 import 'common.dart';
 
 /// Writes a new message, a reply or a forward. Returns true once it is in
@@ -274,6 +275,70 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     if (mounted) Navigator.of(context).pop(false);
   }
 
+  Future<void> _insertTemplate() async {
+    final l = context.l10n;
+    final templates = sortedTemplates(
+      await ref.read(templateListProvider).all(),
+    );
+    if (!mounted) return;
+    if (templates.isEmpty) {
+      showSnack(context, l.noTemplates);
+      return;
+    }
+    final picked = await showModalBottomSheet<MailTemplate>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final t in templates)
+              ListTile(
+                leading: const Icon(Icons.description_outlined),
+                title: Text(t.name),
+                subtitle: t.subject.isEmpty
+                    ? null
+                    : Text(t.subject, overflow: TextOverflow.ellipsis),
+                onTap: () => Navigator.of(context).pop(t),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      if (_subject.text.trim().isEmpty) _subject.text = picked.subject;
+      // At the cursor, or at the top (above a quote).
+      final text = _body.text;
+      final at = _body.selection.isValid ? _body.selection.start : 0;
+      _body.value = TextEditingValue(
+        text: text.replaceRange(at, at, picked.text),
+        selection: TextSelection.collapsed(offset: at + picked.text.length),
+      );
+    });
+  }
+
+  Future<void> _saveTemplate() async {
+    final l = context.l10n;
+    final name = await askText(
+      context,
+      title: l.saveAsTemplate,
+      label: l.templateName,
+      initial: _subject.text.trim(),
+      action: l.save,
+    );
+    if (name == null || name.trim().isEmpty || !mounted) return;
+    await ref
+        .read(templateListProvider)
+        .save(
+          MailTemplate.create(
+            name: name.trim(),
+            subject: _subject.text,
+            text: _body.text,
+          ),
+        );
+    if (mounted) showSnack(context, l.templateSaved(name.trim()));
+  }
+
   /// [message] with the sender's key offered (Autocrypt) and, when
   /// [_encrypt], encrypted to every recipient.
   Future<OutgoingMessage> _protect(
@@ -463,6 +528,18 @@ class _ComposePageState extends ConsumerState<ComposePage> {
               tooltip: l.sendAction,
               icon: const Icon(Icons.send),
               onPressed: _sending || from == null ? null : () => _send(from),
+            ),
+            PopupMenuButton<String>(
+              key: const Key('compose-menu'),
+              enabled: !_sending,
+              onSelected: (choice) => switch (choice) {
+                'insert' => _insertTemplate(),
+                _ => _saveTemplate(),
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'insert', child: Text(l.insertTemplate)),
+                PopupMenuItem(value: 'save', child: Text(l.saveAsTemplate)),
+              ],
             ),
           ],
           bottom: _sending

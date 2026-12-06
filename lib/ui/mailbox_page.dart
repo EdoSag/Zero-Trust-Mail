@@ -14,6 +14,7 @@ import 'accounts_page.dart';
 import 'common.dart';
 import 'compose_page.dart';
 import 'conversation_page.dart';
+import 'export_actions.dart';
 import 'folder_actions.dart';
 import 'html_text.dart';
 import '../compose/draft.dart';
@@ -147,6 +148,24 @@ class _MailboxPageState extends ConsumerState<MailboxPage> {
                       SearchPage(accountId: account.id, folderId: folderId),
                 ),
               ),
+            ),
+          if (!all)
+            PopupMenuButton<String>(
+              key: const Key('mailbox-menu'),
+              onSelected: (choice) {
+                if (choice == 'export') {
+                  exportFolderAsMbox(
+                    context,
+                    ref,
+                    accountId: account.id,
+                    folder: folder,
+                    label: folderLabel(l, folder),
+                  );
+                }
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem(value: 'export', child: Text(l.exportFolder)),
+              ],
             ),
         ],
       ),

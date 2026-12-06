@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../protect/sender_check.dart';
+import '../protect/unsubscribe.dart';
 
 /// What a folder is for, so the app can show Inbox, Sent and the rest in
 /// the same places whatever the server calls them.
@@ -177,6 +178,7 @@ class MessageBody {
     this.autocrypt,
     this.signature,
     this.sender,
+    this.unsubscribe,
   });
   final String? text;
   final String? html;
@@ -199,6 +201,9 @@ class MessageBody {
   /// The From address, lower case: whose key signs it, and whose
   /// Autocrypt key it carries.
   final String? sender;
+
+  /// How to leave the mailing list it came from.
+  final Unsubscribe? unsubscribe;
 
   /// It came encrypted and was opened on this phone.
   bool get decrypted => signature != null;
