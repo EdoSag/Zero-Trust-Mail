@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zero_trust_core/zero_trust_core.dart';
 
 import '../compose/mail_sender.dart';
 import '../sync/mail_service.dart';
@@ -80,7 +81,20 @@ final outboxProvider = AsyncNotifierProvider<Outbox, List<OutboxEntry>>(
 /// sends each when its time comes; Android is asked to do the same while
 /// it is closed.
 class Outbox extends AsyncNotifier<List<OutboxEntry>> {
-  OutboxStore get _store => ref.read(outboxStoreProvider);
+  /// Only what the signed-in Zero-Trust account queued.
+  late OutboxStore _store;
+
+  OutboxStore _storeOfUser() {
+    final store = ref.read(outboxStoreProvider);
+    String? user;
+    try {
+      user = ref.read(accountServiceProvider).currentUserId;
+    } on Object {
+      // No account backend (tests).
+    }
+    return user == null ? store : OwnedOutboxStore(store, user);
+  }
+
   Timer? _timer;
   bool _running = false;
   bool _again = false;
@@ -88,6 +102,10 @@ class Outbox extends AsyncNotifier<List<OutboxEntry>> {
   @override
   Future<List<OutboxEntry>> build() async {
     ref.onDispose(() => _timer?.cancel());
+    // Built again at sign-out and sign-in (the vault locks between), so
+    // the next account never sees this one's mail.
+    ref.watch(vaultControllerProvider.select((s) => s is VaultUnlocked));
+    _store = _storeOfUser();
     final all = await _store.all();
     _plan(all);
     return _sorted(all);

@@ -29,9 +29,14 @@ class OutboxEntry {
     this.failure,
     this.failureDetail = '',
     this.sendingSince,
+    this.owner,
   });
 
   final String id;
+
+  /// The Zero-Trust account that queued it: another one signed in on this
+  /// phone never sees it. Null when nobody was signed in.
+  final String? owner;
   final MailAccount account;
   final OutgoingMessage message;
 
@@ -73,6 +78,7 @@ class OutboxEntry {
     MailFailure? Function()? failure,
     String? failureDetail,
     DateTime? Function()? sendingSince,
+    String? owner,
   }) => OutboxEntry(
     id: id,
     account: account,
@@ -84,6 +90,7 @@ class OutboxEntry {
     failure: failure == null ? this.failure : failure(),
     failureDetail: failureDetail ?? this.failureDetail,
     sendingSince: sendingSince == null ? this.sendingSince : sendingSince(),
+    owner: owner ?? this.owner,
   );
 
   Map<String, Object?> toJson() => {
@@ -99,6 +106,7 @@ class OutboxEntry {
     'failure': failure?.name,
     'failureDetail': failureDetail,
     'sendingSince': sendingSince?.toUtc().toIso8601String(),
+    'owner': owner,
   };
 
   static OutboxEntry? fromJson(Object? json) {
@@ -126,6 +134,7 @@ class OutboxEntry {
       sendingSince: json['sendingSince'] == null
           ? null
           : DateTime.tryParse('${json['sendingSince']}'),
+      owner: json['owner'] as String?,
     );
   }
 }
@@ -260,6 +269,44 @@ class MemoryOutboxStore implements OutboxStore {
 
   @override
   Future<void> unclaim(String id) async => claims.remove(id);
+}
+
+/// The part of [inner] that belongs to the Zero-Trust account [owner]:
+/// what it puts is marked as its own, and it sees nothing of another's.
+class OwnedOutboxStore implements OutboxStore {
+  OwnedOutboxStore(this.inner, this.owner);
+
+  final OutboxStore inner;
+  final String owner;
+
+  bool _mine(OutboxEntry e) => e.owner == null || e.owner == owner;
+
+  @override
+  Future<List<OutboxEntry>> all() async => [
+    for (final e in await inner.all())
+      if (_mine(e)) e,
+  ];
+
+  @override
+  Future<OutboxEntry?> get(String id) async {
+    final e = await inner.get(id);
+    return e != null && _mine(e) ? e : null;
+  }
+
+  @override
+  Future<void> put(OutboxEntry entry) =>
+      inner.put(entry.owner == null ? entry.copyWith(owner: owner) : entry);
+
+  @override
+  Future<void> remove(String id) async {
+    if (await get(id) != null) await inner.remove(id);
+  }
+
+  @override
+  Future<bool> claim(String id, DateTime now) => inner.claim(id, now);
+
+  @override
+  Future<void> unclaim(String id) => inner.unclaim(id);
 }
 
 /// One file per entry, each sealed (AES-256-GCM) under a key of its own
