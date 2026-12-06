@@ -43,6 +43,13 @@ abstract interface class MailCache {
     int limit = 100,
   });
 
+  /// The messages in [folderId] with these Message-ID headers.
+  Future<List<MessageSummary>> withMessageIds(
+    String accountId,
+    String folderId,
+    Set<String> messageIdHeaders,
+  );
+
   /// Forgets everything kept for [accountId] (the account was removed).
   Future<void> clearAccount(String accountId);
 }
@@ -160,6 +167,16 @@ class MemoryMailCache implements MailCache {
     ]..sort((a, b) => b.date.compareTo(a.date));
     return found.take(limit).toList();
   }
+
+  @override
+  Future<List<MessageSummary>> withMessageIds(
+    String accountId,
+    String folderId,
+    Set<String> messageIdHeaders,
+  ) async => [
+    for (final m in [...?_messages[_folderKey(accountId, folderId)]?.values])
+      if (messageIdHeaders.contains(m.messageIdHeader)) m,
+  ];
 
   @override
   Future<void> clearAccount(String accountId) async {

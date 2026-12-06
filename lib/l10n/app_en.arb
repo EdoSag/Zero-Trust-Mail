@@ -511,5 +511,86 @@
   "noTemplates": "No templates yet. Write a message and choose Save as template.",
   "templates": "Templates",
   "templatesHint": "Messages you send often",
-  "deleteTemplate": "Delete template"
+  "deleteTemplate": "Delete template",
+  "snooze": "Snooze",
+  "snoozeUntil": "Snooze until",
+  "snoozeLaterToday": "Later today",
+  "snoozeThisEvening": "This evening",
+  "snoozedUntil": "Snoozed until {when}",
+  "@snoozedUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "snoozeFailed": "Couldn't snooze. Check your connection and try again.",
+  "unsnooze": "Unsnooze",
+  "unsnoozed": "Back where it was",
+  "snoozedNote": "Until {when}",
+  "@snoozedNote": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "backFromSnooze": "Back from snooze",
+  "rules": "Rules",
+  "rulesHint": "Sort new mail on this phone",
+  "rulesExplained": "Rules run on your phones when new mail reaches the inbox. They are kept in your encrypted vault, so each of your phones applies the same ones.",
+  "noRules": "No rules yet. A rule can mark new mail read, star it or move it, by sender, recipient or subject.",
+  "newRule": "New rule",
+  "editRule": "Edit rule",
+  "deleteRule": "Delete rule",
+  "makeRule": "Make a rule",
+  "ruleName": "Name (optional)",
+  "ruleAccount": "Account",
+  "allAccounts": "All accounts",
+  "ruleWhen": "When new mail has",
+  "ruleFrom": "Sender contains",
+  "ruleTo": "Recipient contains",
+  "ruleSubject": "Subject contains",
+  "ruleThen": "Then",
+  "ruleMarkRead": "Mark as read",
+  "ruleStar": "Star",
+  "ruleMove": "Move to",
+  "ruleDontMove": "Leave in the inbox",
+  "ruleOtherFolder": "Another folder…",
+  "ruleFolderNeedsAccount": "To move to a folder of your own, pick one account first.",
+  "ruleNeedsCondition": "Fill in a sender, recipient or subject",
+  "ruleNeedsAction": "Choose what the rule does",
+  "saveRule": "Save rule",
+  "ruleFromIs": "From: {text}",
+  "@ruleFromIs": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleToIs": "To: {text}",
+  "@ruleToIs": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleSubjectIs": "Subject: {text}",
+  "@ruleSubjectIs": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleMoveTo": "To {folder}",
+  "@ruleMoveTo": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  }
 }

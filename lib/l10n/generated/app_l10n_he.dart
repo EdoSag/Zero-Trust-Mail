@@ -916,4 +916,136 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get deleteTemplate => 'מחיקת התבנית';
+
+  @override
+  String get snooze => 'נודניק';
+
+  @override
+  String get snoozeUntil => 'נודניק עד';
+
+  @override
+  String get snoozeLaterToday => 'מאוחר יותר היום';
+
+  @override
+  String get snoozeThisEvening => 'הערב';
+
+  @override
+  String snoozedUntil(String when) {
+    return 'ההודעה תחזור ב-$when';
+  }
+
+  @override
+  String get snoozeFailed => 'לא ניתן להשהות. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get unsnooze => 'החזרה עכשיו';
+
+  @override
+  String get unsnoozed => 'ההודעה חזרה למקומה';
+
+  @override
+  String snoozedNote(String when) {
+    return 'עד $when';
+  }
+
+  @override
+  String get backFromSnooze => 'חזרו מנודניק';
+
+  @override
+  String get rules => 'כללים';
+
+  @override
+  String get rulesHint => 'מיון דואר חדש בטלפון';
+
+  @override
+  String get rulesExplained =>
+      'הכללים פועלים בטלפונים שלכם כשדואר חדש מגיע לתיבת הדואר הנכנס. הם נשמרים בכספת המוצפנת, כך שכל הטלפונים שלכם מפעילים את אותם כללים.';
+
+  @override
+  String get noRules =>
+      'עדיין אין כללים. כלל יכול לסמן דואר חדש כנקרא, לסמן בכוכב או להעביר אותו, לפי שולח, נמען או נושא.';
+
+  @override
+  String get newRule => 'כלל חדש';
+
+  @override
+  String get editRule => 'עריכת כלל';
+
+  @override
+  String get deleteRule => 'מחיקת הכלל';
+
+  @override
+  String get makeRule => 'יצירת כלל';
+
+  @override
+  String get ruleName => 'שם (לא חובה)';
+
+  @override
+  String get ruleAccount => 'חשבון';
+
+  @override
+  String get allAccounts => 'כל החשבונות';
+
+  @override
+  String get ruleWhen => 'כשבדואר חדש';
+
+  @override
+  String get ruleFrom => 'השולח מכיל';
+
+  @override
+  String get ruleTo => 'הנמען מכיל';
+
+  @override
+  String get ruleSubject => 'הנושא מכיל';
+
+  @override
+  String get ruleThen => 'אז';
+
+  @override
+  String get ruleMarkRead => 'סימון כנקרא';
+
+  @override
+  String get ruleStar => 'סימון בכוכב';
+
+  @override
+  String get ruleMove => 'העברה אל';
+
+  @override
+  String get ruleDontMove => 'השארה בדואר הנכנס';
+
+  @override
+  String get ruleOtherFolder => 'תיקייה אחרת…';
+
+  @override
+  String get ruleFolderNeedsAccount =>
+      'כדי להעביר לתיקייה משלכם, בחרו קודם חשבון אחד.';
+
+  @override
+  String get ruleNeedsCondition => 'מלאו שולח, נמען או נושא';
+
+  @override
+  String get ruleNeedsAction => 'בחרו מה הכלל עושה';
+
+  @override
+  String get saveRule => 'שמירת הכלל';
+
+  @override
+  String ruleFromIs(String text) {
+    return 'מאת: $text';
+  }
+
+  @override
+  String ruleToIs(String text) {
+    return 'אל: $text';
+  }
+
+  @override
+  String ruleSubjectIs(String text) {
+    return 'נושא: $text';
+  }
+
+  @override
+  String ruleMoveTo(String folder) {
+    return 'אל $folder';
+  }
 }

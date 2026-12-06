@@ -7,6 +7,7 @@ import '../app/mail_prefs.dart';
 import '../l10n/l10n.dart';
 import '../outbox/outbox_providers.dart';
 import '../protocol/mail_backend.dart';
+import '../snooze/snooze.dart';
 import '../sync/conversations.dart';
 import '../sync/mail_service.dart';
 import 'account_page.dart';
@@ -368,7 +369,12 @@ class _MessageList extends ConsumerWidget {
     final l = context.l10n;
     final view = ref.watch(folderProvider(folder));
     final notifier = ref.read(folderProvider(folder).notifier);
-    final messages = view.messages;
+    final pinned = view.back;
+    final pinnedIds = {for (final m in pinned) m.id};
+    final messages = [
+      for (final m in view.messages)
+        if (!pinnedIds.contains(m.id)) m,
+    ];
 
     Widget? banner;
     if (view.failure case final failure?) {
@@ -384,7 +390,7 @@ class _MessageList extends ConsumerWidget {
       );
     }
 
-    if (messages.isEmpty) {
+    if (messages.isEmpty && pinned.isEmpty) {
       return RefreshIndicator(
         onRefresh: notifier.refresh,
         child: ListView(
@@ -419,13 +425,30 @@ class _MessageList extends ConsumerWidget {
             for (final m in messages) Conversation(conversationKey(m), [m]),
           ];
     final showOlder = view.mayHaveOlder && !view.noOlder;
+    // In the Snoozed folder, each row says until when.
+    final snoozes = isSnoozedFolder(ref, folder)
+        ? {
+            for (final s
+                in ref.watch(snoozesProvider).value ?? const <Snooze>[])
+              if (s.accountId == folder.accountId && s.back == null)
+                s.messageIdHeader: s.until,
+          }
+        : const <String, DateTime>{};
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final untilFormat = DateFormat.MMMEd(locale).add_Hm();
+    String? noteOf(Conversation c) {
+      final until = snoozes[c.latest.messageIdHeader];
+      return until == null ? null : l.snoozedNote(untilFormat.format(until));
+    }
+
+    final top = pinned.isEmpty ? 0 : pinned.length + 2;
     return RefreshIndicator(
       onRefresh: notifier.refresh,
       child: ListView.builder(
         // Pull to refresh works even when the rows fit on the screen.
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 96),
-        itemCount: rows.length + 1 + (showOlder ? 1 : 0),
+        itemCount: top + rows.length + 1 + (showOlder ? 1 : 0),
         itemBuilder: (context, i) {
           if (i == 0) {
             return banner ??
@@ -433,7 +456,31 @@ class _MessageList extends ConsumerWidget {
                     ? const LinearProgressIndicator(minHeight: 2)
                     : const SizedBox(height: 2));
           }
-          final index = i - 1;
+          if (i <= top) {
+            if (i == 1 || i == top) {
+              return i == 1
+                  ? Padding(
+                      key: const Key('back-from-snooze'),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                      child: Text(
+                        l.backFromSnooze,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                    )
+                  : const Divider(height: 16);
+            }
+            final m = pinned[i - 2];
+            return conversationRow(
+              context,
+              ref,
+              folder: folder,
+              conversation: Conversation('b:${m.id}', [m]),
+              archiveTo: archiveTo,
+              trashTo: trashTo,
+              generation: view.restored,
+            );
+          }
+          final index = i - 1 - top;
           if (index == rows.length) {
             return Padding(
               padding: const EdgeInsets.all(16),
@@ -456,6 +503,7 @@ class _MessageList extends ConsumerWidget {
             trashTo: trashTo,
             generation: view.restored,
             isDrafts: isDrafts,
+            note: noteOf(rows[index]),
           );
         },
       ),

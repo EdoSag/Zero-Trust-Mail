@@ -18,6 +18,7 @@ import '../outbox/outbox_providers.dart';
 import '../protect/sender_check.dart';
 import '../protect/unsubscribe.dart';
 import '../protocol/mail_backend.dart';
+import '../rules/rules.dart';
 import '../spam/spam_providers.dart';
 import '../sync/mail_service.dart';
 import 'common.dart';
@@ -28,6 +29,7 @@ import 'html_text.dart';
 import 'html_view.dart';
 import 'mailbox_page.dart';
 import 'pgp_status.dart';
+import 'rules_page.dart';
 
 /// One message: who, when, the text and the attachment list. Opening it
 /// marks it read.
@@ -358,6 +360,30 @@ class _MessagePageState extends ConsumerState<MessagePage> {
                   unawaited(_folder.moveOrDelete(widget.message, target.id));
                   showSnack(context, l.movedTo(folderLabel(l, target)));
                   navigator.pop();
+                case 'snooze':
+                  final ok = await snoozeMessages(context, ref, widget.folder, [
+                    message,
+                  ]);
+                  if (ok) navigator.pop();
+                  return;
+                case 'unsnooze':
+                  await _folder.unsnooze([message]);
+                  if (context.mounted) showSnack(context, l.unsnoozed);
+                  navigator.pop();
+                  return;
+                case 'rule':
+                  await navigator.push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => RuleEditorPage(
+                        rule: MailRule.create(
+                          accountId: widget.folder.accountId,
+                          from: message.from.email.toLowerCase(),
+                        ),
+                        isNew: true,
+                      ),
+                    ),
+                  );
+                  return;
                 case 'eml':
                   await saveMessageAsEml(
                     context,
@@ -368,6 +394,10 @@ class _MessagePageState extends ConsumerState<MessagePage> {
               }
             },
             itemBuilder: (_) => [
+              if (isSnoozedFolder(ref, widget.folder))
+                PopupMenuItem(value: 'unsnooze', child: Text(l.unsnooze))
+              else if (message.messageIdHeader != null)
+                PopupMenuItem(value: 'snooze', child: Text(l.snooze)),
               PopupMenuItem(value: 'move', child: Text(l.moveToFolder)),
               if (isJunkFolder(ref, widget.folder))
                 PopupMenuItem(value: 'notSpam', child: Text(l.notSpam))
@@ -375,6 +405,7 @@ class _MessagePageState extends ConsumerState<MessagePage> {
                 PopupMenuItem(value: 'spam', child: Text(l.reportSpam)),
                 PopupMenuItem(value: 'block', child: Text(l.blockSender)),
               ],
+              PopupMenuItem(value: 'rule', child: Text(l.makeRule)),
               PopupMenuItem(value: 'eml', child: Text(l.saveAsEml)),
             ],
           ),

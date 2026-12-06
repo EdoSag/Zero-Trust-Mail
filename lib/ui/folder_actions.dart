@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../l10n/l10n.dart';
 import '../protocol/mail_backend.dart';
+import '../snooze/snooze.dart';
 import '../spam/spam_providers.dart';
 import '../sync/mail_service.dart';
 import 'common.dart';
+import 'compose_page.dart';
 import 'mailbox_page.dart';
 
 /// Lets the user pick a folder of [accountId] other than [current].
@@ -112,45 +115,62 @@ Future<void> showRowActions(
   final seen = messages.every((m) => m.seen);
   final flagged = messages.any((m) => m.flagged);
   final junk = isJunkFolder(ref, folder);
+  final snoozed = isSnoozedFolder(ref, folder);
+  final canSnooze = messages.any((m) => m.messageIdHeader != null);
   final choice = await showModalBottomSheet<String>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (ctx) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: Icon(
-              seen
-                  ? Icons.mark_email_unread_outlined
-                  : Icons.mark_email_read_outlined,
-            ),
-            title: Text(seen ? l.markUnread : l.markRead),
-            onTap: () => Navigator.of(ctx).pop('seen'),
-          ),
-          ListTile(
-            leading: Icon(flagged ? Icons.star : Icons.star_border),
-            title: Text(flagged ? l.unstar : l.star),
-            onTap: () => Navigator.of(ctx).pop('star'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.drive_file_move_outlined),
-            title: Text(l.moveToFolder),
-            onTap: () => Navigator.of(ctx).pop('move'),
-          ),
-          if (junk)
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
             ListTile(
-              leading: const Icon(Icons.move_to_inbox_outlined),
-              title: Text(l.notSpam),
-              onTap: () => Navigator.of(ctx).pop('notSpam'),
-            )
-          else
-            ListTile(
-              leading: const Icon(Icons.report_gmailerrorred_outlined),
-              title: Text(l.reportSpam),
-              onTap: () => Navigator.of(ctx).pop('spam'),
+              leading: Icon(
+                seen
+                    ? Icons.mark_email_unread_outlined
+                    : Icons.mark_email_read_outlined,
+              ),
+              title: Text(seen ? l.markUnread : l.markRead),
+              onTap: () => Navigator.of(ctx).pop('seen'),
             ),
-        ],
+            ListTile(
+              leading: Icon(flagged ? Icons.star : Icons.star_border),
+              title: Text(flagged ? l.unstar : l.star),
+              onTap: () => Navigator.of(ctx).pop('star'),
+            ),
+            if (snoozed)
+              ListTile(
+                leading: const Icon(Icons.alarm_off_outlined),
+                title: Text(l.unsnooze),
+                onTap: () => Navigator.of(ctx).pop('unsnooze'),
+              )
+            else if (canSnooze)
+              ListTile(
+                leading: const Icon(Icons.snooze_outlined),
+                title: Text(l.snooze),
+                onTap: () => Navigator.of(ctx).pop('snooze'),
+              ),
+            ListTile(
+              leading: const Icon(Icons.drive_file_move_outlined),
+              title: Text(l.moveToFolder),
+              onTap: () => Navigator.of(ctx).pop('move'),
+            ),
+            if (junk)
+              ListTile(
+                leading: const Icon(Icons.move_to_inbox_outlined),
+                title: Text(l.notSpam),
+                onTap: () => Navigator.of(ctx).pop('notSpam'),
+              )
+            else
+              ListTile(
+                leading: const Icon(Icons.report_gmailerrorred_outlined),
+                title: Text(l.reportSpam),
+                onTap: () => Navigator.of(ctx).pop('spam'),
+              ),
+          ],
+        ),
       ),
     ),
   );
@@ -168,6 +188,11 @@ Future<void> showRowActions(
       } else {
         await notifier.setFlagged(message, true);
       }
+    case 'snooze':
+      await snoozeMessages(context, ref, folder, messages);
+    case 'unsnooze':
+      await notifier.unsnooze(messages);
+      if (context.mounted) showSnack(context, l.unsnoozed);
     case 'move':
       await moveToPickedFolder(context, ref, folder, messages);
     case 'spam':
@@ -176,6 +201,36 @@ Future<void> showRowActions(
       await markNotSpam(context, ref, folder, messages);
   }
 }
+
+/// Asks until when, then snoozes [messages]. True when they went.
+Future<bool> snoozeMessages(
+  BuildContext context,
+  WidgetRef ref,
+  FolderRef folder,
+  List<MessageSummary> messages,
+) async {
+  final l = context.l10n;
+  final until = await pickSnoozeTime(context);
+  if (until == null || !context.mounted) return false;
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final when = DateFormat.MMMEd(locale).add_Hm().format(until);
+  final ok = await ref
+      .read(folderProvider(folder).notifier)
+      .snooze(messages, until);
+  if (context.mounted) {
+    showSnack(context, ok ? l.snoozedUntil(when) : l.snoozeFailed);
+  }
+  return ok;
+}
+
+/// Whether [folder] is the folder snoozed mail waits in.
+bool isSnoozedFolder(WidgetRef ref, FolderRef folder) =>
+    (ref.read(foldersProvider(folder.accountId)).value ?? const []).any(
+      (f) =>
+          f.id == folder.folderId &&
+          f.role == FolderRole.other &&
+          f.name == snoozedFolderName,
+    );
 
 /// Whether [folder] is its account's Junk folder.
 bool isJunkFolder(WidgetRef ref, FolderRef folder) =>

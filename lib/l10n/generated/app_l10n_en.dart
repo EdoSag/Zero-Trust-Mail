@@ -928,4 +928,137 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get deleteTemplate => 'Delete template';
+
+  @override
+  String get snooze => 'Snooze';
+
+  @override
+  String get snoozeUntil => 'Snooze until';
+
+  @override
+  String get snoozeLaterToday => 'Later today';
+
+  @override
+  String get snoozeThisEvening => 'This evening';
+
+  @override
+  String snoozedUntil(String when) {
+    return 'Snoozed until $when';
+  }
+
+  @override
+  String get snoozeFailed =>
+      'Couldn\'t snooze. Check your connection and try again.';
+
+  @override
+  String get unsnooze => 'Unsnooze';
+
+  @override
+  String get unsnoozed => 'Back where it was';
+
+  @override
+  String snoozedNote(String when) {
+    return 'Until $when';
+  }
+
+  @override
+  String get backFromSnooze => 'Back from snooze';
+
+  @override
+  String get rules => 'Rules';
+
+  @override
+  String get rulesHint => 'Sort new mail on this phone';
+
+  @override
+  String get rulesExplained =>
+      'Rules run on your phones when new mail reaches the inbox. They are kept in your encrypted vault, so each of your phones applies the same ones.';
+
+  @override
+  String get noRules =>
+      'No rules yet. A rule can mark new mail read, star it or move it, by sender, recipient or subject.';
+
+  @override
+  String get newRule => 'New rule';
+
+  @override
+  String get editRule => 'Edit rule';
+
+  @override
+  String get deleteRule => 'Delete rule';
+
+  @override
+  String get makeRule => 'Make a rule';
+
+  @override
+  String get ruleName => 'Name (optional)';
+
+  @override
+  String get ruleAccount => 'Account';
+
+  @override
+  String get allAccounts => 'All accounts';
+
+  @override
+  String get ruleWhen => 'When new mail has';
+
+  @override
+  String get ruleFrom => 'Sender contains';
+
+  @override
+  String get ruleTo => 'Recipient contains';
+
+  @override
+  String get ruleSubject => 'Subject contains';
+
+  @override
+  String get ruleThen => 'Then';
+
+  @override
+  String get ruleMarkRead => 'Mark as read';
+
+  @override
+  String get ruleStar => 'Star';
+
+  @override
+  String get ruleMove => 'Move to';
+
+  @override
+  String get ruleDontMove => 'Leave in the inbox';
+
+  @override
+  String get ruleOtherFolder => 'Another folder…';
+
+  @override
+  String get ruleFolderNeedsAccount =>
+      'To move to a folder of your own, pick one account first.';
+
+  @override
+  String get ruleNeedsCondition => 'Fill in a sender, recipient or subject';
+
+  @override
+  String get ruleNeedsAction => 'Choose what the rule does';
+
+  @override
+  String get saveRule => 'Save rule';
+
+  @override
+  String ruleFromIs(String text) {
+    return 'From: $text';
+  }
+
+  @override
+  String ruleToIs(String text) {
+    return 'To: $text';
+  }
+
+  @override
+  String ruleSubjectIs(String text) {
+    return 'Subject: $text';
+  }
+
+  @override
+  String ruleMoveTo(String folder) {
+    return 'To $folder';
+  }
 }

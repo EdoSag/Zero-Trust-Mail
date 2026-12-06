@@ -344,6 +344,29 @@ class DiskMailCache implements MailCache {
   }
 
   @override
+  Future<List<MessageSummary>> withMessageIds(
+    String accountId,
+    String folderId,
+    Set<String> messageIdHeaders,
+  ) async {
+    final found = <MessageSummary>[];
+    for (final header in messageIdHeaders) {
+      // The JSON text of the header, as the codec writes it.
+      final needle = jsonEncode(header);
+      final rows = _db.select(
+        'select json from messages where account = ? and folder = ? '
+        'and instr(json, ?) > 0',
+        [accountId, folderId, needle],
+      );
+      for (final r in rows) {
+        final m = summaryFromJson(jsonDecode(r['json'] as String));
+        if (m.messageIdHeader == header) found.add(m);
+      }
+    }
+    return found;
+  }
+
+  @override
   Future<void> clearAccount(String accountId) async {
     _write(() {
       for (final table in const ['folders', 'messages', 'states', 'bodies']) {
@@ -449,6 +472,14 @@ class OpeningMailCache implements MailCache {
     String query, {
     int limit = 100,
   }) async => (await _cache).search(accountId, query, limit: limit);
+
+  @override
+  Future<List<MessageSummary>> withMessageIds(
+    String accountId,
+    String folderId,
+    Set<String> messageIdHeaders,
+  ) async =>
+      (await _cache).withMessageIds(accountId, folderId, messageIdHeaders);
 
   @override
   Future<void> clearAccount(String accountId) async =>
