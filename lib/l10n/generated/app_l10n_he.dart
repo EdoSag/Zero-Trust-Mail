@@ -511,4 +511,14 @@ class AppL10nHe extends AppL10n {
   String movedTo(String folder) {
     return 'הועבר אל $folder';
   }
+
+  @override
+  String get openMessage => 'פתיחת ההודעה';
+
+  @override
+  String get conversationsSetting => 'קיבוץ לפי שיחה';
+
+  @override
+  String get conversationsSettingHint =>
+      'תשובות מוצגות בשורה אחת עם ההודעה שהן עונות לה.';
 }

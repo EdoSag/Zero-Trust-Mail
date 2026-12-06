@@ -515,4 +515,14 @@ class AppL10nEn extends AppL10n {
   String movedTo(String folder) {
     return 'Moved to $folder';
   }
+
+  @override
+  String get openMessage => 'Open message';
+
+  @override
+  String get conversationsSetting => 'Group by conversation';
+
+  @override
+  String get conversationsSettingHint =>
+      'Replies share one row with the message they answer.';
 }

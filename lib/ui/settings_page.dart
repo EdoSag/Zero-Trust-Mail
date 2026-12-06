@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 
 import '../accounts/accounts_store.dart';
+import '../app/mail_prefs.dart';
 import '../l10n/l10n.dart';
 import '../notify/notify_providers.dart';
 import 'common.dart';
@@ -15,13 +16,35 @@ class MailSettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ZtSettingsPage(
-      appSection: const [NewMailSwitches()],
+      appSection: const [MailViewSwitches(), NewMailSwitches()],
       showSyncStatus: true,
       onSignedOut: () => Navigator.of(context).popUntil((r) => r.isFirst),
       onOpenUrl: (url) => launchUrl(url, mode: LaunchMode.externalApplication),
       privacyPolicyUrl: Uri.parse('https://zerotrust.bz/privacy'),
       termsUrl: Uri.parse('https://zerotrust.bz/terms'),
       supportUrl: Uri.parse('https://zerotrust.bz/support'),
+    );
+  }
+}
+
+/// How the message lists look.
+class MailViewSwitches extends ConsumerWidget {
+  const MailViewSwitches({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final prefs = ref.watch(mailPrefsProvider).value;
+    return SwitchListTile(
+      secondary: const Icon(Icons.forum_outlined),
+      title: Text(l.conversationsSetting),
+      subtitle: Text(l.conversationsSettingHint),
+      value: prefs?.conversations ?? true,
+      onChanged: prefs == null
+          ? null
+          : (on) => ref
+                .read(mailPrefsProvider.notifier)
+                .change((p) => p.copyWith(conversations: on)),
     );
   }
 }

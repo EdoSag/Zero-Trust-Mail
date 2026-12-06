@@ -990,6 +990,24 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Moved to {folder}'**
   String movedTo(String folder);
+
+  /// No description provided for @openMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open message'**
+  String get openMessage;
+
+  /// No description provided for @conversationsSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Group by conversation'**
+  String get conversationsSetting;
+
+  /// No description provided for @conversationsSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies share one row with the message they answer.'**
+  String get conversationsSettingHint;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

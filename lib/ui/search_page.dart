@@ -189,7 +189,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   context,
                   ref,
                   FolderRef(widget.accountId, m.folderId),
-                  m,
+                  [m],
                 );
                 _again();
               },

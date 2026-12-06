@@ -248,5 +248,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "openMessage": "Open message",
+  "conversationsSetting": "Group by conversation",
+  "conversationsSettingHint": "Replies share one row with the message they answer."
 }
