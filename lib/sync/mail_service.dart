@@ -10,6 +10,7 @@ import '../accounts/mail_account.dart';
 import '../protocol/imap_backend.dart';
 import '../protocol/mail_backend.dart';
 import '../spam/spam_providers.dart';
+import '../crypto/pgp_keys.dart';
 import '../store/disk_mail_cache.dart';
 import '../store/mail_cache.dart';
 
@@ -533,10 +534,13 @@ class MessageRef {
 final messageBodyProvider = FutureProvider.autoDispose
     .family<MessageBody, MessageRef>((ref, m) async {
       final cache = ref.read(mailCacheProvider);
+      final keys = ref.read(pgpKeysProvider);
       final cached = await cache.body(m.accountId, m.folderId, m.id);
-      if (cached != null) return cached;
+      // Kept as it came (an encrypted mail stays encrypted on disk), and
+      // opened each time it is shown.
+      if (cached != null) return keys.open(cached);
       final backend = await ref.read(mailBackendsProvider).of(m.accountId);
       final body = await backend.body(m.folderId, m.id);
       await cache.putBody(m.accountId, m.folderId, m.id, body);
-      return body;
+      return keys.open(body);
     });

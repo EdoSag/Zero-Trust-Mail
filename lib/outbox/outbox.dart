@@ -187,6 +187,8 @@ Map<String, Object?> messageToJson(OutgoingMessage m) => {
   'inReplyTo': m.inReplyTo,
   'references': m.references,
   'messageId': m.messageIdHeader,
+  if (m.pgp != null) 'pgp': m.pgp,
+  if (m.autocrypt != null) 'autocrypt': m.autocrypt,
   'files': [
     for (final f in m.attachments)
       {'name': f.fileName, 'type': f.mimeType, 'data': base64Encode(f.bytes)},
@@ -210,6 +212,8 @@ OutgoingMessage? messageFromJson(Object? json) {
       for (final r in (json['references'] as List<Object?>?) ?? const []) '$r',
     ],
     messageIdHeader: json['messageId'] as String?,
+    pgp: json['pgp'] as String?,
+    autocrypt: json['autocrypt'] as String?,
     attachments: [
       for (final f in (json['files'] as List<Object?>?) ?? const [])
         if (f is Map<String, Object?>)

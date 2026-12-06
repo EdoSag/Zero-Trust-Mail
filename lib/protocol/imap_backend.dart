@@ -811,9 +811,47 @@ RawMessage rawOf(em.MimeMessage m) {
   );
 }
 
+/// The armored OpenPGP message [m] carries: the encrypted part of a
+/// PGP/MIME mail (RFC 3156), or a block pasted into the text.
+String? pgpPayloadOf(em.MimeMessage m) {
+  if (m.mediaType.sub == em.MediaSubtype.multipartEncrypted) {
+    for (final part in m.parts ?? const <em.MimePart>[]) {
+      final type = part.mediaType.text;
+      if (type == 'application/octet-stream' || type == 'text/plain') {
+        final text = part.decodeContentText();
+        if (text != null && text.contains('-----BEGIN PGP MESSAGE-----')) {
+          return text;
+        }
+      }
+    }
+    return null;
+  }
+  final text = m.decodeTextPlainPart();
+  if (text == null) return null;
+  final block = RegExp(
+    r'-----BEGIN PGP MESSAGE-----[\s\S]*?-----END PGP MESSAGE-----',
+  ).firstMatch(text);
+  return block?[0];
+}
+
 /// The readable parts and attachment list of a full message.
 @visibleForTesting
 MessageBody bodyOf(em.MimeMessage m) {
+  final autocrypt = m.getHeaderValue('autocrypt');
+  final auth = MailAuth.parse(m.getHeaderValue('authentication-results'));
+  final from = m.from;
+  final sender = from == null || from.isEmpty
+      ? null
+      : from.first.email.toLowerCase();
+  if (pgpPayloadOf(m) case final pgp?) {
+    // Opened on the phone, with the user's key.
+    return MessageBody(
+      pgp: pgp,
+      autocrypt: autocrypt,
+      auth: auth,
+      sender: sender,
+    );
+  }
   final attachments = <AttachmentInfo>[
     for (final info in m.findContentInfo())
       AttachmentInfo(
@@ -839,9 +877,60 @@ MessageBody bodyOf(em.MimeMessage m) {
             return (mimeType: part.mediaType.text, bytes: bytes);
           }),
     attachments: attachments,
-    auth: MailAuth.parse(m.getHeaderValue('authentication-results')),
+    auth: auth,
+    autocrypt: autocrypt,
+    sender: sender,
   );
 }
+
+/// [content], the decrypted inside of an encrypted mail (itself a whole
+/// MIME message), as a body whose files are already at hand.
+MessageBody openedBodyOf(
+  String content, {
+  required PgpSignature signature,
+  MailAuth? auth,
+  String? autocrypt,
+  String? sender,
+}) {
+  final inner = em.MimeMessage.parseFromText(content);
+  final body = bodyOf(inner);
+  return MessageBody(
+    text: body.text,
+    html: body.html,
+    attachments: [
+      for (final a in body.attachments)
+        AttachmentInfo(
+          partId: a.partId,
+          fileName: a.fileName,
+          mimeType: a.mimeType,
+          size: a.size,
+          inline: a.inline,
+          data: inner.getPart(a.partId)?.decodeContentBinary(),
+        ),
+    ],
+    auth: auth,
+    autocrypt: autocrypt,
+    signature: signature,
+    sender: sender,
+  );
+}
+
+/// What gets encrypted: the whole message with its headers (so the real
+/// subject travels inside), but without Bcc.
+String pgpInnerMime(OutgoingMessage message) => mimeOf(
+  OutgoingMessage(
+    from: message.from,
+    to: message.to,
+    cc: message.cc,
+    subject: message.subject,
+    text: message.text,
+    html: message.html,
+    inReplyTo: message.inReplyTo,
+    references: message.references,
+    attachments: message.attachments,
+    messageIdHeader: message.messageIdHeader,
+  ),
+).renderMessage();
 
 /// [message] as a MIME message ready for SMTP.
 @visibleForTesting
@@ -860,6 +949,35 @@ em.MimeMessage mimeOf(OutgoingMessage message) {
   }
   if (message.references.isNotEmpty) {
     builder.setHeader('References', message.references.join(' '));
+  }
+  if (message.autocrypt case final autocrypt?) {
+    builder.setHeader('Autocrypt', autocrypt);
+  }
+  if (message.pgp case final armored?) {
+    // The real subject is inside; the server sees only this.
+    builder
+      ..subject = '...'
+      ..setContentType(
+        em.MediaType.fromSubtype(em.MediaSubtype.multipartEncrypted),
+        parameters: {'protocol': 'application/pgp-encrypted'},
+      )
+      ..addText(
+        'Version: 1',
+        mediaType: em.MediaType.fromSubtype(
+          em.MediaSubtype.applicationPgpEncrypted,
+        ),
+        transferEncoding: em.TransferEncoding.sevenBit,
+      )
+      ..addText(
+        armored,
+        mediaType: em.MediaType.fromText('application/octet-stream'),
+        transferEncoding: em.TransferEncoding.sevenBit,
+        disposition: em.ContentDispositionHeader.from(
+          em.ContentDisposition.inline,
+          filename: 'encrypted.asc',
+        ),
+      );
+    return builder.buildMimeMessage();
   }
   final html = message.html;
   if (html == null) {

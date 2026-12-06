@@ -11,6 +11,8 @@ import 'package:zerotrust_mail/accounts/mail_account.dart';
 import 'package:zerotrust_mail/attachments/attachment_files.dart';
 import 'package:zerotrust_mail/app/mail_config.dart';
 import 'package:zerotrust_mail/compose/file_pick.dart';
+import 'package:zerotrust_mail/crypto/pgp.dart';
+import 'package:zerotrust_mail/crypto/pgp_keys.dart';
 import 'package:zerotrust_mail/import/import_files.dart';
 import 'package:zerotrust_mail/l10n/l10n.dart';
 import 'package:zerotrust_mail/notify/notify_host.dart';
@@ -136,6 +138,20 @@ Widget fakeHtmlView(String html, void Function(Uri) onLink) {
   );
 }
 
+/// Key pairs made once per test run (making one takes a moment).
+final _testKeys = <String, PgpKeyPair>{};
+PgpKeyPair testKey(String email) => _testKeys[email] ??= generatePgpKey(
+  email: email,
+  name: '',
+  passphrase: 'test-$email',
+);
+
+/// The keys of the last [app].
+late MemoryPgpKeyStore pgpKeyStore;
+
+/// Directory keys the last [app] finds, by address.
+final wkdKeys = <String, Uint8List>{};
+
 /// The outbox of the last [app], and its Android runs.
 late MemoryOutboxStore outboxStore;
 late FakeOutboxScheduler outboxScheduler;
@@ -161,6 +177,11 @@ Widget app(
   shownHtml.clear();
   openedLinks.clear();
   final wakes = outboxScheduler = FakeOutboxScheduler();
+  // Each account already has its key, as after its first send.
+  final keys = pgpKeyStore = MemoryPgpKeyStore(
+    own: [for (final a in accounts) testKey(a.email.toLowerCase())],
+  );
+  wkdKeys.clear();
   return ProviderScope(
     key: key,
     overrides: [
@@ -179,6 +200,9 @@ Widget app(
         return true;
       }),
       outboxSchedulerProvider.overrideWithValue(wakes),
+      pgpKeyStoreProvider.overrideWithValue(keys),
+      offThreadProvider.overrideWithValue(<R>(task) async => task()),
+      wkdLookupProvider.overrideWithValue((email) async => wkdKeys[email]),
       notifyStoreProvider.overrideWithValue(
         notifyStore ?? InMemoryPreferencesStore(),
       ),
