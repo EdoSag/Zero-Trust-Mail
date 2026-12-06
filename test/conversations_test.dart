@@ -4,6 +4,7 @@ import 'package:zero_trust_core/zero_trust_core.dart';
 import 'package:zerotrust_mail/protocol/mail_backend.dart';
 import 'package:zerotrust_mail/sync/conversations.dart';
 import 'package:zerotrust_mail/ui/conversation_page.dart';
+import 'package:zerotrust_mail/ui/message_page.dart';
 import 'package:zerotrust_mail/ui/home_page.dart';
 import 'package:zerotrust_mail/ui/settings_page.dart';
 
@@ -173,6 +174,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Friday works.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a lone answered message opens with its reply from Sent', (
+    tester,
+  ) async {
+    final mail = FakeMailServer();
+    mail.folders.insert(
+      1,
+      const MailFolder(id: 'Sent', name: 'Sent', role: FolderRole.sent),
+    );
+    mail.add(
+      'INBOX',
+      from: 'noa@example.com',
+      fromName: 'Noa',
+      subject: 'Dinner?',
+      messageIdHeader: '<dinner@example.com>',
+      date: DateTime(2026, 12, 1, 9),
+      seen: true,
+      answered: true,
+      text: 'Dinner on Sunday?',
+    );
+    mail.add(
+      'INBOX',
+      from: 'bank@example.com',
+      subject: 'Your statement',
+      date: DateTime(2026, 11, 30, 8),
+      seen: true,
+      text: 'Balance attached',
+    );
+    await pumpHome(tester, mail: mail);
+    await tester.tap(find.text('Dinner?'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ConversationPage), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Your statement'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ConversationPage), findsNothing);
+    expect(find.byType(MessagePage), findsOneWidget);
   });
 
   testWidgets('reply in a conversation answers the other person', (
