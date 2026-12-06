@@ -1061,4 +1061,102 @@ class AppL10nEn extends AppL10n {
   String ruleMoveTo(String folder) {
     return 'To $folder';
   }
+
+  @override
+  String get invite => 'Invitation';
+
+  @override
+  String get inviteAllDay => 'All day';
+
+  @override
+  String get inviteCanceled => 'This event was canceled';
+
+  @override
+  String inviteOrganizer(String name) {
+    return 'Organizer: $name';
+  }
+
+  @override
+  String inviteGuests(int count) {
+    return '$count guests';
+  }
+
+  @override
+  String get inviteGoing => 'Going?';
+
+  @override
+  String get inviteYes => 'Yes';
+
+  @override
+  String get inviteMaybe => 'Maybe';
+
+  @override
+  String get inviteNo => 'No';
+
+  @override
+  String inviteYouAnswered(String answer) {
+    return 'You answered: $answer';
+  }
+
+  @override
+  String get inviteAdd => 'Add to calendar';
+
+  @override
+  String get inviteOpenCalendar => 'Open in calendar';
+
+  @override
+  String get inviteAnswerSent => 'Answer sent';
+
+  @override
+  String get inviteNoOrganizer => 'This invite doesn\'t say whom to answer';
+
+  @override
+  String get inviteNoCalendar => 'Install ZT Calendar to add it';
+
+  @override
+  String inviteAcceptedSubject(String title) {
+    return 'Accepted: $title';
+  }
+
+  @override
+  String inviteMaybeSubject(String title) {
+    return 'Tentative: $title';
+  }
+
+  @override
+  String inviteDeclinedSubject(String title) {
+    return 'Declined: $title';
+  }
+
+  @override
+  String inviteAcceptedText(String name) {
+    return '$name accepted this invitation.';
+  }
+
+  @override
+  String inviteMaybeText(String name) {
+    return '$name might attend.';
+  }
+
+  @override
+  String inviteDeclinedText(String name) {
+    return '$name declined this invitation.';
+  }
+
+  @override
+  String get turnIntoTask => 'Turn into task';
+
+  @override
+  String get noTasksApp => 'Install ZT Tasks to make tasks from mail';
+
+  @override
+  String get contactsLookupSetting => 'Addresses from ZT Contacts';
+
+  @override
+  String get contactsLookupHint =>
+      'Suggest people from ZT Contacts while you type a recipient. ZT Contacts must copy them to the phone (its Phone contacts setting).';
+
+  @override
+  String get contactsLookupDenied =>
+      'Mail can\'t read the phone\'s contacts. Allow it in Android settings.';
 }

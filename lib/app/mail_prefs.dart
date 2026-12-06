@@ -12,6 +12,7 @@ class MailPrefs {
     this.undoSeconds = 5,
     this.formatted = true,
     this.imageSenders = const {},
+    this.contactsLookup = false,
   });
 
   /// Messages of one conversation share a row in the list.
@@ -27,6 +28,10 @@ class MailPrefs {
   /// Senders (lower-case addresses) whose pictures from the internet show.
   final Set<String> imageSenders;
 
+  /// Suggest addresses from the copy ZT Contacts keeps on the phone
+  /// (needs Android's contacts permission).
+  final bool contactsLookup;
+
   bool showsImagesFrom(String email) =>
       imageSenders.contains(email.trim().toLowerCase());
 
@@ -38,11 +43,13 @@ class MailPrefs {
     int? undoSeconds,
     bool? formatted,
     Set<String>? imageSenders,
+    bool? contactsLookup,
   }) => MailPrefs(
     conversations: conversations ?? this.conversations,
     undoSeconds: undoSeconds ?? this.undoSeconds,
     formatted: formatted ?? this.formatted,
     imageSenders: imageSenders ?? this.imageSenders,
+    contactsLookup: contactsLookup ?? this.contactsLookup,
   );
 
   Map<String, Object?> toJson() => {
@@ -50,6 +57,7 @@ class MailPrefs {
     'undoSeconds': undoSeconds,
     'formatted': formatted,
     'imageSenders': [...imageSenders],
+    'contactsLookup': contactsLookup,
   };
 
   factory MailPrefs.fromJson(Map<String, Object?> j) => MailPrefs(
@@ -63,6 +71,7 @@ class MailPrefs {
       for (final e in (j['imageSenders'] as List<Object?>?) ?? const [])
         if (e is String) e,
     },
+    contactsLookup: j['contactsLookup'] == true,
   );
 }
 

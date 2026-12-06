@@ -20,6 +20,8 @@ import '../protect/unsubscribe.dart';
 import '../protocol/mail_backend.dart';
 import '../rules/rules.dart';
 import '../spam/spam_providers.dart';
+import '../suite/invite.dart';
+import '../suite/suite_host.dart';
 import '../sync/mail_service.dart';
 import 'common.dart';
 import 'compose_page.dart';
@@ -27,6 +29,7 @@ import 'export_actions.dart';
 import 'folder_actions.dart';
 import 'html_text.dart';
 import 'html_view.dart';
+import 'invite_card.dart';
 import 'mailbox_page.dart';
 import 'pgp_status.dart';
 import 'rules_page.dart';
@@ -371,6 +374,17 @@ class _MessagePageState extends ConsumerState<MessagePage> {
                   if (context.mounted) showSnack(context, l.unsnoozed);
                   navigator.pop();
                   return;
+                case 'task':
+                  final task = taskFromMessage(
+                    message,
+                    body: loaded == null ? null : _readable(loaded),
+                    noSubject: l.noSubject,
+                  );
+                  final ok = await ref
+                      .read(suiteHostProvider)
+                      .shareText(ztTasksPackage, task.title, task.text);
+                  if (!ok && context.mounted) showSnack(context, l.noTasksApp);
+                  return;
                 case 'rule':
                   await navigator.push(
                     MaterialPageRoute<void>(
@@ -405,6 +419,7 @@ class _MessagePageState extends ConsumerState<MessagePage> {
                 PopupMenuItem(value: 'spam', child: Text(l.reportSpam)),
                 PopupMenuItem(value: 'block', child: Text(l.blockSender)),
               ],
+              PopupMenuItem(value: 'task', child: Text(l.turnIntoTask)),
               PopupMenuItem(value: 'rule', child: Text(l.makeRule)),
               PopupMenuItem(value: 'eml', child: Text(l.saveAsEml)),
             ],
@@ -531,6 +546,13 @@ class _MessagePageState extends ConsumerState<MessagePage> {
     return [
       SenderCheckCard(message: widget.message, auth: body.auth),
       PgpStatusLine(body: body),
+      if (body.invite case final raw?)
+        if (Invite.parse(raw) case final invite?)
+          InviteCard(
+            invite: invite,
+            accountId: widget.folder.accountId,
+            message: widget.message,
+          ),
       if (body.unsubscribe case final u?)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),

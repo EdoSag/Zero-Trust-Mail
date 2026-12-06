@@ -1048,4 +1048,102 @@ class AppL10nHe extends AppL10n {
   String ruleMoveTo(String folder) {
     return 'אל $folder';
   }
+
+  @override
+  String get invite => 'הזמנה';
+
+  @override
+  String get inviteAllDay => 'כל היום';
+
+  @override
+  String get inviteCanceled => 'האירוע בוטל';
+
+  @override
+  String inviteOrganizer(String name) {
+    return 'מארגן: $name';
+  }
+
+  @override
+  String inviteGuests(int count) {
+    return '$count מוזמנים';
+  }
+
+  @override
+  String get inviteGoing => 'מגיעים?';
+
+  @override
+  String get inviteYes => 'כן';
+
+  @override
+  String get inviteMaybe => 'אולי';
+
+  @override
+  String get inviteNo => 'לא';
+
+  @override
+  String inviteYouAnswered(String answer) {
+    return 'עניתם: $answer';
+  }
+
+  @override
+  String get inviteAdd => 'הוספה ליומן';
+
+  @override
+  String get inviteOpenCalendar => 'פתיחה ביומן';
+
+  @override
+  String get inviteAnswerSent => 'התשובה נשלחה';
+
+  @override
+  String get inviteNoOrganizer => 'בהזמנה לא כתוב למי לענות';
+
+  @override
+  String get inviteNoCalendar => 'התקינו את ZT Calendar כדי להוסיף אותה';
+
+  @override
+  String inviteAcceptedSubject(String title) {
+    return 'אושר: $title';
+  }
+
+  @override
+  String inviteMaybeSubject(String title) {
+    return 'אולי: $title';
+  }
+
+  @override
+  String inviteDeclinedSubject(String title) {
+    return 'נדחה: $title';
+  }
+
+  @override
+  String inviteAcceptedText(String name) {
+    return '$name אישר/ה את ההזמנה.';
+  }
+
+  @override
+  String inviteMaybeText(String name) {
+    return '$name אולי יגיע/תגיע.';
+  }
+
+  @override
+  String inviteDeclinedText(String name) {
+    return '$name דחה/דחתה את ההזמנה.';
+  }
+
+  @override
+  String get turnIntoTask => 'הפיכה למשימה';
+
+  @override
+  String get noTasksApp => 'התקינו את ZT Tasks כדי ליצור משימות מדואר';
+
+  @override
+  String get contactsLookupSetting => 'כתובות מ-ZT Contacts';
+
+  @override
+  String get contactsLookupHint =>
+      'הצעת אנשים מ-ZT Contacts בזמן הקלדת נמען. ZT Contacts צריך להעתיק אותם לטלפון (ההגדרה אנשי קשר בטלפון).';
+
+  @override
+  String get contactsLookupDenied =>
+      'לדואר אין הרשאה לקרוא את אנשי הקשר בטלפון. אפשרו זאת בהגדרות Android.';
 }

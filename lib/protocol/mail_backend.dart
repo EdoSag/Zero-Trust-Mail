@@ -179,6 +179,7 @@ class MessageBody {
     this.signature,
     this.sender,
     this.unsubscribe,
+    this.invite,
   });
   final String? text;
   final String? html;
@@ -204,6 +205,9 @@ class MessageBody {
 
   /// How to leave the mailing list it came from.
   final Unsubscribe? unsubscribe;
+
+  /// A calendar invite it carries (the iCalendar text).
+  final String? invite;
 
   /// It came encrypted and was opened on this phone.
   bool get decrypted => signature != null;

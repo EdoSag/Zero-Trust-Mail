@@ -8,6 +8,7 @@ import '../app/mail_prefs.dart';
 import '../l10n/l10n.dart';
 import '../notify/notify_providers.dart';
 import '../spam/spam_providers.dart';
+import '../suite/suite_host.dart';
 import 'common.dart';
 import 'encryption_page.dart';
 import 'rules_page.dart';
@@ -68,6 +69,24 @@ class MailViewSwitches extends ConsumerWidget {
           onChanged: prefs == null
               ? null
               : (on) => notifier.change((p) => p.copyWith(formatted: on)),
+        ),
+        SwitchListTile(
+          key: const Key('contacts-lookup'),
+          secondary: const Icon(Icons.contacts_outlined),
+          title: Text(l.contactsLookupSetting),
+          subtitle: Text(l.contactsLookupHint),
+          value: prefs?.contactsLookup ?? false,
+          onChanged: prefs == null
+              ? null
+              : (on) async {
+                  if (on && !await ref.read(suiteHostProvider).askContacts()) {
+                    if (context.mounted) {
+                      showSnack(context, l.contactsLookupDenied);
+                    }
+                    return;
+                  }
+                  await notifier.change((p) => p.copyWith(contactsLookup: on));
+                },
         ),
         ListTile(
           leading: const Icon(Icons.undo),

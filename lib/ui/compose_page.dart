@@ -19,6 +19,7 @@ import '../outbox/outbox_providers.dart';
 import '../protocol/mail_backend.dart';
 import '../snooze/snooze.dart';
 import '../templates/templates.dart';
+import 'address_suggestions.dart';
 import 'common.dart';
 
 /// Writes a new message, a reply or a forward. Returns true once it is in
@@ -77,11 +78,32 @@ class _ComposePageState extends ConsumerState<ComposePage> {
 
   bool get _encrypt => _canEncrypt && (_encryptChoice ?? true);
 
+  final _toFocus = FocusNode();
+  final _ccFocus = FocusNode();
+  final _bccFocus = FocusNode();
+
+  /// The recipient field being typed in, which gets address suggestions.
+  TextEditingController? _typingIn;
+
+  void _focusChanged() {
+    final now = _toFocus.hasFocus
+        ? _to
+        : _ccFocus.hasFocus
+        ? _cc
+        : _bccFocus.hasFocus
+        ? _bcc
+        : null;
+    if (now != _typingIn) setState(() => _typingIn = now);
+  }
+
   @override
   void initState() {
     super.initState();
     for (final c in [_to, _cc, _bcc]) {
       c.addListener(_recipientsChanged);
+    }
+    for (final f in [_toFocus, _ccFocus, _bccFocus]) {
+      f.addListener(_focusChanged);
     }
     _checkKeys();
   }
@@ -125,11 +147,24 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     setState(() => _canEncrypt = keys != null);
   }
 
+  Widget suggestions(TextEditingController field) => AddressSuggestions(
+    key: ValueKey(field),
+    controller: field,
+    accountId: _accountId,
+    skip: {
+      for (final a in ref.read(accountsProvider).value ?? const <MailAccount>[])
+        a.email.toLowerCase(),
+    },
+  );
+
   @override
   void dispose() {
     _keyCheck?.cancel();
     for (final c in [_to, _cc, _bcc, _subject, _body]) {
       c.dispose();
+    }
+    for (final f in [_toFocus, _ccFocus, _bccFocus]) {
+      f.dispose();
     }
     super.dispose();
   }
@@ -576,6 +611,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
               TextField(
                 key: const Key('compose-to'),
                 controller: _to,
+                focusNode: _toFocus,
                 keyboardType: TextInputType.emailAddress,
                 autofocus: widget.draft.to.isEmpty,
                 decoration: InputDecoration(
@@ -594,10 +630,12 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                   if (_toError != null) setState(() => _toError = null);
                 },
               ),
+              if (_typingIn == _to) suggestions(_to),
               if (_showCc) ...[
                 TextField(
                   key: const Key('compose-cc'),
                   controller: _cc,
+                  focusNode: _ccFocus,
                   keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
                     labelText: l.ccLabel,
@@ -605,9 +643,11 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                     errorMaxLines: 3,
                   ),
                 ),
+                if (_typingIn == _cc) suggestions(_cc),
                 TextField(
                   key: const Key('compose-bcc'),
                   controller: _bcc,
+                  focusNode: _bccFocus,
                   keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
                     labelText: l.bccLabel,
@@ -615,6 +655,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                     errorMaxLines: 3,
                   ),
                 ),
+                if (_typingIn == _bcc) suggestions(_bcc),
               ],
               TextField(
                 key: const Key('compose-subject'),

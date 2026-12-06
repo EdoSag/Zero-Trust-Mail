@@ -835,6 +835,23 @@ String? pgpPayloadOf(em.MimeMessage m) {
   return block?[0];
 }
 
+/// The calendar invite [m] carries: its first text/calendar part.
+String? calendarOf(em.MimePart m) {
+  final type = m.mediaType.text.toLowerCase();
+  if (type == 'text/calendar' || type == 'application/ics') {
+    final text = m.decodeContentText();
+    if (text != null &&
+        text.length < 512 * 1024 &&
+        text.contains('BEGIN:VEVENT')) {
+      return text;
+    }
+  }
+  for (final part in m.parts ?? const <em.MimePart>[]) {
+    if (calendarOf(part) case final found?) return found;
+  }
+  return null;
+}
+
 /// The readable parts and attachment list of a full message.
 @visibleForTesting
 MessageBody bodyOf(em.MimeMessage m) {
@@ -885,6 +902,7 @@ MessageBody bodyOf(em.MimeMessage m) {
       m.getHeaderValue('list-unsubscribe'),
       m.getHeaderValue('list-unsubscribe-post'),
     ),
+    invite: calendarOf(m),
   );
 }
 
@@ -917,6 +935,7 @@ MessageBody openedBodyOf(
     autocrypt: autocrypt,
     signature: signature,
     sender: sender,
+    invite: calendarOf(inner),
   );
 }
 
