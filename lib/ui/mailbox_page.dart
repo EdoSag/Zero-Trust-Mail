@@ -24,14 +24,6 @@ import 'outbox_page.dart';
 import 'search_page.dart';
 import 'settings_page.dart';
 
-/// The first folder with [role], if the account has one.
-MailFolder? folderWithRole(List<MailFolder> folders, FolderRole role) {
-  for (final f in folders) {
-    if (f.role == role) return f;
-  }
-  return null;
-}
-
 /// Where Archive and Delete move a message from [current].
 ({String? archive, String? trash}) moveTargets(
   List<MailFolder> folders,

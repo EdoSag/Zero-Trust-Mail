@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:zerotrust_mail/accounts/mail_account.dart';
+import 'package:zerotrust_mail/protect/sender_check.dart';
 import 'package:zerotrust_mail/protocol/mail_backend.dart';
 
 /// A mail server in memory: folders, messages and bodies, plus a switch
@@ -58,6 +59,7 @@ class FakeMailServer {
     String? html,
     bool answered = false,
     List<AttachmentInfo> attachments = const [],
+    MailAuth? auth,
   }) {
     final id = '${_nextUid++}';
     final m = MessageSummary(
@@ -81,6 +83,7 @@ class FakeMailServer {
       text: text,
       html: html,
       attachments: attachments,
+      auth: auth,
     );
     return m;
   }

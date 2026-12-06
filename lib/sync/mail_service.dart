@@ -9,6 +9,7 @@ import '../accounts/credential_store.dart';
 import '../accounts/mail_account.dart';
 import '../protocol/imap_backend.dart';
 import '../protocol/mail_backend.dart';
+import '../spam/spam_providers.dart';
 import '../store/disk_mail_cache.dart';
 import '../store/mail_cache.dart';
 
@@ -335,9 +336,32 @@ class FolderNotifier extends Notifier<FolderView> {
         mayHaveOlder: changes.resync ? full : state.mayHaveOlder || full,
         noOlder: changes.resync ? false : null,
       );
+      await _sweepJunk(changes.upserted);
     } catch (e) {
       if (!ref.mounted) return;
       state = state.copyWith(loading: false, failure: _failureOf(e));
+    }
+  }
+
+  /// New unread inbox mail from a blocked sender, or that the trained
+  /// filter is sure is junk, goes to Junk.
+  Future<void> _sweepJunk(List<MessageSummary> fresh) async {
+    final unread = [
+      for (final m in fresh)
+        if (!m.seen) m,
+    ];
+    if (unread.isEmpty || !ref.mounted) return;
+    try {
+      final folders = await ref.read(foldersProvider(_accountId).future);
+      final here = folders.where((f) => f.id == _folderId).firstOrNull;
+      final junk = folderWithRole(folders, FolderRole.junk)?.id;
+      if (here?.role != FolderRole.inbox || junk == null) return;
+      final model = await ref.read(spamProvider.future);
+      for (final m in unread) {
+        if (ref.mounted && model.shouldMove(m)) await moveOrDelete(m, junk);
+      }
+    } on Object {
+      // Left in the inbox; the next look tries again only for new mail.
     }
   }
 

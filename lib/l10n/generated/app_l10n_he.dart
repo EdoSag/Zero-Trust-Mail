@@ -671,4 +671,79 @@ class AppL10nHe extends AppL10n {
   @override
   String get formattedSettingHint =>
       'תמונות מהאינטרנט מוסתרות עד שמאשרים אותן. כבוי: טקסט פשוט.';
+
+  @override
+  String get reportSpam => 'דיווח כספאם';
+
+  @override
+  String get notSpam => 'לא ספאם';
+
+  @override
+  String get reportSpamTitle => 'לדווח כספאם?';
+
+  @override
+  String get reportSpamBody =>
+      'ההודעה תעבור לספאם, והטלפון ילמד איך נראה הספאם שלך. שום דבר לא נשלח לשום מקום.';
+
+  @override
+  String blockSenderCheck(String sender) {
+    return 'לחסום גם את $sender';
+  }
+
+  @override
+  String get reportedSpam => 'הועברה לספאם';
+
+  @override
+  String get reportedSpamNoJunk =>
+      'דווח. לחשבון אין תיקיית ספאם, לכן ההודעה נשארת כאן.';
+
+  @override
+  String get markedNotSpam => 'הועברה לדואר הנכנס';
+
+  @override
+  String get blockSender => 'חסימת השולח';
+
+  @override
+  String blockedSender(String sender) {
+    return '$sender נחסם/ה. דואר חדש ממנו/ה יעבור לספאם.';
+  }
+
+  @override
+  String get blockedSenders => 'שולחים חסומים';
+
+  @override
+  String get blockedSendersHint => 'דואר חדש מהם עובר ישר לספאם';
+
+  @override
+  String get blockedNone => 'אין שולחים חסומים.';
+
+  @override
+  String get unblock => 'ביטול חסימה';
+
+  @override
+  String senderVerified(String domain) {
+    return 'השולח אומת על ידי $domain';
+  }
+
+  @override
+  String get warnTitle => 'כדאי להיזהר עם ההודעה הזו';
+
+  @override
+  String warnAuthFailed(String domain) {
+    return '$domain מודיע שההודעה הזו לא נשלחה ממנו.';
+  }
+
+  @override
+  String get warnNameAddress =>
+      'השם של השולח מציג כתובת אחרת מזו שממנה ההודעה באמת הגיעה.';
+
+  @override
+  String warnLookAlike(String domain, String real) {
+    return '$domain נראה כמו $real אבל הוא לא.';
+  }
+
+  @override
+  String warnReplyTo(String domain) {
+    return 'תשובה תישלח אל $domain ולא אל השולח.';
+  }
 }

@@ -1,3 +1,4 @@
+import '../protect/sender_check.dart';
 import '../protocol/mail_backend.dart';
 
 /// JSON for what the on-phone cache keeps. Short keys: a mailbox holds many
@@ -96,6 +97,7 @@ MessageSummary summaryFromJson(Object? json) {
 }
 
 Map<String, Object?> bodyToJson(MessageBody b) => {
+  if (b.auth case final auth?) 'au': auth.toJson(),
   if (b.text != null) 'tx': b.text,
   if (b.html != null) 'h': b.html,
   if (b.attachments.isNotEmpty)
@@ -116,6 +118,7 @@ MessageBody bodyFromJson(Object? json) {
   return MessageBody(
     text: m['tx'] as String?,
     html: m['h'] as String?,
+    auth: MailAuth.fromJson(m['au']),
     attachments: [
       for (final a in (m['a'] as List<Object?>?) ?? const [])
         if (a case final Map<String, Object?> a)

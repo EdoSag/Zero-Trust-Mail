@@ -11,7 +11,9 @@ import '../attachments/attachment_files.dart';
 import '../compose/draft.dart';
 import '../html/safe_html.dart';
 import '../l10n/l10n.dart';
+import '../protect/sender_check.dart';
 import '../protocol/mail_backend.dart';
+import '../spam/spam_providers.dart';
 import '../sync/mail_service.dart';
 import 'common.dart';
 import 'compose_page.dart';
@@ -227,7 +229,12 @@ class _MessagePageState extends ConsumerState<MessagePage> {
           IconButton(
             tooltip: message.flagged ? l.unstar : l.star,
             icon: Icon(message.flagged ? Icons.star : Icons.star_border),
-            onPressed: () => _star(message),
+            onPressed: () {
+              if (!message.flagged) {
+                unawaited(ref.read(spamProvider.notifier).learnWanted(message));
+              }
+              _star(message);
+            },
           ),
           if (widget.archiveTo != null)
             IconButton(
@@ -264,22 +271,44 @@ class _MessagePageState extends ConsumerState<MessagePage> {
           ),
           PopupMenuButton<String>(
             onSelected: (choice) async {
-              if (choice == 'move') {
-                final navigator = Navigator.of(context);
-                final target = await pickFolder(
-                  context,
-                  ref,
-                  widget.folder.accountId,
-                  current: widget.folder.folderId,
-                );
-                if (target == null || !context.mounted) return;
-                unawaited(_folder.moveOrDelete(widget.message, target.id));
-                showSnack(context, l.movedTo(folderLabel(l, target)));
-                navigator.pop();
+              final navigator = Navigator.of(context);
+              switch (choice) {
+                case 'spam':
+                  final moved = await reportSpam(context, ref, widget.folder, [
+                    message,
+                  ]);
+                  if (moved) navigator.pop();
+                  return;
+                case 'notSpam':
+                  await markNotSpam(context, ref, widget.folder, [message]);
+                  navigator.pop();
+                  return;
+                case 'block':
+                  final who = message.from.email.toLowerCase();
+                  await ref.read(spamProvider.notifier).block(who);
+                  if (context.mounted) showSnack(context, l.blockedSender(who));
+                  return;
+                case 'move':
+                  final target = await pickFolder(
+                    context,
+                    ref,
+                    widget.folder.accountId,
+                    current: widget.folder.folderId,
+                  );
+                  if (target == null || !context.mounted) return;
+                  unawaited(_folder.moveOrDelete(widget.message, target.id));
+                  showSnack(context, l.movedTo(folderLabel(l, target)));
+                  navigator.pop();
               }
             },
             itemBuilder: (_) => [
               PopupMenuItem(value: 'move', child: Text(l.moveToFolder)),
+              if (isJunkFolder(ref, widget.folder))
+                PopupMenuItem(value: 'notSpam', child: Text(l.notSpam))
+              else ...[
+                PopupMenuItem(value: 'spam', child: Text(l.reportSpam)),
+                PopupMenuItem(value: 'block', child: Text(l.blockSender)),
+              ],
             ],
           ),
         ],
@@ -402,6 +431,7 @@ class _MessagePageState extends ConsumerState<MessagePage> {
     final html = body.html;
     final text = _readable(body);
     return [
+      SenderCheckCard(message: widget.message, auth: body.auth),
       if (files.isNotEmpty) ...[
         Text(l.attachments(files.length), style: theme.textTheme.titleSmall),
         for (final a in files)
@@ -473,6 +503,10 @@ Future<void> writeMessage(
   final l = context.l10n;
   final locale = Localizations.localeOf(context).toLanguageTag();
   final accounts = ref.read(accountsProvider).value ?? const [];
+  // Answering someone says their mail is wanted.
+  if (mode != ComposeMode.forward) {
+    unawaited(ref.read(spamProvider.notifier).learnWanted(message));
+  }
   final date = DateFormat.yMMMEd(
     locale,
   ).add_Hm().format(message.date.toLocal());
@@ -634,5 +668,95 @@ Future<void> openMailLink(
     case 'open':
       final ok = await ref.read(linkOpenerProvider)(Uri.parse(clean));
       if (!ok && context.mounted) showSnack(context, l.linkOpenFailed);
+  }
+}
+
+/// Whether the sender is who they say: a warning with the reasons, or a
+/// quiet line when their domain confirmed it.
+class SenderCheckCard extends StatelessWidget {
+  const SenderCheckCard({super.key, required this.message, this.auth});
+  final MessageSummary message;
+  final MailAuth? auth;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final domain = domainOf(message.from.email);
+    final warnings = senderWarnings(message, auth);
+    if (warnings.isEmpty) {
+      if (!(auth?.verified ?? false)) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Row(
+          children: [
+            Icon(
+              Icons.verified_outlined,
+              size: 18,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                l.senderVerified(domain),
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    final replyDomain = message.replyTo.isEmpty
+        ? ''
+        : domainOf(message.replyTo.first.email);
+    return Card(
+      color: theme.colorScheme.errorContainer,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.gpp_maybe_outlined,
+                  color: theme.colorScheme.onErrorContainer,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l.warnTitle,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.onErrorContainer,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            for (final w in warnings)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  switch (w) {
+                    SenderWarning.authFailed => l.warnAuthFailed(domain),
+                    SenderWarning.nameHasOtherAddress => l.warnNameAddress,
+                    SenderWarning.lookAlikeDomain => l.warnLookAlike(
+                      domain,
+                      imitatedDomain(domain) ?? domain,
+                    ),
+                    SenderWarning.replyToElsewhere => l.warnReplyTo(
+                      replyDomain,
+                    ),
+                  },
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onErrorContainer,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
