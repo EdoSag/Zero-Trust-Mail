@@ -137,11 +137,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Send'));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
 
     expect(server.sent.single.messageIdHeader, id);
     expect(server.calls, contains('deleteDraft $id'));
     expect(drafts(), isEmpty);
-    expect(find.text('Sent'), findsWidgets);
   });
 
   testWidgets('a forward saved as a draft keeps its file', (tester) async {
@@ -169,6 +170,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('menu.pdf'), findsOneWidget);
     await tester.tap(find.byTooltip('Send'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
     final sent = server.sent.single;
     expect(sent.attachments.single.fileName, 'menu.pdf');

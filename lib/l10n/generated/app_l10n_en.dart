@@ -525,4 +525,105 @@ class AppL10nEn extends AppL10n {
   @override
   String get conversationsSettingHint =>
       'Replies share one row with the message they answer.';
+
+  @override
+  String get undoAction => 'Undo';
+
+  @override
+  String get sendLater => 'Send later';
+
+  @override
+  String sendLaterQueued(String time) {
+    return 'Will be sent $time';
+  }
+
+  @override
+  String get sendLaterTomorrowMorning => 'Tomorrow morning';
+
+  @override
+  String get sendLaterTomorrowAfternoon => 'Tomorrow afternoon';
+
+  @override
+  String get sendLaterNextWeek => 'Next week';
+
+  @override
+  String get sendLaterPick => 'Pick a date and time';
+
+  @override
+  String get sendLaterPast => 'That time has passed. Pick a later one.';
+
+  @override
+  String get outbox => 'Outbox';
+
+  @override
+  String get outboxEmpty => 'Nothing is waiting to go.';
+
+  @override
+  String outboxSendsAt(String time) {
+    return 'Sends $time';
+  }
+
+  @override
+  String outboxRetry(String reason, String time) {
+    return 'Not sent: $reason. Tries again $time.';
+  }
+
+  @override
+  String outboxHeld(String reason) {
+    return 'Not sent: $reason. Fix it, then tap Send now.';
+  }
+
+  @override
+  String outboxFailedSnack(String reason) {
+    return 'Not sent: $reason. It waits in the Outbox.';
+  }
+
+  @override
+  String get outboxReasonOffline => 'no connection';
+
+  @override
+  String get outboxReasonSignIn => 'the server refused the password';
+
+  @override
+  String get outboxReasonCertificate =>
+      'the server\'s certificate can\'t be trusted';
+
+  @override
+  String get outboxReasonServer => 'the server refused it';
+
+  @override
+  String get outboxSendNow => 'Send now';
+
+  @override
+  String get outboxEdit => 'Edit';
+
+  @override
+  String get outboxDeleteTitle => 'Delete this message?';
+
+  @override
+  String get outboxDeleteBody => 'It won\'t be sent.';
+
+  @override
+  String get outboxDeleted => 'Deleted. It won\'t be sent.';
+
+  @override
+  String get outboxNotifyTitle => 'A message wasn\'t sent';
+
+  @override
+  String get outboxNotifyChannel => 'Messages not sent';
+
+  @override
+  String get undoSetting => 'Undo send';
+
+  @override
+  String get undoSettingHint =>
+      'How long you can take a message back after Send';
+
+  @override
+  String get undoOff => 'Off';
+
+  @override
+  String undoSeconds(int n) {
+    return '$n seconds';
+  }
 }

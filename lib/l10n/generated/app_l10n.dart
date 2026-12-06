@@ -1008,6 +1008,180 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Replies share one row with the message they answer.'**
   String get conversationsSettingHint;
+
+  /// No description provided for @undoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undoAction;
+
+  /// No description provided for @sendLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Send later'**
+  String get sendLater;
+
+  /// No description provided for @sendLaterQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be sent {time}'**
+  String sendLaterQueued(String time);
+
+  /// No description provided for @sendLaterTomorrowMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow morning'**
+  String get sendLaterTomorrowMorning;
+
+  /// No description provided for @sendLaterTomorrowAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow afternoon'**
+  String get sendLaterTomorrowAfternoon;
+
+  /// No description provided for @sendLaterNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get sendLaterNextWeek;
+
+  /// No description provided for @sendLaterPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date and time'**
+  String get sendLaterPick;
+
+  /// No description provided for @sendLaterPast.
+  ///
+  /// In en, this message translates to:
+  /// **'That time has passed. Pick a later one.'**
+  String get sendLaterPast;
+
+  /// No description provided for @outbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbox'**
+  String get outbox;
+
+  /// No description provided for @outboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting to go.'**
+  String get outboxEmpty;
+
+  /// No description provided for @outboxSendsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends {time}'**
+  String outboxSendsAt(String time);
+
+  /// No description provided for @outboxRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: {reason}. Tries again {time}.'**
+  String outboxRetry(String reason, String time);
+
+  /// No description provided for @outboxHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: {reason}. Fix it, then tap Send now.'**
+  String outboxHeld(String reason);
+
+  /// No description provided for @outboxFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: {reason}. It waits in the Outbox.'**
+  String outboxFailedSnack(String reason);
+
+  /// No description provided for @outboxReasonOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'no connection'**
+  String get outboxReasonOffline;
+
+  /// No description provided for @outboxReasonSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'the server refused the password'**
+  String get outboxReasonSignIn;
+
+  /// No description provided for @outboxReasonCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'the server\'s certificate can\'t be trusted'**
+  String get outboxReasonCertificate;
+
+  /// No description provided for @outboxReasonServer.
+  ///
+  /// In en, this message translates to:
+  /// **'the server refused it'**
+  String get outboxReasonServer;
+
+  /// No description provided for @outboxSendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get outboxSendNow;
+
+  /// No description provided for @outboxEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get outboxEdit;
+
+  /// No description provided for @outboxDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this message?'**
+  String get outboxDeleteTitle;
+
+  /// No description provided for @outboxDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It won\'t be sent.'**
+  String get outboxDeleteBody;
+
+  /// No description provided for @outboxDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted. It won\'t be sent.'**
+  String get outboxDeleted;
+
+  /// No description provided for @outboxNotifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A message wasn\'t sent'**
+  String get outboxNotifyTitle;
+
+  /// No description provided for @outboxNotifyChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages not sent'**
+  String get outboxNotifyChannel;
+
+  /// No description provided for @undoSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo send'**
+  String get undoSetting;
+
+  /// No description provided for @undoSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How long you can take a message back after Send'**
+  String get undoSettingHint;
+
+  /// No description provided for @undoOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get undoOff;
+
+  /// No description provided for @undoSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} seconds'**
+  String undoSeconds(int n);
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

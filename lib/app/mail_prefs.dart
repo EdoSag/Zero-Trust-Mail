@@ -7,18 +7,34 @@ import 'package:zero_trust_core/zero_trust_core.dart';
 /// Mail's own choices on this phone.
 @immutable
 class MailPrefs {
-  const MailPrefs({this.conversations = true});
+  const MailPrefs({this.conversations = true, this.undoSeconds = 5});
 
   /// Messages of one conversation share a row in the list.
   final bool conversations;
 
-  MailPrefs copyWith({bool? conversations}) =>
-      MailPrefs(conversations: conversations ?? this.conversations);
+  /// How long Undo is offered after Send; 0 sends at once.
+  final int undoSeconds;
 
-  Map<String, Object?> toJson() => {'conversations': conversations};
+  /// The choices offered for [undoSeconds].
+  static const undoChoices = [0, 5, 10, 20, 30];
 
-  factory MailPrefs.fromJson(Map<String, Object?> j) =>
-      MailPrefs(conversations: j['conversations'] as bool? ?? true);
+  MailPrefs copyWith({bool? conversations, int? undoSeconds}) => MailPrefs(
+    conversations: conversations ?? this.conversations,
+    undoSeconds: undoSeconds ?? this.undoSeconds,
+  );
+
+  Map<String, Object?> toJson() => {
+    'conversations': conversations,
+    'undoSeconds': undoSeconds,
+  };
+
+  factory MailPrefs.fromJson(Map<String, Object?> j) => MailPrefs(
+    conversations: j['conversations'] as bool? ?? true,
+    undoSeconds: switch (j['undoSeconds']) {
+      final int s when undoChoices.contains(s) => s,
+      _ => 5,
+    },
+  );
 }
 
 const _key = 'mail_prefs';

@@ -29,6 +29,17 @@ class MainActivity : FlutterFragmentActivity() {
                         MailCheck.cancel(applicationContext)
                         result.success(null)
                     }
+                    "outboxAt" -> {
+                        MailCheck.scheduleOutbox(
+                            applicationContext,
+                            call.argument<Number>("delayMs")?.toLong() ?: 0L,
+                        )
+                        result.success(null)
+                    }
+                    "outboxCancel" -> {
+                        MailCheck.cancelOutbox(applicationContext)
+                        result.success(null)
+                    }
                     "notificationsAllowed" ->
                         result.success(MailCheck.notificationsAllowed(applicationContext))
                     "askNotifications" -> askNotifications(result)

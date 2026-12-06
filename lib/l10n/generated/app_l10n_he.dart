@@ -521,4 +521,103 @@ class AppL10nHe extends AppL10n {
   @override
   String get conversationsSettingHint =>
       'תשובות מוצגות בשורה אחת עם ההודעה שהן עונות לה.';
+
+  @override
+  String get undoAction => 'ביטול';
+
+  @override
+  String get sendLater => 'שליחה מאוחר יותר';
+
+  @override
+  String sendLaterQueued(String time) {
+    return 'תישלח $time';
+  }
+
+  @override
+  String get sendLaterTomorrowMorning => 'מחר בבוקר';
+
+  @override
+  String get sendLaterTomorrowAfternoon => 'מחר אחר הצהריים';
+
+  @override
+  String get sendLaterNextWeek => 'בשבוע הבא';
+
+  @override
+  String get sendLaterPick => 'בחירת תאריך ושעה';
+
+  @override
+  String get sendLaterPast => 'השעה הזו כבר עברה. צריך לבחור שעה מאוחרת יותר.';
+
+  @override
+  String get outbox => 'דואר יוצא';
+
+  @override
+  String get outboxEmpty => 'אין הודעות שמחכות לשליחה.';
+
+  @override
+  String outboxSendsAt(String time) {
+    return 'תישלח $time';
+  }
+
+  @override
+  String outboxRetry(String reason, String time) {
+    return 'לא נשלחה: $reason. ניסיון נוסף $time.';
+  }
+
+  @override
+  String outboxHeld(String reason) {
+    return 'לא נשלחה: $reason. אחרי התיקון אפשר להקיש על שליחה עכשיו.';
+  }
+
+  @override
+  String outboxFailedSnack(String reason) {
+    return 'לא נשלחה: $reason. ההודעה מחכה בדואר היוצא.';
+  }
+
+  @override
+  String get outboxReasonOffline => 'אין חיבור';
+
+  @override
+  String get outboxReasonSignIn => 'השרת דחה את הסיסמה';
+
+  @override
+  String get outboxReasonCertificate => 'אי אפשר לסמוך על אישור האבטחה של השרת';
+
+  @override
+  String get outboxReasonServer => 'השרת דחה אותה';
+
+  @override
+  String get outboxSendNow => 'שליחה עכשיו';
+
+  @override
+  String get outboxEdit => 'עריכה';
+
+  @override
+  String get outboxDeleteTitle => 'למחוק את ההודעה?';
+
+  @override
+  String get outboxDeleteBody => 'היא לא תישלח.';
+
+  @override
+  String get outboxDeleted => 'נמחקה. היא לא תישלח.';
+
+  @override
+  String get outboxNotifyTitle => 'הודעה לא נשלחה';
+
+  @override
+  String get outboxNotifyChannel => 'הודעות שלא נשלחו';
+
+  @override
+  String get undoSetting => 'ביטול שליחה';
+
+  @override
+  String get undoSettingHint => 'כמה זמן אפשר להחזיר הודעה אחרי השליחה';
+
+  @override
+  String get undoOff => 'כבוי';
+
+  @override
+  String undoSeconds(int n) {
+    return '$n שניות';
+  }
 }

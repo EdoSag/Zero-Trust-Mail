@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../accounts/mail_account.dart';
 import '../app/mail_prefs.dart';
 import '../l10n/l10n.dart';
+import '../outbox/outbox_providers.dart';
 import '../protocol/mail_backend.dart';
 import '../sync/conversations.dart';
 import '../sync/mail_service.dart';
@@ -19,6 +20,7 @@ import '../compose/draft.dart';
 import 'import_page.dart';
 import '../import/importer.dart';
 import 'message_page.dart';
+import 'outbox_page.dart';
 import 'search_page.dart';
 import 'settings_page.dart';
 
@@ -182,14 +184,12 @@ class _MailboxPageState extends ConsumerState<MailboxPage> {
       floatingActionButton: FloatingActionButton(
         tooltip: l.newMessage,
         onPressed: () async {
-          final sent = await Navigator.of(context).push<bool>(
+          // Compose tells about the send itself (with Undo).
+          await Navigator.of(context).push<bool>(
             MaterialPageRoute(
               builder: (_) => ComposePage(accountId: account.id),
             ),
           );
-          if (sent == true && context.mounted) {
-            showSnack(context, l.messageSent);
-          }
         },
         child: const Icon(Icons.edit_outlined),
       ),
@@ -248,6 +248,22 @@ class _MailDrawer extends ConsumerWidget {
                 ),
               const Divider(),
             ],
+            if (ref.watch(outboxProvider).value case final waiting?
+                when waiting.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.outbox_outlined),
+                title: Text(l.outbox),
+                trailing: Text('${waiting.length}'),
+                onTap: () {
+                  Navigator.of(context)
+                    ..pop()
+                    ..push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const OutboxPage(),
+                      ),
+                    );
+                },
+              ),
             ListTile(
               leading: const Icon(Icons.manage_accounts_outlined),
               title: Text(l.accounts),
@@ -940,7 +956,7 @@ Future<void> openDraft(
   }
   if (!context.mounted) return;
   final plain = body.text ?? '';
-  final sent = await Navigator.of(context).push<bool>(
+  await Navigator.of(context).push<bool>(
     MaterialPageRoute(
       builder: (_) => ComposePage(
         accountId: folder.accountId,
@@ -955,5 +971,4 @@ Future<void> openDraft(
       ),
     ),
   );
-  if (sent == true && context.mounted) showSnack(context, l.messageSent);
 }

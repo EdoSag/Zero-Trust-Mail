@@ -74,6 +74,9 @@ class MailSender {
     _refresh(accountId, {FolderRole.drafts});
   }
 
+  /// Sent of [accountId] shows a message sent from the outbox.
+  void sentFrom(String accountId) => _refresh(accountId, {FolderRole.sent});
+
   /// Those folders show the change next time they are opened.
   void _refresh(String accountId, Set<FolderRole> roles) {
     final folders = _ref.read(foldersProvider(accountId)).value ?? const [];
