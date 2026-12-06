@@ -180,10 +180,9 @@ packages:
   dart_pg:
     dependency: "direct main"
     description:
-      name: dart_pg
-      sha256: "9f4f5a41c8282ac5f6a32e816a1fe4a5f2d54ec6527b57ce11d1f328140eda0c"
-      url: "https://pub.dev"
-    source: hosted
+      path: "packages/dart_pg"
+      relative: true
+    source: path
     version: "2.1.0"
   dbus:
     dependency: transitive
