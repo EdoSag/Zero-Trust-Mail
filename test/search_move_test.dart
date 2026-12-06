@@ -144,6 +144,7 @@ void main() {
             row('1', subject: 'Lunch 50% off', day: 1),
             row('2', subject: 'פגישה מחר', day: 2),
             row('3', subject: 'Other', from: 'bank@example.com', day: 3),
+            row('5', subject: r'Files in C:\Users\dana', day: 4),
           ],
         ),
       );
@@ -183,6 +184,11 @@ void main() {
       // "s" is a JSON key in every row, but only matches real text.
       expect(await cache.search('a1', '"f"'), isEmpty);
       expect([for (final m in await cache.search('a1', 'bank')) m.id], ['3']);
+      // JSON doubles a backslash, so such words skip the SQL narrowing.
+      expect(
+        [for (final m in await cache.search('a1', r'C:\Users')) m.id],
+        ['5'],
+      );
     });
   });
 
@@ -210,6 +216,45 @@ void main() {
     await tester.tap(find.text('Your statement'));
     await tester.pumpAndSettle();
     expect(find.text('Balance attached'), findsOneWidget);
+  });
+
+  testWidgets('an old search result past the loaded page can be starred', (
+    tester,
+  ) async {
+    final mail = mailbox();
+    mail.add(
+      'INBOX',
+      from: 'shop@example.com',
+      subject: 'Old order 77',
+      seen: true,
+      date: DateTime(2025, 1, 1),
+      text: 'Long ago.',
+    );
+    for (var i = 0; i < 60; i++) {
+      mail.add(
+        'INBOX',
+        from: 'news@example.com',
+        subject: 'News $i',
+        seen: true,
+        date: DateTime(2026, 10, 1 + i % 28, i % 24),
+        text: 'News.',
+      );
+    }
+    await pumpHome(tester, mail: mail);
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Old order');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Old order 77'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Star'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Remove star'), findsOneWidget);
+    expect(
+      server.calls.where((c) => c.startsWith('setFlagged INBOX')),
+      isNotEmpty,
+    );
   });
 
   testWidgets('offline, search shows only saved mail and says so', (
