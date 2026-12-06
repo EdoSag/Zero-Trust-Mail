@@ -99,6 +99,14 @@ FolderRole folderRoleOf({
   };
 }
 
+/// The IMAP SEARCH for [text]: TEXT looks in the headers and the body.
+/// Hebrew and other non-ASCII text goes as a UTF-8 literal, quotes are
+/// escaped, so the text can never change the command.
+String imapSearchCriteria(String text) => em.SearchQueryBuilder.from(
+  text,
+  em.SearchQueryType.allTextHeaders,
+).toString();
+
 /// Reads and changes mail on an IMAP server, and sends over SMTP.
 ///
 /// One connection per account, opened on first use and opened again when
@@ -359,6 +367,32 @@ class ImapBackend implements MailBackend {
       for (final m in result.messages)
         if (m.uid != null) summaryOf(m, folderId),
     ];
+  });
+
+  @override
+  Future<List<MessageSummary>> search(
+    String folderId,
+    String query, {
+    int limit = 50,
+  }) => _run((client) async {
+    final text = query.trim();
+    if (text.isEmpty) return const <MessageSummary>[];
+    await _select(client, folderId);
+    final search = await client.uidSearchMessages(
+      searchCriteria: imapSearchCriteria(text),
+    );
+    final uids = search.matchingSequence?.toList() ?? <int>[];
+    if (uids.isEmpty) return const <MessageSummary>[];
+    uids.sort();
+    final page = uids.length > limit ? uids.sublist(uids.length - limit) : uids;
+    final result = await client.uidFetchMessages(
+      em.MessageSequence.fromIds(page, isUid: true),
+      _listItems,
+    );
+    return [
+      for (final m in result.messages)
+        if (m.uid != null) summaryOf(m, folderId),
+    ]..sort((a, b) => b.date.compareTo(a.date));
   });
 
   @override

@@ -10,11 +10,13 @@ import 'account_page.dart';
 import 'accounts_page.dart';
 import 'common.dart';
 import 'compose_page.dart';
+import 'folder_actions.dart';
 import 'html_text.dart';
 import '../compose/draft.dart';
 import 'import_page.dart';
 import '../import/importer.dart';
 import 'message_page.dart';
+import 'search_page.dart';
 import 'settings_page.dart';
 
 /// The first folder with [role], if the account has one.
@@ -91,6 +93,9 @@ class _MailboxPageState extends ConsumerState<MailboxPage> {
   String? _accountId;
   String? _folderId;
 
+  /// Showing every account's inbox together.
+  bool _all = false;
+
   MailAccount get _account => widget.accounts.firstWhere(
     (a) => a.id == _accountId,
     orElse: () => widget.accounts.first,
@@ -98,6 +103,7 @@ class _MailboxPageState extends ConsumerState<MailboxPage> {
 
   void _open(String accountId, String? folderId) {
     setState(() {
+      _all = false;
       _accountId = accountId;
       _folderId = folderId;
     });
@@ -116,37 +122,60 @@ class _MailboxPageState extends ConsumerState<MailboxPage> {
         folders.where((f) => f.id == folderId).firstOrNull ??
         MailFolder(id: folderId, name: folderId, role: FolderRole.inbox);
     final targets = moveTargets(folders, folderId);
+    final all = _all && widget.accounts.length > 1;
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(folderLabel(l, folder)),
-            if (widget.accounts.length > 1)
-              Text(
-                account.label,
-                style: Theme.of(context).textTheme.bodySmall,
-                overflow: TextOverflow.ellipsis,
+        title: all
+            ? Text(l.allInboxes)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(folderLabel(l, folder)),
+                  if (widget.accounts.length > 1)
+                    Text(
+                      account.label,
+                      style: Theme.of(context).textTheme.bodySmall,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
               ),
-          ],
-        ),
+        actions: [
+          if (!all)
+            IconButton(
+              tooltip: l.search,
+              icon: const Icon(Icons.search),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      SearchPage(accountId: account.id, folderId: folderId),
+                ),
+              ),
+            ),
+        ],
       ),
       drawer: _MailDrawer(
         accounts: widget.accounts,
         current: FolderRef(account.id, folderId),
+        allSelected: all,
+        onOpenAll: () {
+          Navigator.of(context).pop();
+          setState(() => _all = true);
+        },
         onOpen: (accountId, folderId) {
           Navigator.of(context).pop();
           _open(accountId, folderId);
         },
       ),
-      body: _MessageList(
-        key: ValueKey('${account.id}\u0000$folderId'),
-        account: account,
-        folder: FolderRef(account.id, folderId),
-        archiveTo: targets.archive,
-        trashTo: targets.trash,
-        isDrafts: folder.role == FolderRole.drafts,
-      ),
+      body: all
+          ? _UnifiedInbox(accounts: widget.accounts)
+          : _MessageList(
+              key: ValueKey('${account.id}\u0000$folderId'),
+              account: account,
+              folder: FolderRef(account.id, folderId),
+              archiveTo: targets.archive,
+              trashTo: targets.trash,
+              isDrafts: folder.role == FolderRole.drafts,
+            ),
       floatingActionButton: FloatingActionButton(
         tooltip: l.newMessage,
         onPressed: () async {
@@ -170,11 +199,15 @@ class _MailDrawer extends ConsumerWidget {
     required this.accounts,
     required this.current,
     required this.onOpen,
+    required this.onOpenAll,
+    this.allSelected = false,
   });
 
   final List<MailAccount> accounts;
   final FolderRef current;
   final void Function(String accountId, String? folderId) onOpen;
+  final VoidCallback onOpenAll;
+  final bool allSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -184,6 +217,15 @@ class _MailDrawer extends ConsumerWidget {
       child: SafeArea(
         child: ListView(
           children: [
+            if (accounts.length > 1) ...[
+              ListTile(
+                leading: const Icon(Icons.all_inbox_outlined),
+                title: Text(l.allInboxes),
+                selected: allSelected,
+                onTap: onOpenAll,
+              ),
+              const Divider(),
+            ],
             for (final account in accounts) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
@@ -266,7 +308,7 @@ class _MailDrawer extends ConsumerWidget {
           leading: Icon(folderIcon(f.role)),
           title: Text(folderLabel(l, f), overflow: TextOverflow.ellipsis),
           trailing: f.unread > 0 ? Text('${f.unread}') : null,
-          selected: f.id == current.folderId,
+          selected: !allSelected && f.id == current.folderId,
           onTap: () => onOpen(account.id, f.id),
         ),
     ];
@@ -381,6 +423,7 @@ class _MessageList extends ConsumerWidget {
             generation: view.restored,
             child: MessageTile(
               message: m,
+              onLongPress: () => showRowActions(context, ref, folder, m),
               onTap: isDrafts
                   ? () => openDraft(context, ref, folder, m)
                   : () => Navigator.of(context).push(
@@ -401,10 +444,165 @@ class _MessageList extends ConsumerWidget {
   }
 }
 
+/// Every account's inbox in one list, newest first. Each row keeps its own
+/// account's swipe targets and menu.
+class _UnifiedInbox extends ConsumerWidget {
+  const _UnifiedInbox({required this.accounts});
+  final List<MailAccount> accounts;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final rows =
+        <
+          ({
+            MailAccount account,
+            FolderRef folder,
+            MessageSummary message,
+            ({String? archive, String? trash}) targets,
+            int generation,
+          })
+        >[];
+    final inboxes = <FolderRef>[];
+    var loading = false;
+    var loaded = false;
+    var older = false;
+    var loadingOlder = false;
+    ({MailAccount account, MailFailure failure})? failed;
+    for (final account in accounts) {
+      final folders = ref.watch(foldersProvider(account.id)).value ?? const [];
+      final inbox = folderWithRole(folders, FolderRole.inbox)?.id ?? 'INBOX';
+      final folder = FolderRef(account.id, inbox);
+      inboxes.add(folder);
+      final view = ref.watch(folderProvider(folder));
+      final targets = moveTargets(folders, inbox);
+      loading |= view.loading;
+      loaded |= view.loaded;
+      older |= view.mayHaveOlder && !view.noOlder;
+      loadingOlder |= view.loadingOlder;
+      if (view.failure case final f? when failed == null) {
+        failed = (account: account, failure: f);
+      }
+      for (final m in view.messages) {
+        rows.add((
+          account: account,
+          folder: folder,
+          message: m,
+          targets: targets,
+          generation: view.restored,
+        ));
+      }
+    }
+    rows.sort((a, b) => b.message.date.compareTo(a.message.date));
+
+    Future<void> refreshAll() => Future.wait([
+      for (final f in inboxes) ref.read(folderProvider(f).notifier).refresh(),
+    ]);
+
+    Widget? banner;
+    if (failed case final f?) {
+      banner = _FailureBanner(
+        failure: f.failure,
+        account: f.account.label,
+        onTap: f.failure == MailFailure.signIn
+            ? () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => AccountPage(account: f.account),
+                ),
+              )
+            : null,
+      );
+    }
+
+    if (rows.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: refreshAll,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            ?banner,
+            Padding(
+              padding: const EdgeInsets.all(48),
+              child: loading && !loaded
+                  ? const Center(child: CircularProgressIndicator())
+                  : Text(l.noMessages, textAlign: TextAlign.center),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: refreshAll,
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: 96),
+        itemCount: rows.length + 1 + (older ? 1 : 0),
+        itemBuilder: (context, i) {
+          if (i == 0) {
+            return banner ??
+                (loading
+                    ? const LinearProgressIndicator(minHeight: 2)
+                    : const SizedBox(height: 2));
+          }
+          final index = i - 1;
+          if (index == rows.length) {
+            return Padding(
+              padding: const EdgeInsets.all(16),
+              child: Center(
+                child: loadingOlder
+                    ? const CircularProgressIndicator()
+                    : TextButton(
+                        onPressed: () {
+                          for (final f in inboxes) {
+                            ref.read(folderProvider(f).notifier).loadOlder();
+                          }
+                        },
+                        child: Text(l.loadOlder),
+                      ),
+              ),
+            );
+          }
+          final r = rows[index];
+          return _SwipeToMove(
+            key: ValueKey(
+              '${r.account.id}\u0000${r.message.id}\u0000${r.generation}',
+            ),
+            message: r.message,
+            folder: r.folder,
+            archiveTo: r.targets.archive,
+            trashTo: r.targets.trash,
+            generation: r.generation,
+            child: MessageTile(
+              message: r.message,
+              note: r.account.label,
+              onLongPress: () =>
+                  showRowActions(context, ref, r.folder, r.message),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => MessagePage(
+                    folder: r.folder,
+                    message: r.message,
+                    archiveTo: r.targets.archive,
+                    trashTo: r.targets.trash,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _FailureBanner extends StatelessWidget {
-  const _FailureBanner({required this.failure, this.onTap});
+  const _FailureBanner({required this.failure, this.onTap, this.account});
   final MailFailure failure;
   final VoidCallback? onTap;
+
+  /// Which account failed, in the list of all inboxes.
+  final String? account;
 
   @override
   Widget build(BuildContext context) {
@@ -430,6 +628,16 @@ class _FailureBanner extends StatelessWidget {
             color: serious ? scheme.onErrorContainer : scheme.onSurfaceVariant,
           ),
         ),
+        subtitle: account == null
+            ? null
+            : Text(
+                account!,
+                style: TextStyle(
+                  color: serious
+                      ? scheme.onErrorContainer
+                      : scheme.onSurfaceVariant,
+                ),
+              ),
         onTap: onTap,
       ),
     );
@@ -532,9 +740,19 @@ class _SwipeToMove extends ConsumerWidget {
 }
 
 class MessageTile extends StatelessWidget {
-  const MessageTile({super.key, required this.message, required this.onTap});
+  const MessageTile({
+    super.key,
+    required this.message,
+    required this.onTap,
+    this.onLongPress,
+    this.note,
+  });
   final MessageSummary message;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+
+  /// A small line under the subject: the account or folder of the row.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -547,6 +765,7 @@ class MessageTile extends StatelessWidget {
         : message.from.label;
     return ListTile(
       onTap: onTap,
+      onLongPress: onLongPress,
       leading: CircleAvatar(
         child: Text(
           sender.characters.first.toUpperCase(),
@@ -570,32 +789,52 @@ class MessageTile extends StatelessWidget {
           ),
         ],
       ),
-      subtitle: Row(
-        children: [
-          Expanded(
-            child: Text(
-              message.subject.isEmpty ? l.noSubject : message.subject,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontWeight: weight),
-            ),
-          ),
-          if (message.hasAttachments)
-            const Padding(
-              padding: EdgeInsetsDirectional.only(start: 4),
-              child: Icon(Icons.attach_file, size: 16),
-            ),
-          if (message.flagged)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 4),
-              child: Icon(
-                Icons.star,
-                size: 16,
-                color: theme.colorScheme.tertiary,
+      subtitle: _withNote(
+        theme,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                message.subject.isEmpty ? l.noSubject : message.subject,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontWeight: weight),
               ),
             ),
-        ],
+            if (message.hasAttachments)
+              const Padding(
+                padding: EdgeInsetsDirectional.only(start: 4),
+                child: Icon(Icons.attach_file, size: 16),
+              ),
+            if (message.flagged)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 4),
+                child: Icon(
+                  Icons.star,
+                  size: 16,
+                  color: theme.colorScheme.tertiary,
+                ),
+              ),
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _withNote(ThemeData theme, Widget subject) {
+    final note = this.note;
+    if (note == null) return subject;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        subject,
+        Text(
+          note,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodySmall,
+        ),
+      ],
     );
   }
 }

@@ -488,4 +488,31 @@ class AppL10nEn extends AppL10n {
   @override
   String get attachmentDownloadFailed =>
       'Couldn\'t download this file. Check the connection and try again.';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get searchHint => 'Search mail';
+
+  @override
+  String get searchNoResults => 'No messages found';
+
+  @override
+  String get searchSavedOnly =>
+      'Showing only mail saved on this phone. The server couldn\'t be reached.';
+
+  @override
+  String get searchSearching => 'Searching the server…';
+
+  @override
+  String get allInboxes => 'All inboxes';
+
+  @override
+  String get moveToFolder => 'Move to folder';
+
+  @override
+  String movedTo(String folder) {
+    return 'Moved to $folder';
+  }
 }

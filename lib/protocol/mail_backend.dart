@@ -307,6 +307,14 @@ abstract interface class MailBackend {
     int limit = 50,
   });
 
+  /// Messages in [folderId] whose sender, recipients, subject or text
+  /// contain [query], newest first, at most [limit].
+  Future<List<MessageSummary>> search(
+    String folderId,
+    String query, {
+    int limit = 50,
+  });
+
   Future<MessageBody> body(String folderId, String messageId);
 
   Future<Uint8List> attachment(

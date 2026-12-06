@@ -484,4 +484,31 @@ class AppL10nHe extends AppL10n {
   @override
   String get attachmentDownloadFailed =>
       'לא ניתן להוריד את הקובץ. כדאי לבדוק את החיבור ולנסות שוב.';
+
+  @override
+  String get search => 'חיפוש';
+
+  @override
+  String get searchHint => 'חיפוש בדואר';
+
+  @override
+  String get searchNoResults => 'לא נמצאו הודעות';
+
+  @override
+  String get searchSavedOnly =>
+      'מוצג רק דואר שנשמר בטלפון הזה. לא ניתן היה להתחבר לשרת.';
+
+  @override
+  String get searchSearching => 'מחפש בשרת…';
+
+  @override
+  String get allInboxes => 'כל תיבות הדואר הנכנס';
+
+  @override
+  String get moveToFolder => 'העברה לתיקייה';
+
+  @override
+  String movedTo(String folder) {
+    return 'הועבר אל $folder';
+  }
 }

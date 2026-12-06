@@ -143,6 +143,28 @@ class FakeBackend implements MailBackend {
   }
 
   @override
+  Future<List<MessageSummary>> search(
+    String folderId,
+    String query, {
+    int limit = 50,
+  }) async {
+    _check();
+    server.calls.add('search $folderId $query');
+    final q = query.toLowerCase();
+    final found = [
+      for (final m in server.inFolder(folderId))
+        if ([
+          m.from.email,
+          m.from.name,
+          m.subject,
+          server.bodies['$folderId/${m.id}']?.text ?? '',
+        ].join(' ').toLowerCase().contains(q))
+          m,
+    ]..sort((a, b) => b.date.compareTo(a.date));
+    return found.take(limit).toList();
+  }
+
+  @override
   Future<MessageBody> body(String folderId, String messageId) async {
     _check();
     server.calls.add('body $folderId $messageId');

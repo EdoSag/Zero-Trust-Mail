@@ -140,5 +140,13 @@
   "attachmentSaved": "נשמר",
   "attachmentNoApp": "אין בטלפון אפליקציה שפותחת קובץ מהסוג הזה. אפשר לשמור אותו במקום.",
   "attachmentOpenFailed": "לא ניתן לפתוח את הקובץ.",
-  "attachmentDownloadFailed": "לא ניתן להוריד את הקובץ. כדאי לבדוק את החיבור ולנסות שוב."
+  "attachmentDownloadFailed": "לא ניתן להוריד את הקובץ. כדאי לבדוק את החיבור ולנסות שוב.",
+  "search": "חיפוש",
+  "searchHint": "חיפוש בדואר",
+  "searchNoResults": "לא נמצאו הודעות",
+  "searchSavedOnly": "מוצג רק דואר שנשמר בטלפון הזה. לא ניתן היה להתחבר לשרת.",
+  "searchSearching": "מחפש בשרת…",
+  "allInboxes": "כל תיבות הדואר הנכנס",
+  "moveToFolder": "העברה לתיקייה",
+  "movedTo": "הועבר אל {folder}"
 }
