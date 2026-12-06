@@ -113,11 +113,9 @@ void main() {
   });
 
   test('one being sent elsewhere is left alone', () async {
-    await store.put(
-      entry(
-        'a',
-      ).copyWith(sendingSince: () => t0.subtract(const Duration(minutes: 1))),
-    );
+    final since = t0.subtract(const Duration(minutes: 1));
+    await store.put(entry('a').copyWith(sendingSince: () => since));
+    expect(await store.claim('a', since), isTrue);
     expect((await run()).sent, isEmpty);
     expect(nextWake(store.entries.values), t0.add(const Duration(minutes: 9)));
     // The other side died: tried again after the time-out.
@@ -177,6 +175,34 @@ void main() {
       await open().put(entry('a'));
       File('${dir.path}/a.ztout').renameSync('${dir.path}/b.ztout');
       expect(await open().all(), isEmpty);
+    });
+
+    test('only one sender holds an entry at a time', () async {
+      final a = open(), b = open();
+      expect(await a.claim('x', t0), isTrue);
+      expect(await b.claim('x', t0.add(const Duration(minutes: 1))), isFalse);
+      // The claim is not an entry.
+      expect(await b.all(), isEmpty);
+      await a.unclaim('x');
+      expect(await b.claim('x', t0), isTrue);
+      // Left by a sender that stopped: taken over after the time-out.
+      expect(await a.claim('x', t0.add(sendingTimeout)), isTrue);
+    });
+
+    test('two runs at once send it once', () async {
+      final store = open();
+      await store.put(entry('a'));
+      final runs = await Future.wait([
+        for (var i = 0; i < 2; i++)
+          runOutbox(
+            store: open(),
+            backendFor: (e) async => FakeBackend(mail, e.account, 'pw'),
+            clockNow: () => t0,
+          ),
+      ]);
+      expect([for (final r in runs) ...r.sent], hasLength(1));
+      expect(mail.calls.where((c) => c == 'send'), hasLength(1));
+      expect(await store.all(), isEmpty);
     });
 
     test('without its key, nothing reads, and nothing breaks', () async {

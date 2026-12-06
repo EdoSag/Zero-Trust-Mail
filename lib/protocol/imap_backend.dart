@@ -514,17 +514,23 @@ class ImapBackend implements MailBackend {
     }
     // Gmail and Outlook keep their own copy; other servers need one.
     if (!_serverStoresSent) {
-      await _run((client) async {
-        final boxes = await client.listMailboxes(recursive: true);
-        final sent = boxes.where((b) => b.isSent).firstOrNull;
-        if (sent != null) {
-          await client.appendMessage(
-            mime,
-            targetMailbox: sent,
-            flags: [em.MessageFlags.seen],
-          );
-        }
-      });
+      // The mail has gone: a missing Sent copy must not read as a failed
+      // send, or the outbox would send it again.
+      try {
+        await _run((client) async {
+          final boxes = await client.listMailboxes(recursive: true);
+          final sent = boxes.where((b) => b.isSent).firstOrNull;
+          if (sent != null) {
+            await client.appendMessage(
+              mime,
+              targetMailbox: sent,
+              flags: [em.MessageFlags.seen],
+            );
+          }
+        });
+      } on Object {
+        // Kept without a Sent copy.
+      }
     }
   }
 
