@@ -410,11 +410,10 @@ Future<void> writeMessage(
       if (message.cc.isNotEmpty) '${l.ccLabel}: ${formatAddresses(message.cc)}',
     ].join('\n'),
   );
-  final sent = await Navigator.of(context).push<bool>(
+  await Navigator.of(context).push<bool>(
     MaterialPageRoute(
       builder: (_) =>
           ComposePage(accountId: accountId, mode: mode, draft: draft),
     ),
   );
-  if (sent == true && context.mounted) showSnack(context, l.messageSent);
 }

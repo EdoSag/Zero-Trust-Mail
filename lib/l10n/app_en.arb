@@ -251,5 +251,79 @@
   },
   "openMessage": "Open message",
   "conversationsSetting": "Group by conversation",
-  "conversationsSettingHint": "Replies share one row with the message they answer."
+  "conversationsSettingHint": "Replies share one row with the message they answer.",
+  "undoAction": "Undo",
+  "sendLater": "Send later",
+  "sendLaterQueued": "Will be sent {time}",
+  "@sendLaterQueued": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sendLaterTomorrowMorning": "Tomorrow morning",
+  "sendLaterTomorrowAfternoon": "Tomorrow afternoon",
+  "sendLaterNextWeek": "Next week",
+  "sendLaterPick": "Pick a date and time",
+  "sendLaterPast": "That time has passed. Pick a later one.",
+  "outbox": "Outbox",
+  "outboxEmpty": "Nothing is waiting to go.",
+  "outboxSendsAt": "Sends {time}",
+  "@outboxSendsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outboxRetry": "Not sent: {reason}. Tries again {time}.",
+  "@outboxRetry": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outboxHeld": "Not sent: {reason}. Fix it, then tap Send now.",
+  "@outboxHeld": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "outboxFailedSnack": "Not sent: {reason}. It waits in the Outbox.",
+  "@outboxFailedSnack": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "outboxReasonOffline": "no connection",
+  "outboxReasonSignIn": "the server refused the password",
+  "outboxReasonCertificate": "the server's certificate can't be trusted",
+  "outboxReasonServer": "the server refused it",
+  "outboxSendNow": "Send now",
+  "outboxEdit": "Edit",
+  "outboxDeleteTitle": "Delete this message?",
+  "outboxDeleteBody": "It won't be sent.",
+  "outboxDeleted": "Deleted. It won't be sent.",
+  "outboxNotifyTitle": "A message wasn't sent",
+  "outboxNotifyChannel": "Messages not sent",
+  "undoSetting": "Undo send",
+  "undoSettingHint": "How long you can take a message back after Send",
+  "undoOff": "Off",
+  "undoSeconds": "{n} seconds",
+  "@undoSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -15,6 +15,8 @@ import 'package:zerotrust_mail/import/import_files.dart';
 import 'package:zerotrust_mail/l10n/l10n.dart';
 import 'package:zerotrust_mail/notify/notify_host.dart';
 import 'package:zerotrust_mail/notify/notify_providers.dart';
+import 'package:zerotrust_mail/outbox/outbox.dart';
+import 'package:zerotrust_mail/outbox/outbox_providers.dart';
 import 'package:zerotrust_mail/sync/mail_service.dart';
 
 import 'fake_mail.dart';
@@ -100,6 +102,18 @@ class FakeAttachmentFiles implements AttachmentFiles {
 /// What the last [app] handed to the phone.
 late FakeAttachmentFiles files;
 
+/// Records when the outbox asked Android to run it.
+class FakeOutboxScheduler implements OutboxScheduler {
+  final wakes = <DateTime?>[];
+
+  @override
+  Future<void> wakeAt(DateTime? at) async => wakes.add(at);
+}
+
+/// The outbox of the last [app], and its Android runs.
+late MemoryOutboxStore outboxStore;
+late FakeOutboxScheduler outboxScheduler;
+
 /// [secrets] maps account ids to the passwords this "phone" holds.
 Widget app(
   Widget home, {
@@ -117,6 +131,8 @@ Widget app(
   final fake = server = mail ?? FakeMailServer();
   final store = InMemoryCredentialStore()..secrets.addAll(secrets);
   final handed = files = FakeAttachmentFiles();
+  final queued = outboxStore = MemoryOutboxStore();
+  final wakes = outboxScheduler = FakeOutboxScheduler();
   return ProviderScope(
     key: key,
     overrides: [
@@ -128,6 +144,8 @@ Widget app(
             FakeBackend(servers[account.id] ?? fake, account, secret),
       ),
       attachmentFilesProvider.overrideWithValue(handed),
+      outboxStoreProvider.overrideWithValue(queued),
+      outboxSchedulerProvider.overrideWithValue(wakes),
       notifyStoreProvider.overrideWithValue(
         notifyStore ?? InMemoryPreferencesStore(),
       ),

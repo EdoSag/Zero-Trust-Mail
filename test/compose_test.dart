@@ -68,6 +68,9 @@ Future<void> startNew(WidgetTester tester) async {
 Future<void> send(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Send'));
   await tester.pumpAndSettle();
+  // Past the seconds Undo is offered, when the outbox sends it.
+  await tester.pump(const Duration(seconds: 6));
+  await tester.pumpAndSettle();
 }
 
 Finder field(String key) => find.byKey(Key('compose-$key'));
@@ -262,7 +265,6 @@ void main() {
     expect(sent.subject, 'Picnic');
     expect(sent.text, 'Sunday at 11?');
     expect(sent.inReplyTo, isNull);
-    expect(find.text('Sent'), findsWidgets);
     expect(find.text('Lunch on Friday?'), findsOneWidget);
   });
 
@@ -295,6 +297,7 @@ void main() {
     await send(tester);
     await tester.tap(find.widgetWithText(TextButton, 'Send'));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 6));
     expect(server.sent.single.subject, '');
   });
 
@@ -320,9 +323,8 @@ void main() {
     expect(sent.references, ['<lunch@example.com>']);
     expect(sent.text, startsWith('Yes!\n\nOn '));
     expect(sent.cc.length, 2);
-    // Back on the message, with the "Sent" note.
+    // Back on the message.
     expect(find.text('Reply all'), findsOneWidget);
-    expect(find.text('Sent'), findsOneWidget);
   });
 
   testWidgets('Reply all shows only when it reaches more people', (
@@ -383,7 +385,9 @@ void main() {
     expect(server.calls, contains('attachment INBOX 100 2'));
   });
 
-  testWidgets('a failed send keeps the message and says why', (tester) async {
+  testWidgets('offline, the message waits in the Outbox and goes later', (
+    tester,
+  ) async {
     await openHome(tester);
     await startNew(tester);
     await tester.enterText(field('to'), 'noa@example.com');
@@ -392,18 +396,91 @@ void main() {
     server.failWith = MailFailure.offline;
     await send(tester);
 
+    expect(server.sent, isEmpty);
     expect(
-      find.text(
-        'Not sent: no connection. Your message is still here, try again.',
-      ),
+      find.text('Not sent: no connection. It waits in the Outbox.'),
       findsOneWidget,
     );
-    expect(textOf(tester, 'body'), 'Long text I wrote');
-    expect(find.text('New message'), findsOneWidget);
+    final waiting = outboxStore.entries.values.single;
+    expect(waiting.attempts, 1);
+    expect(waiting.message.text, 'Long text I wrote');
+    // Android is asked to try again while the app is closed.
+    expect(outboxScheduler.wakes.last, waiting.sendAt);
 
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Outbox'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hi'), findsOneWidget);
+    expect(
+      find.textContaining('Not sent: no connection. Tries again'),
+      findsOneWidget,
+    );
+
+    // A minute later the connection is back.
     server.failWith = null;
-    await send(tester);
+    await tester.pump(const Duration(minutes: 1, seconds: 1));
+    await tester.pumpAndSettle();
     expect(server.sent.single.text, 'Long text I wrote');
+    expect(outboxStore.entries, isEmpty);
+    expect(find.text('Nothing is waiting to go.'), findsOneWidget);
+    expect(outboxScheduler.wakes.last, isNull);
+  });
+
+  testWidgets('Undo takes the message back into the compose screen', (
+    tester,
+  ) async {
+    await openHome(tester);
+    await startNew(tester);
+    await tester.enterText(field('to'), 'noa@example.com');
+    await tester.enterText(field('subject'), 'Oops');
+    await tester.enterText(field('body'), 'Not yet');
+    await tester.tap(find.byTooltip('Send'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sending…'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('New message'), findsOneWidget);
+    expect(textOf(tester, 'subject'), 'Oops');
+    expect(textOf(tester, 'body'), 'Not yet');
+    await tester.pump(const Duration(seconds: 10));
+    expect(server.sent, isEmpty);
+    expect(outboxStore.entries, isEmpty);
+
+    // Back keeps it in Drafts, like any message written.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(server.calls, contains(startsWith('saveDraft')));
+  });
+
+  testWidgets('send later waits for its time, and can be sent now', (
+    tester,
+  ) async {
+    await openHome(tester);
+    await startNew(tester);
+    await tester.enterText(field('to'), 'noa@example.com');
+    await tester.enterText(field('subject'), 'Birthday');
+    await tester.tap(find.byTooltip('Send later'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tomorrow morning'));
+    await tester.pumpAndSettle();
+
+    final waiting = outboxStore.entries.values.single;
+    expect(waiting.later, isTrue);
+    expect(waiting.sendAt.hour, 8);
+    expect(find.textContaining('Will be sent'), findsOneWidget);
+    await tester.pump(const Duration(minutes: 5));
+    expect(server.sent, isEmpty);
+
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Outbox'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Sends '), findsOneWidget);
+    await tester.tap(find.text('Send now'));
+    await tester.pumpAndSettle();
+    expect(server.sent.single.subject, 'Birthday');
   });
 
   testWidgets('the bin throws a message away after asking', (tester) async {
@@ -491,6 +568,26 @@ void main() {
     expect(find.text('נושא'), findsOneWidget);
     expect(Directionality.of(tester.element(field('body'))), TextDirection.rtl);
     expect(textOf(tester, 'body'), contains('כתב/ה:'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Hebrew send later and outbox fit right to left', (tester) async {
+    await openHome(tester, locale: ZtLanguages.hebrew);
+    await startNew(tester);
+    await tester.enterText(field('to'), 'noa@example.com');
+    await tester.enterText(field('subject'), 'יום הולדת');
+    await tester.tap(find.byTooltip('שליחה מאוחר יותר'));
+    await tester.pumpAndSettle();
+    expect(find.text('בשבוע הבא'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('מחר בבוקר'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DrawerButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('דואר יוצא'));
+    await tester.pumpAndSettle();
+    expect(find.text('יום הולדת'), findsOneWidget);
+    expect(find.text('שליחה עכשיו'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

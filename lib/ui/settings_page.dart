@@ -35,16 +35,53 @@ class MailViewSwitches extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final prefs = ref.watch(mailPrefsProvider).value;
-    return SwitchListTile(
-      secondary: const Icon(Icons.forum_outlined),
-      title: Text(l.conversationsSetting),
-      subtitle: Text(l.conversationsSettingHint),
-      value: prefs?.conversations ?? true,
-      onChanged: prefs == null
-          ? null
-          : (on) => ref
-                .read(mailPrefsProvider.notifier)
-                .change((p) => p.copyWith(conversations: on)),
+    final notifier = ref.read(mailPrefsProvider.notifier);
+    String undoLabel(int s) => s == 0 ? l.undoOff : l.undoSeconds(s);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SwitchListTile(
+          secondary: const Icon(Icons.forum_outlined),
+          title: Text(l.conversationsSetting),
+          subtitle: Text(l.conversationsSettingHint),
+          value: prefs?.conversations ?? true,
+          onChanged: prefs == null
+              ? null
+              : (on) => notifier.change((p) => p.copyWith(conversations: on)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.undo),
+          title: Text(l.undoSetting),
+          subtitle: Text(
+            '${l.undoSettingHint}: ${undoLabel(prefs?.undoSeconds ?? 5)}',
+          ),
+          enabled: prefs != null,
+          onTap: () async {
+            final picked = await showModalBottomSheet<int>(
+              context: context,
+              showDragHandle: true,
+              builder: (ctx) => SafeArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final s in MailPrefs.undoChoices)
+                      ListTile(
+                        title: Text(undoLabel(s)),
+                        trailing: s == prefs?.undoSeconds
+                            ? const Icon(Icons.check)
+                            : null,
+                        onTap: () => Navigator.of(ctx).pop(s),
+                      ),
+                  ],
+                ),
+              ),
+            );
+            if (picked != null) {
+              await notifier.change((p) => p.copyWith(undoSeconds: picked));
+            }
+          },
+        ),
+      ],
     );
   }
 }

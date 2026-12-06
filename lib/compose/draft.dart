@@ -30,7 +30,9 @@ class Draft {
     this.inReplyTo,
     this.references = const [],
     this.forwarded = const [],
+    this.files = const [],
     this.draftId,
+    this.inDrafts = true,
   });
 
   final List<MailAddress> to;
@@ -42,10 +44,32 @@ class Draft {
   final List<String> references;
   final List<ForwardedAttachment> forwarded;
 
+  /// Files already in hand (a message taken back from the outbox).
+  final List<OutgoingAttachment> files;
+
   /// The Message-ID of the saved draft this was opened from; null for a
   /// message that was never saved.
   final String? draftId;
+
+  /// Whether a copy under [draftId] is in the Drafts folder. False for a
+  /// message taken back from the outbox: it keeps its Message-ID, but its
+  /// draft was deleted when it was queued.
+  final bool inDrafts;
 }
+
+/// A message taken back from the outbox, to write on.
+Draft draftOfQueued(OutgoingMessage m) => Draft(
+  to: m.to,
+  cc: m.cc,
+  bcc: m.bcc,
+  subject: m.subject,
+  text: m.text,
+  inReplyTo: m.inReplyTo,
+  references: m.references,
+  files: m.attachments,
+  draftId: m.messageIdHeader,
+  inDrafts: false,
+);
 
 /// A saved draft (from the Drafts folder) opened again to keep writing.
 Draft draftOfSaved({

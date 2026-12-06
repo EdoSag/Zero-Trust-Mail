@@ -13,7 +13,9 @@ import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -37,6 +39,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 object MailCheck {
     private const val WORK = "zt_mail_new_mail_check"
+    private const val OUTBOX_WORK = "zt_mail_outbox"
     private const val CHANNEL_ID = "new_mail"
     private const val FIRST_NOTIFICATION_ID = 5100
 
@@ -51,6 +54,27 @@ object MailCheck {
         // push the next check back.
         WorkManager.getInstance(context)
             .enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, request)
+    }
+
+    /**
+     * Runs the outbox (`outboxSend` in lib/main.dart) once, [delayMs] from
+     * now, when there is a connection. Replaces the run asked for before:
+     * the app asks again whenever the outbox changes.
+     */
+    fun scheduleOutbox(context: Context, delayMs: Long) {
+        val request = OneTimeWorkRequestBuilder<OutboxWorker>()
+            .setInitialDelay(delayMs.coerceAtLeast(0), TimeUnit.MILLISECONDS)
+            .setConstraints(
+                Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build(),
+            )
+            .setBackoffCriteria(BackoffPolicy.LINEAR, 1, TimeUnit.MINUTES)
+            .build()
+        WorkManager.getInstance(context)
+            .enqueueUniqueWork(OUTBOX_WORK, ExistingWorkPolicy.REPLACE, request)
+    }
+
+    fun cancelOutbox(context: Context) {
+        WorkManager.getInstance(context).cancelUniqueWork(OUTBOX_WORK)
     }
 
     fun cancel(context: Context) {
@@ -101,7 +125,18 @@ object MailCheck {
 
 /** Runs the Dart side of the check in an engine of its own. */
 class MailCheckWorker(context: Context, params: WorkerParameters) :
-    CoroutineWorker(context, params) {
+    DartJobWorker(context, params, "newMailCheck")
+
+/** Sends the outbox while the app is closed. */
+class OutboxWorker(context: Context, params: WorkerParameters) :
+    DartJobWorker(context, params, "outboxSend")
+
+/** Runs [entrypoint] of lib/main.dart in an engine of its own. */
+abstract class DartJobWorker(
+    context: Context,
+    params: WorkerParameters,
+    private val entrypoint: String,
+) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         val context = applicationContext
@@ -125,16 +160,28 @@ class MailCheckWorker(context: Context, params: WorkerParameters) :
                             )
                             "notificationsAllowed" ->
                                 result.success(MailCheck.notificationsAllowed(context))
+                            // The outbox asks for its next run as it ends.
+                            "outboxAt" -> {
+                                MailCheck.scheduleOutbox(
+                                    context,
+                                    call.argument<Number>("delayMs")?.toLong() ?: 0L,
+                                )
+                                result.success(null)
+                            }
+                            "outboxCancel" -> {
+                                MailCheck.cancelOutbox(context)
+                                result.success(null)
+                            }
                             "finish" -> {
                                 result.success(null)
                                 finished.complete(Unit)
                             }
-                            // Scheduling is the app screen's business.
+                            // The new-mail schedule is the app screen's business.
                             else -> result.notImplemented()
                         }
                     }
                 engine.dartExecutor.executeDartEntrypoint(
-                    DartExecutor.DartEntrypoint(loader.findAppBundlePath(), "newMailCheck"),
+                    DartExecutor.DartEntrypoint(loader.findAppBundlePath(), entrypoint),
                 )
             }
         }
