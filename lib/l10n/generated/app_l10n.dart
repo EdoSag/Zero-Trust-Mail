@@ -1674,6 +1674,240 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Delete template'**
   String get deleteTemplate;
+
+  /// No description provided for @snooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze'**
+  String get snooze;
+
+  /// No description provided for @snoozeUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze until'**
+  String get snoozeUntil;
+
+  /// No description provided for @snoozeLaterToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Later today'**
+  String get snoozeLaterToday;
+
+  /// No description provided for @snoozeThisEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'This evening'**
+  String get snoozeThisEvening;
+
+  /// No description provided for @snoozedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed until {when}'**
+  String snoozedUntil(String when);
+
+  /// No description provided for @snoozeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t snooze. Check your connection and try again.'**
+  String get snoozeFailed;
+
+  /// No description provided for @unsnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsnooze'**
+  String get unsnooze;
+
+  /// No description provided for @unsnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'Back where it was'**
+  String get unsnoozed;
+
+  /// No description provided for @snoozedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {when}'**
+  String snoozedNote(String when);
+
+  /// No description provided for @backFromSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Back from snooze'**
+  String get backFromSnooze;
+
+  /// No description provided for @rules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get rules;
+
+  /// No description provided for @rulesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort new mail on this phone'**
+  String get rulesHint;
+
+  /// No description provided for @rulesExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules run on your phones when new mail reaches the inbox. They are kept in your encrypted vault, so each of your phones applies the same ones.'**
+  String get rulesExplained;
+
+  /// No description provided for @noRules.
+  ///
+  /// In en, this message translates to:
+  /// **'No rules yet. A rule can mark new mail read, star it or move it, by sender, recipient or subject.'**
+  String get noRules;
+
+  /// No description provided for @newRule.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule'**
+  String get newRule;
+
+  /// No description provided for @editRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit rule'**
+  String get editRule;
+
+  /// No description provided for @deleteRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete rule'**
+  String get deleteRule;
+
+  /// No description provided for @makeRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a rule'**
+  String get makeRule;
+
+  /// No description provided for @ruleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get ruleName;
+
+  /// No description provided for @ruleAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get ruleAccount;
+
+  /// No description provided for @allAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'All accounts'**
+  String get allAccounts;
+
+  /// No description provided for @ruleWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When new mail has'**
+  String get ruleWhen;
+
+  /// No description provided for @ruleFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender contains'**
+  String get ruleFrom;
+
+  /// No description provided for @ruleTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient contains'**
+  String get ruleTo;
+
+  /// No description provided for @ruleSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject contains'**
+  String get ruleSubject;
+
+  /// No description provided for @ruleThen.
+  ///
+  /// In en, this message translates to:
+  /// **'Then'**
+  String get ruleThen;
+
+  /// No description provided for @ruleMarkRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get ruleMarkRead;
+
+  /// No description provided for @ruleStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get ruleStar;
+
+  /// No description provided for @ruleMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to'**
+  String get ruleMove;
+
+  /// No description provided for @ruleDontMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave in the inbox'**
+  String get ruleDontMove;
+
+  /// No description provided for @ruleOtherFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Another folder…'**
+  String get ruleOtherFolder;
+
+  /// No description provided for @ruleFolderNeedsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'To move to a folder of your own, pick one account first.'**
+  String get ruleFolderNeedsAccount;
+
+  /// No description provided for @ruleNeedsCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in a sender, recipient or subject'**
+  String get ruleNeedsCondition;
+
+  /// No description provided for @ruleNeedsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what the rule does'**
+  String get ruleNeedsAction;
+
+  /// No description provided for @saveRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Save rule'**
+  String get saveRule;
+
+  /// No description provided for @ruleFromIs.
+  ///
+  /// In en, this message translates to:
+  /// **'From: {text}'**
+  String ruleFromIs(String text);
+
+  /// No description provided for @ruleToIs.
+  ///
+  /// In en, this message translates to:
+  /// **'To: {text}'**
+  String ruleToIs(String text);
+
+  /// No description provided for @ruleSubjectIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject: {text}'**
+  String ruleSubjectIs(String text);
+
+  /// No description provided for @ruleMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To {folder}'**
+  String ruleMoveTo(String folder);
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

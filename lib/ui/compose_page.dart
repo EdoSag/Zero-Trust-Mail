@@ -17,6 +17,7 @@ import '../app/mail_prefs.dart';
 import '../outbox/outbox.dart';
 import '../outbox/outbox_providers.dart';
 import '../protocol/mail_backend.dart';
+import '../snooze/snooze.dart';
 import '../templates/templates.dart';
 import 'common.dart';
 
@@ -680,7 +681,20 @@ class _ComposePageState extends ConsumerState<ComposePage> {
 
 /// Asks when a message should go: a few usual times, or any day and time.
 /// Null when the user closes it.
-Future<DateTime?> pickSendTime(BuildContext context, {DateTime? now}) async {
+Future<DateTime?> pickSendTime(BuildContext context, {DateTime? now}) =>
+    pickLaterTime(context, now: now);
+
+/// Asks until when to snooze: later today and this evening too.
+Future<DateTime?> pickSnoozeTime(BuildContext context, {DateTime? now}) =>
+    pickLaterTime(context, now: now, snooze: true);
+
+/// A time ahead: a few usual ones, or any day and time. Null when the
+/// user closes it.
+Future<DateTime?> pickLaterTime(
+  BuildContext context, {
+  DateTime? now,
+  bool snooze = false,
+}) async {
   final l = context.l10n;
   final locale = Localizations.localeOf(context).toLanguageTag();
   final base = now ?? clock.now();
@@ -689,37 +703,46 @@ Future<DateTime?> pickSendTime(BuildContext context, {DateTime? now}) async {
     weekStart: locale.startsWith('he') ? DateTime.sunday : DateTime.monday,
   );
   final format = DateFormat.MMMEd(locale).add_Hm();
+  final ({DateTime? laterToday, DateTime? thisEvening}) today = snooze
+      ? snoozeTodayChoices(base)
+      : (laterToday: null, thisEvening: null);
   final picked = await showModalBottomSheet<Object>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (ctx) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text(
-              l.sendLater,
-              style: Theme.of(ctx).textTheme.titleMedium,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                snooze ? l.snoozeUntil : l.sendLater,
+                style: Theme.of(ctx).textTheme.titleMedium,
+              ),
             ),
-          ),
-          for (final (label, at) in [
-            (l.sendLaterTomorrowMorning, choices.tomorrowMorning),
-            (l.sendLaterTomorrowAfternoon, choices.tomorrowAfternoon),
-            (l.sendLaterNextWeek, choices.nextWeek),
-          ])
+            for (final (label, at) in [
+              if (today.laterToday case final at? when at != today.thisEvening)
+                (l.snoozeLaterToday, at),
+              if (today.thisEvening case final at?) (l.snoozeThisEvening, at),
+              (l.sendLaterTomorrowMorning, choices.tomorrowMorning),
+              (l.sendLaterTomorrowAfternoon, choices.tomorrowAfternoon),
+              (l.sendLaterNextWeek, choices.nextWeek),
+            ])
+              ListTile(
+                leading: const Icon(Icons.schedule_outlined),
+                title: Text(label),
+                trailing: Text(format.format(at)),
+                onTap: () => Navigator.of(ctx).pop(at),
+              ),
             ListTile(
-              leading: const Icon(Icons.schedule_outlined),
-              title: Text(label),
-              trailing: Text(format.format(at)),
-              onTap: () => Navigator.of(ctx).pop(at),
+              leading: const Icon(Icons.edit_calendar_outlined),
+              title: Text(l.sendLaterPick),
+              onTap: () => Navigator.of(ctx).pop('pick'),
             ),
-          ListTile(
-            leading: const Icon(Icons.edit_calendar_outlined),
-            title: Text(l.sendLaterPick),
-            onTap: () => Navigator.of(ctx).pop('pick'),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

@@ -20,6 +20,8 @@ import 'package:zerotrust_mail/notify/notify_providers.dart';
 import 'package:zerotrust_mail/outbox/outbox.dart';
 import 'package:zerotrust_mail/outbox/outbox_providers.dart';
 import 'package:zerotrust_mail/protect/unsubscribe.dart';
+import 'package:zerotrust_mail/rules/rules.dart';
+import 'package:zerotrust_mail/snooze/snooze.dart';
 import 'package:zerotrust_mail/store/item_list.dart';
 import 'package:zerotrust_mail/templates/templates.dart';
 import 'package:zerotrust_mail/sync/mail_service.dart';
@@ -158,6 +160,12 @@ final wkdKeys = <String, Uint8List>{};
 /// Templates of the last [app].
 late MemoryItemList<MailTemplate> templateList;
 
+/// Snoozes and rules of the last [app]; [notifyPrefs] is its Keystore
+/// store (snooze alarms, new-mail settings).
+late MemoryItemList<Snooze> snoozeList;
+late MemoryItemList<MailRule> ruleList;
+late PreferencesStore notifyPrefs;
+
 /// One-click unsubscribe requests the last [app] sent; [oneClickWorks]
 /// says whether the list takes them.
 final oneClickPosts = <Uri>[];
@@ -196,6 +204,9 @@ Widget app(
   final templates = templateList = MemoryItemList<MailTemplate>((t) => t.id);
   oneClickPosts.clear();
   oneClickWorks = true;
+  final snoozes = snoozeList = MemoryItemList<Snooze>((s) => s.id);
+  final rules = ruleList = MemoryItemList<MailRule>((r) => r.id);
+  final keystore = notifyPrefs = notifyStore ?? InMemoryPreferencesStore();
   return ProviderScope(
     key: key,
     overrides: [
@@ -222,9 +233,9 @@ Widget app(
         oneClickPosts.add(uri);
         return oneClickWorks;
       }),
-      notifyStoreProvider.overrideWithValue(
-        notifyStore ?? InMemoryPreferencesStore(),
-      ),
+      snoozeListProvider.overrideWithValue(snoozes),
+      ruleListProvider.overrideWithValue(rules),
+      notifyStoreProvider.overrideWithValue(keystore),
       if (notifyHost != null) notifyHostProvider.overrideWithValue(notifyHost),
       if (picker != null) attachmentPickerProvider.overrideWithValue(picker),
       if (importPicker != null)
