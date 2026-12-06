@@ -620,4 +620,55 @@ class AppL10nHe extends AppL10n {
   String undoSeconds(int n) {
     return '$n שניות';
   }
+
+  @override
+  String get showFormatted => 'הצגה מעוצבת';
+
+  @override
+  String get showPlainText => 'הצגה כטקסט פשוט';
+
+  @override
+  String get imagesBlocked =>
+      'תמונות מהאינטרנט מוסתרות, כדי שהשולח לא יידע שפתחת את ההודעה.';
+
+  @override
+  String get showImages => 'הצגת תמונות';
+
+  @override
+  String alwaysShowImages(String sender) {
+    return 'תמיד מ-$sender';
+  }
+
+  @override
+  String trackersRemoved(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'הוסרו $n רכיבי מעקב',
+      one: 'הוסר רכיב מעקב אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openLinkTitle => 'לפתוח את הקישור?';
+
+  @override
+  String get openLinkAction => 'פתיחה';
+
+  @override
+  String get copyLink => 'העתקה';
+
+  @override
+  String get linkCopied => 'הקישור הועתק';
+
+  @override
+  String get linkOpenFailed => 'אין בטלפון אפליקציה שפותחת את הקישור.';
+
+  @override
+  String get formattedSetting => 'הצגת הודעות בעיצוב המקורי';
+
+  @override
+  String get formattedSettingHint =>
+      'תמונות מהאינטרנט מוסתרות עד שמאשרים אותן. כבוי: טקסט פשוט.';
 }

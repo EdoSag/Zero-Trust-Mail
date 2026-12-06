@@ -112,6 +112,29 @@ void main() {
     expect(body.attachments.single.inline, isFalse);
   });
 
+  test('a picture sent inside the mail is put into its HTML', () {
+    const raw =
+        'From: shop@example.com\r\n'
+        'Subject: Logo\r\n'
+        'MIME-Version: 1.0\r\n'
+        'Content-Type: multipart/related; boundary="b1"\r\n'
+        '\r\n'
+        '--b1\r\n'
+        'Content-Type: text/html; charset=utf-8\r\n'
+        '\r\n'
+        '<p>Hi <img src="cid:logo@shop"></p>\r\n'
+        '--b1\r\n'
+        'Content-Type: image/png\r\n'
+        'Content-ID: <logo@shop>\r\n'
+        'Content-Transfer-Encoding: base64\r\n'
+        'Content-Disposition: inline\r\n'
+        '\r\n'
+        'AQID\r\n'
+        '--b1--\r\n';
+    final body = bodyOf(em.MimeMessage.parseFromText(raw));
+    expect(body.html, contains('src="data:image/png;base64,AQID"'));
+  });
+
   test('outgoing mail keeps recipients, threading and both text forms', () {
     final mime = mimeOf(
       const OutgoingMessage(

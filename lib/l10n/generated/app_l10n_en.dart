@@ -626,4 +626,55 @@ class AppL10nEn extends AppL10n {
   String undoSeconds(int n) {
     return '$n seconds';
   }
+
+  @override
+  String get showFormatted => 'Show formatted';
+
+  @override
+  String get showPlainText => 'Show as plain text';
+
+  @override
+  String get imagesBlocked =>
+      'Pictures from the internet are hidden, so the sender can\'t tell that you opened this.';
+
+  @override
+  String get showImages => 'Show pictures';
+
+  @override
+  String alwaysShowImages(String sender) {
+    return 'Always from $sender';
+  }
+
+  @override
+  String trackersRemoved(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n trackers removed',
+      one: '1 tracker removed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openLinkTitle => 'Open this link?';
+
+  @override
+  String get openLinkAction => 'Open';
+
+  @override
+  String get copyLink => 'Copy';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get linkOpenFailed => 'No app on this phone opens this link.';
+
+  @override
+  String get formattedSetting => 'Show mail formatted';
+
+  @override
+  String get formattedSettingHint =>
+      'Pictures from the internet stay hidden until you allow them. Off: plain text.';
 }

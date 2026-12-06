@@ -180,5 +180,18 @@
   "undoSetting": "ביטול שליחה",
   "undoSettingHint": "כמה זמן אפשר להחזיר הודעה אחרי השליחה",
   "undoOff": "כבוי",
-  "undoSeconds": "{n} שניות"
+  "undoSeconds": "{n} שניות",
+  "showFormatted": "הצגה מעוצבת",
+  "showPlainText": "הצגה כטקסט פשוט",
+  "imagesBlocked": "תמונות מהאינטרנט מוסתרות, כדי שהשולח לא יידע שפתחת את ההודעה.",
+  "showImages": "הצגת תמונות",
+  "alwaysShowImages": "תמיד מ-{sender}",
+  "trackersRemoved": "{n, plural, =1{הוסר רכיב מעקב אחד} other{הוסרו {n} רכיבי מעקב}}",
+  "openLinkTitle": "לפתוח את הקישור?",
+  "openLinkAction": "פתיחה",
+  "copyLink": "העתקה",
+  "linkCopied": "הקישור הועתק",
+  "linkOpenFailed": "אין בטלפון אפליקציה שפותחת את הקישור.",
+  "formattedSetting": "הצגת הודעות בעיצוב המקורי",
+  "formattedSettingHint": "תמונות מהאינטרנט מוסתרות עד שמאשרים אותן. כבוי: טקסט פשוט."
 }

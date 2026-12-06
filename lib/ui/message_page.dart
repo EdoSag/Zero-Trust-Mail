@@ -1,13 +1,15 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 
 import '../accounts/accounts_store.dart';
+import '../app/mail_prefs.dart';
 import '../attachments/attachment_files.dart';
 import '../compose/draft.dart';
+import '../html/safe_html.dart';
 import '../l10n/l10n.dart';
 import '../protocol/mail_backend.dart';
 import '../sync/mail_service.dart';
@@ -15,6 +17,7 @@ import 'common.dart';
 import 'compose_page.dart';
 import 'folder_actions.dart';
 import 'html_text.dart';
+import 'html_view.dart';
 import 'mailbox_page.dart';
 
 /// One message: who, when, the text and the attachment list. Opening it
@@ -43,6 +46,18 @@ class _MessagePageState extends ConsumerState<MessagePage> {
 
   /// Attachments being downloaded now, by part id.
   final _busy = <String>{};
+
+  /// Formatted or plain text, when the user switched for this message;
+  /// null follows the setting.
+  bool? _formatted;
+
+  /// The user let this message load its pictures from the internet.
+  bool _showImages = false;
+
+  bool _isFormatted(MessageBody body) =>
+      body.html != null &&
+      (_formatted ??
+          (ref.watch(mailPrefsProvider).value ?? const MailPrefs()).formatted);
 
   /// Downloads [a] and hands it to [use]; says so when it fails.
   Future<void> _withFile(
@@ -269,61 +284,111 @@ class _MessagePageState extends ConsumerState<MessagePage> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
-          SelectableText(
-            message.subject.isEmpty ? l.noSubject : message.subject,
-            style: theme.textTheme.titleLarge,
-          ),
-          const SizedBox(height: 16),
+      body: _layout(context, [
+        SelectableText(
+          message.subject.isEmpty ? l.noSubject : message.subject,
+          style: theme.textTheme.titleLarge,
+        ),
+        const SizedBox(height: 16),
+        Text(
+          message.from.label.isEmpty ? l.unknownSender : message.from.label,
+          style: theme.textTheme.titleSmall,
+        ),
+        if (message.from.name.isNotEmpty)
+          SelectableText(message.from.email, style: theme.textTheme.bodySmall),
+        const SizedBox(height: 4),
+        if (message.to.isNotEmpty)
           Text(
-            message.from.label.isEmpty ? l.unknownSender : message.from.label,
-            style: theme.textTheme.titleSmall,
-          ),
-          if (message.from.name.isNotEmpty)
-            SelectableText(
-              message.from.email,
-              style: theme.textTheme.bodySmall,
-            ),
-          const SizedBox(height: 4),
-          if (message.to.isNotEmpty)
-            Text(
-              '${l.toLabel}: ${message.to.map((a) => a.label).join(', ')}',
-              style: theme.textTheme.bodySmall,
-            ),
-          if (message.cc.isNotEmpty)
-            Text(
-              '${l.ccLabel}: ${message.cc.map((a) => a.label).join(', ')}',
-              style: theme.textTheme.bodySmall,
-            ),
-          Text(
-            DateFormat.yMMMEd(locale).add_Hm().format(message.date.toLocal()),
+            '${l.toLabel}: ${message.to.map((a) => a.label).join(', ')}',
             style: theme.textTheme.bodySmall,
           ),
-          const Divider(height: 32),
-          ...switch (body) {
-            AsyncData(:final value) => _bodyParts(context, value),
-            AsyncError() => [
-              Text(l.bodyFailed),
-              const SizedBox(height: 8),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  onPressed: () => ref.invalidate(messageBodyProvider(ref_)),
-                  child: Text(l.tryAgain),
+        if (message.cc.isNotEmpty)
+          Text(
+            '${l.ccLabel}: ${message.cc.map((a) => a.label).join(', ')}',
+            style: theme.textTheme.bodySmall,
+          ),
+        Text(
+          DateFormat.yMMMEd(locale).add_Hm().format(message.date.toLocal()),
+          style: theme.textTheme.bodySmall,
+        ),
+        const Divider(height: 32),
+        ...switch (body) {
+          AsyncData(:final value) => _bodyParts(context, value),
+          AsyncError() => [
+            Text(l.bodyFailed),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => ref.invalidate(messageBodyProvider(ref_)),
+                child: Text(l.tryAgain),
+              ),
+            ),
+          ],
+          _ => [
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          ],
+        },
+      ], body.value),
+    );
+  }
+
+  /// The page: everything in one list, or with a formatted mail, the
+  /// header above a web view that fills the screen once scrolled to.
+  Widget _layout(BuildContext context, List<Widget> top, MessageBody? loaded) {
+    final html = loaded?.html;
+    final prefs = ref.watch(mailPrefsProvider).value ?? const MailPrefs();
+    if (loaded == null || html == null || !_isFormatted(loaded)) {
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        children: top,
+      );
+    }
+    final sender = widget.message.from.email;
+    final remote = _showImages || prefs.showsImagesFrom(sender);
+    final safe = ref.watch(safeHtmlProvider((html: html, remote: remote)));
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          sliver: SliverList.list(
+            children: [
+              ...top,
+              if (safe.value case final page?)
+                _PrivacyNote(
+                  page: page,
+                  sender: sender,
+                  onShowOnce: () => setState(() => _showImages = true),
+                  onAlways: () => ref
+                      .read(mailPrefsProvider.notifier)
+                      .change(
+                        (p) => p.copyWith(
+                          imageSenders: {
+                            ...p.imageSenders,
+                            sender.trim().toLowerCase(),
+                          },
+                        ),
+                      ),
                 ),
-              ),
             ],
-            _ => [
-              const Padding(
-                padding: EdgeInsets.all(32),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            ],
+          ),
+        ),
+        SliverFillRemaining(
+          hasScrollBody: true,
+          child: switch (safe) {
+            AsyncData(:final value) => ref.watch(htmlViewBuilderProvider)(
+              value.html,
+              (link) =>
+                  openMailLink(context, ref, widget.folder.accountId, link),
+            ),
+            AsyncError() => Center(child: Text(context.l10n.bodyFailed)),
+            _ => const Center(child: CircularProgressIndicator()),
           },
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -359,10 +424,29 @@ class _MessagePageState extends ConsumerState<MessagePage> {
           ),
         const Divider(height: 24),
       ],
-      SelectableText(text, style: theme.textTheme.bodyLarge),
-      if (html != null) ...[
-        const SizedBox(height: 24),
-        Text(l.plainTextNote, style: theme.textTheme.bodySmall),
+      if (_isFormatted(body))
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            icon: const Icon(Icons.notes),
+            label: Text(l.showPlainText),
+            onPressed: () => setState(() => _formatted = false),
+          ),
+        )
+      else ...[
+        SelectableText(text, style: theme.textTheme.bodyLarge),
+        if (html != null) ...[
+          const SizedBox(height: 24),
+          Text(l.plainTextNote, style: theme.textTheme.bodySmall),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              icon: const Icon(Icons.web_outlined),
+              label: Text(l.showFormatted),
+              onPressed: () => setState(() => _formatted = true),
+            ),
+          ),
+        ],
       ],
     ];
   }
@@ -416,4 +500,139 @@ Future<void> writeMessage(
           ComposePage(accountId: accountId, mode: mode, draft: draft),
     ),
   );
+}
+
+/// Above a formatted mail: what was kept out of it, and the way to let
+/// its pictures in.
+class _PrivacyNote extends StatelessWidget {
+  const _PrivacyNote({
+    required this.page,
+    required this.sender,
+    required this.onShowOnce,
+    required this.onAlways,
+  });
+
+  final SafeHtml page;
+  final String sender;
+  final VoidCallback onShowOnce;
+  final VoidCallback onAlways;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall;
+    if (page.blockedImages == 0 && page.trackers == 0) {
+      return const SizedBox.shrink();
+    }
+    return Card(
+      margin: const EdgeInsets.only(top: 8),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 8, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (page.blockedImages > 0)
+              Text(l.imagesBlocked, style: theme.textTheme.bodyMedium),
+            if (page.trackers > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(l.trackersRemoved(page.trackers), style: small),
+              ),
+            if (page.blockedImages > 0)
+              Wrap(
+                alignment: WrapAlignment.end,
+                children: [
+                  TextButton(onPressed: onShowOnce, child: Text(l.showImages)),
+                  TextButton(
+                    onPressed: onAlways,
+                    child: Text(
+                      l.alwaysShowImages(sender),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A link tapped in a formatted mail: a mail address opens a new message;
+/// anything else is shown in full first, then opened outside the app.
+Future<void> openMailLink(
+  BuildContext context,
+  WidgetRef ref,
+  String accountId,
+  Uri link,
+) async {
+  final l = context.l10n;
+  if (link.isScheme('mailto')) {
+    final to = parseAddresses(Uri.decodeComponent(link.path)).valid;
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => ComposePage(
+          accountId: accountId,
+          draft: Draft(to: to, subject: link.queryParameters['subject'] ?? ''),
+        ),
+      ),
+    );
+    return;
+  }
+  final clean = cleanLink(link.toString()) ?? link.toString();
+  final choice = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.openLinkTitle, style: Theme.of(ctx).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Text(
+              Uri.tryParse(clean)?.host ?? '',
+              style: Theme.of(ctx).textTheme.titleSmall,
+            ),
+            // The whole address, left to right even in Hebrew.
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: SelectableText(
+                clean,
+                maxLines: 4,
+                style: Theme.of(ctx).textTheme.bodySmall,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop('copy'),
+                  child: Text(l.copyLink),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop('open'),
+                  child: Text(l.openLinkAction),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (!context.mounted) return;
+  switch (choice) {
+    case 'copy':
+      await Clipboard.setData(ClipboardData(text: clean));
+      if (context.mounted) showSnack(context, l.linkCopied);
+    case 'open':
+      final ok = await ref.read(linkOpenerProvider)(Uri.parse(clean));
+      if (!ok && context.mounted) showSnack(context, l.linkOpenFailed);
+  }
 }

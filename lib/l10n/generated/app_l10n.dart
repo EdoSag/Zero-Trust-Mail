@@ -1182,6 +1182,84 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'{n} seconds'**
   String undoSeconds(int n);
+
+  /// No description provided for @showFormatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Show formatted'**
+  String get showFormatted;
+
+  /// No description provided for @showPlainText.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as plain text'**
+  String get showPlainText;
+
+  /// No description provided for @imagesBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures from the internet are hidden, so the sender can\'t tell that you opened this.'**
+  String get imagesBlocked;
+
+  /// No description provided for @showImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Show pictures'**
+  String get showImages;
+
+  /// No description provided for @alwaysShowImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Always from {sender}'**
+  String alwaysShowImages(String sender);
+
+  /// No description provided for @trackersRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 tracker removed} other{{n} trackers removed}}'**
+  String trackersRemoved(int n);
+
+  /// No description provided for @openLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this link?'**
+  String get openLinkTitle;
+
+  /// No description provided for @openLinkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openLinkAction;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copyLink;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'No app on this phone opens this link.'**
+  String get linkOpenFailed;
+
+  /// No description provided for @formattedSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Show mail formatted'**
+  String get formattedSetting;
+
+  /// No description provided for @formattedSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures from the internet stay hidden until you allow them. Off: plain text.'**
+  String get formattedSettingHint;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

@@ -18,6 +18,8 @@ import 'package:zerotrust_mail/notify/notify_providers.dart';
 import 'package:zerotrust_mail/outbox/outbox.dart';
 import 'package:zerotrust_mail/outbox/outbox_providers.dart';
 import 'package:zerotrust_mail/sync/mail_service.dart';
+import 'package:zerotrust_mail/ui/html_text.dart';
+import 'package:zerotrust_mail/ui/html_view.dart';
 
 import 'fake_mail.dart';
 
@@ -110,6 +112,30 @@ class FakeOutboxScheduler implements OutboxScheduler {
   Future<void> wakeAt(DateTime? at) async => wakes.add(at);
 }
 
+/// What the web view of the last [app] was given, and the links opened
+/// outside the app.
+final shownHtml = <String>[];
+final openedLinks = <Uri>[];
+
+/// Stands in for the web view: the page as text, its links as buttons.
+Widget fakeHtmlView(String html, void Function(Uri) onLink) {
+  shownHtml.add(html);
+  final links = RegExp(
+    r'<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)</a>',
+  ).allMatches(html);
+  return ListView(
+    key: const Key('html-view'),
+    children: [
+      Text(htmlToText(html)),
+      for (final m in links)
+        TextButton(
+          onPressed: () => onLink(Uri.parse(m[1]!.replaceAll('&amp;', '&'))),
+          child: Text('link: ${htmlToText(m[2]!)}'),
+        ),
+    ],
+  );
+}
+
 /// The outbox of the last [app], and its Android runs.
 late MemoryOutboxStore outboxStore;
 late FakeOutboxScheduler outboxScheduler;
@@ -132,6 +158,8 @@ Widget app(
   final store = InMemoryCredentialStore()..secrets.addAll(secrets);
   final handed = files = FakeAttachmentFiles();
   final queued = outboxStore = MemoryOutboxStore();
+  shownHtml.clear();
+  openedLinks.clear();
   final wakes = outboxScheduler = FakeOutboxScheduler();
   return ProviderScope(
     key: key,
@@ -145,6 +173,11 @@ Widget app(
       ),
       attachmentFilesProvider.overrideWithValue(handed),
       outboxStoreProvider.overrideWithValue(queued),
+      htmlViewBuilderProvider.overrideWithValue(fakeHtmlView),
+      linkOpenerProvider.overrideWithValue((link) async {
+        openedLinks.add(link);
+        return true;
+      }),
       outboxSchedulerProvider.overrideWithValue(wakes),
       notifyStoreProvider.overrideWithValue(
         notifyStore ?? InMemoryPreferencesStore(),

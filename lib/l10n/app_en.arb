@@ -325,5 +325,32 @@
         "type": "int"
       }
     }
-  }
+  },
+  "showFormatted": "Show formatted",
+  "showPlainText": "Show as plain text",
+  "imagesBlocked": "Pictures from the internet are hidden, so the sender can't tell that you opened this.",
+  "showImages": "Show pictures",
+  "alwaysShowImages": "Always from {sender}",
+  "@alwaysShowImages": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "trackersRemoved": "{n, plural, =1{1 tracker removed} other{{n} trackers removed}}",
+  "@trackersRemoved": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "openLinkTitle": "Open this link?",
+  "openLinkAction": "Open",
+  "copyLink": "Copy",
+  "linkCopied": "Link copied",
+  "linkOpenFailed": "No app on this phone opens this link.",
+  "formattedSetting": "Show mail formatted",
+  "formattedSettingHint": "Pictures from the internet stay hidden until you allow them. Off: plain text."
 }

@@ -123,6 +123,26 @@ void main() {
     expect((await run(ids: {'a'})).sent, hasLength(1));
   });
 
+  test(
+    'another Zero-Trust account never sees or takes back the mail',
+    () async {
+      final dana = OwnedOutboxStore(store, 'user-dana');
+      final omer = OwnedOutboxStore(store, 'user-omer');
+      await dana.put(entry('a'));
+      expect(store.entries['a']!.owner, 'user-dana');
+      expect(await omer.all(), isEmpty);
+      expect(await omer.get('a'), isNull);
+      await omer.remove('a');
+      expect((await dana.all()).single.id, 'a');
+      expect(
+        OutboxEntry.fromJson(
+          jsonDecode(jsonEncode(store.entries['a']!.toJson())),
+        )!.owner,
+        'user-dana',
+      );
+    },
+  );
+
   test('every field survives the trip through JSON', () {
     final e = entry(
       'a',
