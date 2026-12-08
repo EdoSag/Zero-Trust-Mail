@@ -34,7 +34,10 @@ Future<void> main() async {
   await ZtLanguageController.preload();
   runApp(
     ProviderScope(
-      overrides: [ztAppConfigProvider.overrideWithValue(mailAppConfig)],
+      overrides: [
+        ztAppConfigProvider.overrideWithValue(mailAppConfig),
+        ztPasswordRecoveryProvider.overrideWith(MailPasswordRecovery.new),
+      ],
       child: const ZeroTrustMailApp(),
     ),
   );
