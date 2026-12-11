@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -122,91 +123,102 @@ void main() {
     testWidgets('snoozed mail leaves, then comes back on top, unread', (
       tester,
     ) async {
-      final mail = FakeMailServer()
-        ..add(
-          'INBOX',
-          from: 'noa@example.com',
-          subject: 'Trip plans',
-          messageIdHeader: '<trip@x>',
-          date: DateTime(2014, 12, 20),
-          seen: true,
-        )
-        ..add(
-          'INBOX',
-          from: 'omer@example.com',
-          subject: 'Newer one',
-          messageIdHeader: '<new@x>',
-          date: DateTime(2014, 12, 30),
-        );
-      await tester.pumpWidget(
-        app(
-          const HomePage(),
-          accounts: const [work],
-          secrets: const {'a1': 'pw'},
-          mail: mail,
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.longPress(find.text('Trip plans'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Snooze'));
-      await tester.pumpAndSettle();
-      expect(find.text('Snooze until'), findsOneWidget);
-      await tester.tap(find.text('This evening'));
-      await tester.pumpAndSettle();
+      // The app reads the time of day, and "This evening" is only offered
+      // before 17:00. Start at 09:00 whatever the real time is; pumps still
+      // move this clock on.
+      final fake = tester.binding.clock;
+      final started = fake.now();
+      final morning = DateTime(2026, 12, 6, 9);
+      await withClock(
+        Clock(() => morning.add(fake.now().difference(started))),
+        () async {
+          final mail = FakeMailServer()
+            ..add(
+              'INBOX',
+              from: 'noa@example.com',
+              subject: 'Trip plans',
+              messageIdHeader: '<trip@x>',
+              date: DateTime(2014, 12, 20),
+              seen: true,
+            )
+            ..add(
+              'INBOX',
+              from: 'omer@example.com',
+              subject: 'Newer one',
+              messageIdHeader: '<new@x>',
+              date: DateTime(2014, 12, 30),
+            );
+          await tester.pumpWidget(
+            app(
+              const HomePage(),
+              accounts: const [work],
+              secrets: const {'a1': 'pw'},
+              mail: mail,
+            ),
+          );
+          await tester.pumpAndSettle();
+          await tester.longPress(find.text('Trip plans'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Snooze'));
+          await tester.pumpAndSettle();
+          expect(find.text('Snooze until'), findsOneWidget);
+          await tester.tap(find.text('This evening'));
+          await tester.pumpAndSettle();
 
-      expect(find.textContaining('Snoozed until'), findsOneWidget);
-      expect(find.text('Trip plans'), findsNothing);
-      expect(mail.calls, contains('create Snoozed'));
-      expect(mail.inFolder('Snoozed').single.subject, 'Trip plans');
-      final kept = (await snoozeList.all()).single;
-      expect(kept.subject, 'Trip plans');
-      expect(kept.until.hour, 18);
-      expect(
-        (await SnoozeAlarms(notifyPrefs).all()).single.messageIdHeader,
-        '<trip@x>',
-      );
+          expect(find.textContaining('Snoozed until'), findsOneWidget);
+          expect(find.text('Trip plans'), findsNothing);
+          expect(mail.calls, contains('create Snoozed'));
+          expect(mail.inFolder('Snoozed').single.subject, 'Trip plans');
+          final kept = (await snoozeList.all()).single;
+          expect(kept.subject, 'Trip plans');
+          expect(kept.until.hour, 18);
+          expect(
+            (await SnoozeAlarms(notifyPrefs).all()).single.messageIdHeader,
+            '<trip@x>',
+          );
 
-      // Evening comes, with the app open.
-      await tester.pump(const Duration(hours: 18, seconds: 2));
-      await tester.pumpAndSettle();
-      expect(mail.inFolder('Snoozed'), isEmpty);
-      expect(
-        mail.inFolder('INBOX').map((m) => m.subject),
-        contains('Trip plans'),
-      );
-      expect(
-        mail
-            .inFolder('INBOX')
-            .firstWhere((m) => m.subject == 'Trip plans')
-            .seen,
-        isFalse,
-      );
-      expect(find.text('Back from snooze'), findsOneWidget);
-      expect(
-        tester.getTopLeft(find.text('Trip plans')).dy,
-        lessThan(tester.getTopLeft(find.text('Newer one')).dy),
-      );
-      expect((await snoozeList.all()).single.back, isNotNull);
-      expect(await SnoozeAlarms(notifyPrefs).all(), isEmpty);
+          // Evening comes, with the app open.
+          await tester.pump(const Duration(hours: 18, seconds: 2));
+          await tester.pumpAndSettle();
+          expect(mail.inFolder('Snoozed'), isEmpty);
+          expect(
+            mail.inFolder('INBOX').map((m) => m.subject),
+            contains('Trip plans'),
+          );
+          expect(
+            mail
+                .inFolder('INBOX')
+                .firstWhere((m) => m.subject == 'Trip plans')
+                .seen,
+            isFalse,
+          );
+          expect(find.text('Back from snooze'), findsOneWidget);
+          expect(
+            tester.getTopLeft(find.text('Trip plans')).dy,
+            lessThan(tester.getTopLeft(find.text('Newer one')).dy),
+          );
+          expect((await snoozeList.all()).single.back, isNotNull);
+          expect(await SnoozeAlarms(notifyPrefs).all(), isEmpty);
 
-      // Read, it goes back among the rest.
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(HomePage)),
-      );
-      final inbox = container.read(
-        folderProvider(const FolderRef('a1', 'INBOX')).notifier,
-      );
-      final trip = container
-          .read(folderProvider(const FolderRef('a1', 'INBOX')))
-          .back
-          .single;
-      await inbox.setSeen([trip], true);
-      await tester.pumpAndSettle();
-      expect(find.text('Back from snooze'), findsNothing);
-      expect(
-        tester.getTopLeft(find.text('Trip plans')).dy,
-        greaterThan(tester.getTopLeft(find.text('Newer one')).dy),
+          // Read, it goes back among the rest.
+          final container = ProviderScope.containerOf(
+            tester.element(find.byType(HomePage)),
+          );
+          final inbox = container.read(
+            folderProvider(const FolderRef('a1', 'INBOX')).notifier,
+          );
+          final trip = container
+              .read(folderProvider(const FolderRef('a1', 'INBOX')))
+              .back
+              .single;
+          await inbox.setSeen([trip], true);
+          await tester.pumpAndSettle();
+          expect(find.text('Back from snooze'), findsNothing);
+          expect(
+            tester.getTopLeft(find.text('Trip plans')).dy,
+            greaterThan(tester.getTopLeft(find.text('Newer one')).dy),
+          );
+        },
       );
     });
 
