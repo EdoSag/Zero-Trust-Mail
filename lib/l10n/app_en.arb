@@ -222,7 +222,9 @@
   "notifyCount": "{count, plural, =1{1 new message} other{{count} new messages}}",
   "@notifyCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "draftSaved": "Saved to Drafts",
@@ -231,5 +233,455 @@
   "attachmentSaved": "Saved",
   "attachmentNoApp": "No app on this phone opens this kind of file. Save it instead.",
   "attachmentOpenFailed": "Couldn't open this file.",
-  "attachmentDownloadFailed": "Couldn't download this file. Check the connection and try again."
+  "attachmentDownloadFailed": "Couldn't download this file. Check the connection and try again.",
+  "search": "Search",
+  "searchHint": "Search mail",
+  "searchNoResults": "No messages found",
+  "searchSavedOnly": "Showing only mail saved on this phone. The server couldn't be reached.",
+  "searchSearching": "Searching the server…",
+  "allInboxes": "All inboxes",
+  "moveToFolder": "Move to folder",
+  "movedTo": "Moved to {folder}",
+  "@movedTo": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "openMessage": "Open message",
+  "conversationsSetting": "Group by conversation",
+  "conversationsSettingHint": "Replies share one row with the message they answer.",
+  "undoAction": "Undo",
+  "sendLater": "Send later",
+  "sendLaterQueued": "Will be sent {time}",
+  "@sendLaterQueued": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sendLaterTomorrowMorning": "Tomorrow morning",
+  "sendLaterTomorrowAfternoon": "Tomorrow afternoon",
+  "sendLaterNextWeek": "Next week",
+  "sendLaterPick": "Pick a date and time",
+  "sendLaterPast": "That time has passed. Pick a later one.",
+  "outbox": "Outbox",
+  "outboxEmpty": "Nothing is waiting to go.",
+  "outboxSendsAt": "Sends {time}",
+  "@outboxSendsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outboxRetry": "Not sent: {reason}. Tries again {time}.",
+  "@outboxRetry": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outboxHeld": "Not sent: {reason}. Fix it, then tap Send now.",
+  "@outboxHeld": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "outboxFailedSnack": "Not sent: {reason}. It waits in the Outbox.",
+  "@outboxFailedSnack": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "outboxReasonOffline": "no connection",
+  "outboxReasonSignIn": "the server refused the password",
+  "outboxReasonCertificate": "the server's certificate can't be trusted",
+  "outboxReasonServer": "the server refused it",
+  "outboxSendNow": "Send now",
+  "outboxEdit": "Edit",
+  "outboxDeleteTitle": "Delete this message?",
+  "outboxDeleteBody": "It won't be sent.",
+  "outboxDeleted": "Deleted. It won't be sent.",
+  "outboxNotifyTitle": "A message wasn't sent",
+  "outboxNotifyChannel": "Messages not sent",
+  "undoSetting": "Undo send",
+  "undoSettingHint": "How long you can take a message back after Send",
+  "undoOff": "Off",
+  "undoSeconds": "{n} seconds",
+  "@undoSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "showFormatted": "Show formatted",
+  "showPlainText": "Show as plain text",
+  "imagesBlocked": "Pictures from the internet are hidden, so the sender can't tell that you opened this.",
+  "showImages": "Show pictures",
+  "alwaysShowImages": "Always from {sender}",
+  "@alwaysShowImages": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "trackersRemoved": "{n, plural, =1{1 tracker removed} other{{n} trackers removed}}",
+  "@trackersRemoved": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "openLinkTitle": "Open this link?",
+  "openLinkAction": "Open",
+  "copyLink": "Copy",
+  "linkCopied": "Link copied",
+  "linkOpenFailed": "No app on this phone opens this link.",
+  "formattedSetting": "Show mail formatted",
+  "formattedSettingHint": "Pictures from the internet stay hidden until you allow them. Off: plain text.",
+  "reportSpam": "Report spam",
+  "notSpam": "Not spam",
+  "reportSpamTitle": "Report as spam?",
+  "reportSpamBody": "It moves to Spam, and this phone learns what your spam looks like. Nothing is sent anywhere.",
+  "blockSenderCheck": "Also block {sender}",
+  "@blockSenderCheck": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "reportedSpam": "Moved to Spam",
+  "reportedSpamNoJunk": "Reported. This account has no Spam folder, so it stays here.",
+  "markedNotSpam": "Moved to Inbox",
+  "blockSender": "Block sender",
+  "blockedSender": "{sender} is blocked. New mail from them goes to Spam.",
+  "@blockedSender": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedSenders": "Blocked senders",
+  "blockedSendersHint": "New mail from them goes straight to Spam",
+  "blockedNone": "No one is blocked.",
+  "unblock": "Unblock",
+  "senderVerified": "Sender confirmed by {domain}",
+  "@senderVerified": {
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "warnTitle": "Be careful with this message",
+  "warnAuthFailed": "{domain} says this message did not come from it.",
+  "@warnAuthFailed": {
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "warnNameAddress": "The sender's name shows another address than the one it really came from.",
+  "warnLookAlike": "{domain} looks like {real} but is not.",
+  "@warnLookAlike": {
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      },
+      "real": {
+        "type": "String"
+      }
+    }
+  },
+  "warnReplyTo": "A reply would go to {domain}, not to the sender.",
+  "@warnReplyTo": {
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "pgpLockedTitle": "Encrypted mail",
+  "pgpLockedBody": "It was encrypted to a key this phone doesn't have, so it can't be opened here.",
+  "pgpEncrypted": "Encrypted end to end",
+  "pgpSigned": "signed by the sender",
+  "pgpSignedUnknown": "signed with a key this phone doesn't know yet",
+  "pgpSignedBad": "the signature doesn't match: it may have been changed on the way",
+  "encryptOn": "Encrypted end to end",
+  "encryptOff": "Not encrypted",
+  "encryptNeedsKeys": "Can be encrypted only when every recipient has a key",
+  "encryptionKeys": "Encryption keys",
+  "encryptionKeysHint": "Your keys, and keys of people you write to",
+  "encryptionIntro": "Mail between people who have keys is encrypted on this phone and opened only on theirs. Your key is offered in every mail you send, and keys are looked up in the recipient's domain.",
+  "yourKeys": "Your keys",
+  "othersKeys": "Other people's keys",
+  "noOthersKeys": "None yet. Keys come with mail from apps that offer them.",
+  "noKeyYet": "No key yet. One is made with your first mail.",
+  "makeKey": "Make key",
+  "copyPublicKey": "Copy public key",
+  "publicKeyCopied": "Public key copied",
+  "addAction": "Add",
+  "addPublicKey": "Add a public key",
+  "addPublicKeyHint": "Paste a key that starts with -----BEGIN PGP PUBLIC KEY BLOCK-----",
+  "publicKeyInvalid": "That is not a public key with an email address",
+  "publicKeyAdded": "Key of {email} added",
+  "@publicKeyAdded": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "keyFromMail": "From their mail",
+  "keyFromDirectory": "From their domain's key directory",
+  "keyAddedByYou": "Added by you",
+  "forgetKey": "Forget key",
+  "mailingList": "From a mailing list",
+  "unsubscribeAction": "Unsubscribe",
+  "unsubscribeTitle": "Unsubscribe from {sender}?",
+  "@unsubscribeTitle": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "unsubscribeBody": "The list is asked to stop sending you mail. It may take a few days.",
+  "unsubscribed": "Unsubscribed",
+  "unsubscribeSent": "Unsubscribe request sent",
+  "exportFolder": "Export folder (.mbox)",
+  "exportingFolder": "Exporting {folder}",
+  "@exportingFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "exportProgress": "{done} of {total} messages",
+  "@exportProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exportDone": "{count, plural, =1{1 message exported} other{{count} messages exported}}",
+  "@exportDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportNotSaved": "Not saved",
+  "exportFailed": "Couldn't export. Check your connection and try again.",
+  "saveAsEml": "Save as file (.eml)",
+  "insertTemplate": "Insert template",
+  "saveAsTemplate": "Save as template",
+  "templateName": "Template name",
+  "templateSaved": "Template \"{name}\" saved",
+  "@templateSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noTemplates": "No templates yet. Write a message and choose Save as template.",
+  "templates": "Templates",
+  "templatesHint": "Messages you send often",
+  "deleteTemplate": "Delete template",
+  "snooze": "Snooze",
+  "snoozeUntil": "Snooze until",
+  "snoozeLaterToday": "Later today",
+  "snoozeThisEvening": "This evening",
+  "snoozedUntil": "Snoozed until {when}",
+  "@snoozedUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "snoozeFailed": "Couldn't snooze. Check your connection and try again.",
+  "unsnooze": "Unsnooze",
+  "unsnoozed": "Back where it was",
+  "snoozedNote": "Until {when}",
+  "@snoozedNote": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "backFromSnooze": "Back from snooze",
+  "rules": "Rules",
+  "rulesHint": "Sort new mail on this phone",
+  "rulesExplained": "Rules run on your phones when new mail reaches the inbox. They are kept in your encrypted vault, so each of your phones applies the same ones.",
+  "noRules": "No rules yet. A rule can mark new mail read, star it or move it, by sender, recipient or subject.",
+  "newRule": "New rule",
+  "editRule": "Edit rule",
+  "deleteRule": "Delete rule",
+  "makeRule": "Make a rule",
+  "ruleName": "Name (optional)",
+  "ruleAccount": "Account",
+  "allAccounts": "All accounts",
+  "ruleWhen": "When new mail has",
+  "ruleFrom": "Sender contains",
+  "ruleTo": "Recipient contains",
+  "ruleSubject": "Subject contains",
+  "ruleThen": "Then",
+  "ruleMarkRead": "Mark as read",
+  "ruleStar": "Star",
+  "ruleMove": "Move to",
+  "ruleDontMove": "Leave in the inbox",
+  "ruleOtherFolder": "Another folder…",
+  "ruleFolderNeedsAccount": "To move to a folder of your own, pick one account first.",
+  "ruleNeedsCondition": "Fill in a sender, recipient or subject",
+  "ruleNeedsAction": "Choose what the rule does",
+  "saveRule": "Save rule",
+  "ruleFromIs": "From: {text}",
+  "@ruleFromIs": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleToIs": "To: {text}",
+  "@ruleToIs": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleSubjectIs": "Subject: {text}",
+  "@ruleSubjectIs": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleMoveTo": "To {folder}",
+  "@ruleMoveTo": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "invite": "Invitation",
+  "inviteAllDay": "All day",
+  "inviteCanceled": "This event was canceled",
+  "inviteOrganizer": "Organizer: {name}",
+  "@inviteOrganizer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteGuests": "{count} guests",
+  "@inviteGuests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteGoing": "Going?",
+  "inviteYes": "Yes",
+  "inviteMaybe": "Maybe",
+  "inviteNo": "No",
+  "inviteYouAnswered": "You answered: {answer}",
+  "@inviteYouAnswered": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteAdd": "Add to calendar",
+  "inviteOpenCalendar": "Open in calendar",
+  "inviteAnswerSent": "Answer sent",
+  "inviteNoOrganizer": "This invite doesn't say whom to answer",
+  "inviteNoCalendar": "Install ZT Calendar to add it",
+  "inviteAcceptedSubject": "Accepted: {title}",
+  "@inviteAcceptedSubject": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteMaybeSubject": "Tentative: {title}",
+  "@inviteMaybeSubject": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteDeclinedSubject": "Declined: {title}",
+  "@inviteDeclinedSubject": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteAcceptedText": "{name} accepted this invitation.",
+  "@inviteAcceptedText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteMaybeText": "{name} might attend.",
+  "@inviteMaybeText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteDeclinedText": "{name} declined this invitation.",
+  "@inviteDeclinedText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "turnIntoTask": "Turn into task",
+  "noTasksApp": "Install ZT Tasks to make tasks from mail",
+  "contactsLookupSetting": "Addresses from ZT Contacts",
+  "contactsLookupHint": "Suggest people from ZT Contacts while you type a recipient. ZT Contacts must copy them to the phone (its Phone contacts setting).",
+  "contactsLookupDenied": "Mail can't read the phone's contacts. Allow it in Android settings.",
+  "widgetDetails": "Show details on the home screen",
+  "widgetDetailsHint": "Off: the widget shows only how many unread messages there are. On: senders and subjects are stored unencrypted on this phone for the home screen."
 }

@@ -125,6 +125,27 @@ void main() {
     fresh.close();
   });
 
+  test('finds messages by Message-ID, only in that folder', () async {
+    final cache = await DiskMailCache.open(appKey: key, path: path);
+    await cache.applyChanges(
+      'a1',
+      'INBOX',
+      FolderChanges(state: '1', upserted: [msg('1', 1), msg('2', 2)]),
+    );
+    await cache.applyChanges(
+      'a1',
+      'Archive',
+      FolderChanges(state: '1', upserted: [msg('3', 3)]),
+    );
+    final found = await cache.withMessageIds('a1', 'INBOX', {
+      '<2@example.com>',
+      '<3@example.com>',
+      '<"quoted"@example.com>',
+    });
+    expect(found.map((m) => m.id), ['2']);
+    cache.close();
+  });
+
   test('changes remove, update and resync', () async {
     final cache = await DiskMailCache.open(appKey: key, path: path);
     await cache.applyChanges(

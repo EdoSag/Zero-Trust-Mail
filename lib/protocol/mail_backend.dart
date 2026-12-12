@@ -1,8 +1,19 @@
 import 'package:flutter/foundation.dart';
 
+import '../protect/sender_check.dart';
+import '../protect/unsubscribe.dart';
+
 /// What a folder is for, so the app can show Inbox, Sent and the rest in
 /// the same places whatever the server calls them.
 enum FolderRole { inbox, drafts, sent, archive, junk, trash, all, other }
+
+/// The first folder with [role], if the account has one.
+MailFolder? folderWithRole(List<MailFolder> folders, FolderRole role) {
+  for (final f in folders) {
+    if (f.role == role) return f;
+  }
+  return null;
+}
 
 @immutable
 class MailFolder {
@@ -124,6 +135,7 @@ class AttachmentInfo {
     required this.mimeType,
     required this.size,
     this.inline = false,
+    this.data,
   });
 
   final String partId;
@@ -133,15 +145,72 @@ class AttachmentInfo {
 
   /// Shown inside the message (an embedded picture), not as a file.
   final bool inline;
+
+  /// The bytes, when the message brought them along (one that was
+  /// encrypted is opened whole); otherwise fetched from the server.
+  final Uint8List? data;
+}
+
+/// What the signature of an opened encrypted mail says.
+enum PgpSignature {
+  /// Signed by a key this phone knows for the sender, and it checks out.
+  verified,
+
+  /// Signed, but by a key this phone doesn't know.
+  unknownKey,
+
+  /// Signed, and the signature does not match: changed on the way.
+  bad,
+
+  /// Not signed.
+  none,
 }
 
 /// The readable parts of a message. Attachments are fetched one by one.
 @immutable
 class MessageBody {
-  const MessageBody({this.text, this.html, this.attachments = const []});
+  const MessageBody({
+    this.text,
+    this.html,
+    this.attachments = const [],
+    this.auth,
+    this.pgp,
+    this.autocrypt,
+    this.signature,
+    this.sender,
+    this.unsubscribe,
+    this.invite,
+  });
   final String? text;
   final String? html;
   final List<AttachmentInfo> attachments;
+
+  /// What the user's server found checking the sender; null when it
+  /// didn't say.
+  final MailAuth? auth;
+
+  /// The armored OpenPGP message, when the mail is encrypted; it is
+  /// opened on the phone (see `openPgpBody`).
+  final String? pgp;
+
+  /// The sender's Autocrypt header: their public key.
+  final String? autocrypt;
+
+  /// Set once an encrypted mail was opened: what its signature says.
+  final PgpSignature? signature;
+
+  /// The From address, lower case: whose key signs it, and whose
+  /// Autocrypt key it carries.
+  final String? sender;
+
+  /// How to leave the mailing list it came from.
+  final Unsubscribe? unsubscribe;
+
+  /// A calendar invite it carries (the iCalendar text).
+  final String? invite;
+
+  /// It came encrypted and was opened on this phone.
+  bool get decrypted => signature != null;
 }
 
 /// What changed in a folder since the app last looked.
@@ -180,6 +249,8 @@ class OutgoingMessage {
     this.references = const [],
     this.attachments = const [],
     this.messageIdHeader,
+    this.pgp,
+    this.autocrypt,
   });
 
   final MailAddress from;
@@ -197,6 +268,29 @@ class OutgoingMessage {
   /// save, so the newer version replaces the older one. Null makes one up.
   final String? messageIdHeader;
 
+  /// The whole message (headers, text, files) encrypted, armored: what
+  /// goes out instead of them (PGP/MIME, RFC 3156).
+  final String? pgp;
+
+  /// Value of the Autocrypt header that offers the sender's key.
+  final String? autocrypt;
+
+  OutgoingMessage withPgp({String? pgp, String? autocrypt}) => OutgoingMessage(
+    from: from,
+    to: to,
+    cc: cc,
+    bcc: bcc,
+    subject: subject,
+    text: text,
+    html: html,
+    inReplyTo: inReplyTo,
+    references: references,
+    attachments: attachments,
+    messageIdHeader: messageIdHeader,
+    pgp: pgp ?? this.pgp,
+    autocrypt: autocrypt ?? this.autocrypt,
+  );
+
   OutgoingMessage withAttachments(List<OutgoingAttachment> more) =>
       OutgoingMessage(
         from: from,
@@ -210,6 +304,8 @@ class OutgoingMessage {
         references: references,
         attachments: [...more, ...attachments],
         messageIdHeader: messageIdHeader,
+        pgp: pgp,
+        autocrypt: autocrypt,
       );
 }
 
@@ -304,6 +400,14 @@ abstract interface class MailBackend {
   Future<List<MessageSummary>> older(
     String folderId, {
     required String beforeId,
+    int limit = 50,
+  });
+
+  /// Messages in [folderId] whose sender, recipients, subject or text
+  /// contain [query], newest first, at most [limit].
+  Future<List<MessageSummary>> search(
+    String folderId,
+    String query, {
     int limit = 50,
   });
 

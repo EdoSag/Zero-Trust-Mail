@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
@@ -9,8 +10,15 @@ import '../accounts/credential_store.dart';
 import '../accounts/mail_account.dart';
 import '../protocol/imap_backend.dart';
 import '../protocol/mail_backend.dart';
+import '../spam/spam_providers.dart';
+import '../crypto/pgp_keys.dart';
+import '../notify/notify_providers.dart';
+import '../rules/rules.dart';
+import '../snooze/snooze.dart';
 import '../store/disk_mail_cache.dart';
+import '../store/item_list.dart';
 import '../store/mail_cache.dart';
+import '../widget/home_widget.dart';
 
 typedef MailBackendFactory =
     MailBackend Function(MailAccount account, String secret);
@@ -216,9 +224,13 @@ class FolderView {
     this.noOlder = false,
     this.restored = 0,
     this.mayHaveOlder = false,
+    this.back = const [],
   });
 
   final List<MessageSummary> messages;
+
+  /// Inbox only: unread mail back from snooze, shown first.
+  final List<MessageSummary> back;
 
   /// Asking the server for news.
   final bool loading;
@@ -251,6 +263,7 @@ class FolderView {
     bool? noOlder,
     int? restored,
     bool? mayHaveOlder,
+    List<MessageSummary>? back,
   }) => FolderView(
     messages: messages ?? this.messages,
     loading: loading ?? this.loading,
@@ -260,6 +273,7 @@ class FolderView {
     noOlder: noOlder ?? this.noOlder,
     restored: restored ?? this.restored,
     mayHaveOlder: mayHaveOlder ?? this.mayHaveOlder,
+    back: back ?? this.back,
   );
 }
 
@@ -283,8 +297,23 @@ class FolderNotifier extends Notifier<FolderView> {
   Future<MailBackend> get _backend =>
       ref.read(mailBackendsProvider).of(_accountId);
 
+  Timer? _wakeTimer;
+
+  /// Whether this is the account's inbox; null until the folders are known.
+  bool? _inbox;
+
+  /// Message-ID headers of mail back from snooze, kept first while unread.
+  Set<String> _backHeaders = const {};
+
   @override
   FolderView build() {
+    ref.onDispose(() => _wakeTimer?.cancel());
+    // The details switch changed: the widget hears about this inbox again.
+    ref.listen(widgetDetailsProvider, (before, next) {
+      if (before?.value != null && before?.value != next.value) {
+        _showOnWidget();
+      }
+    });
     Future.microtask(() async {
       await _showCached();
       await refresh();
@@ -309,9 +338,24 @@ class FolderNotifier extends Notifier<FolderView> {
     );
   }
 
-  /// Asks the server what is new.
+  /// Asks the server what is new. In the inbox, also brings back snoozed
+  /// mail that is due.
   Future<void> refresh() async {
-    if (!ref.mounted) return;
+    if (!await _pull()) return;
+    if (!await _isInbox()) return;
+    try {
+      if (await _wakeDue()) await _pull();
+    } on Object catch (e) {
+      // Still snoozed; tried again at the next look.
+      if (ref.mounted) state = state.copyWith(failure: _failureOf(e));
+    }
+    await _showBack();
+    await _scheduleWake();
+  }
+
+  /// One look at the server. False when it failed.
+  Future<bool> _pull() async {
+    if (!ref.mounted) return false;
     state = state.copyWith(loading: true);
     try {
       final backend = await _backend;
@@ -324,7 +368,7 @@ class FolderNotifier extends Notifier<FolderView> {
       final messages = await _cached(
         changes.resync ? pageSize : state.messages.length,
       );
-      if (!ref.mounted) return;
+      if (!ref.mounted) return false;
       final full = changes.upserted.length >= pageSize;
       state = state.copyWith(
         messages: messages,
@@ -335,10 +379,235 @@ class FolderNotifier extends Notifier<FolderView> {
         mayHaveOlder: changes.resync ? full : state.mayHaveOlder || full,
         noOlder: changes.resync ? false : null,
       );
+      await _sweep(changes.upserted);
+      await _showOnWidget();
+      return true;
     } catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted) return false;
       state = state.copyWith(loading: false, failure: _failureOf(e));
+      return false;
     }
+  }
+
+  Future<bool> _isInbox() async {
+    if (_inbox case final known?) return known;
+    try {
+      final folders = await ref.read(foldersProvider(_accountId).future);
+      final here = folders.where((f) => f.id == _folderId).firstOrNull;
+      return _inbox = here?.role == FolderRole.inbox;
+    } on Object {
+      return false;
+    }
+  }
+
+  /// A list kept in the vault, or nothing when the vault can't be read.
+  Future<List<T>> _kept<T>(ItemList<T> list) async {
+    try {
+      return await list.all().timeout(const Duration(seconds: 10));
+    } on Object {
+      return const [];
+    }
+  }
+
+  /// New unread inbox mail: the user's rules first, then mail from a
+  /// blocked sender, or that the trained filter is sure is junk, goes to
+  /// Junk. Mail back from snooze is left alone.
+  Future<void> _sweep(List<MessageSummary> fresh) async {
+    final unread = [
+      for (final m in fresh)
+        if (!m.seen && !_backHeaders.contains(m.messageIdHeader)) m,
+    ];
+    if (unread.isEmpty || !ref.mounted || !await _isInbox()) return;
+    try {
+      final folders = await ref.read(foldersProvider(_accountId).future);
+      final rules = sortedRules(await _kept(ref.read(ruleListProvider)));
+      final junk = folderWithRole(folders, FolderRole.junk)?.id;
+      final model = junk == null ? null : await ref.read(spamProvider.future);
+      for (final m in unread) {
+        if (!ref.mounted) return;
+        if (ruleFor(rules, _accountId, m) case final rule?) {
+          await _applyRule(rule, m, folders);
+        } else if (junk != null && model!.shouldMove(m)) {
+          await moveOrDelete(m, junk);
+        }
+      }
+    } on Object {
+      // Left in the inbox; the next look tries again only for new mail.
+    }
+  }
+
+  Future<void> _applyRule(
+    MailRule rule,
+    MessageSummary m,
+    List<MailFolder> folders,
+  ) async {
+    var current = m;
+    if (rule.markRead) {
+      await setSeen([current], true);
+      current = current.copyWith(seen: true);
+    }
+    if (rule.star) {
+      await setFlagged(current, true);
+      current = current.copyWith(flagged: true);
+    }
+    final target = rule.moveTo?.resolve(folders);
+    if (target != null && target != _folderId) {
+      await moveOrDelete(current, target);
+    }
+  }
+
+  /// This account's snoozes.
+  Future<List<Snooze>> _snoozes() async => [
+    for (final s in await _kept(ref.read(snoozeListProvider)))
+      if (s.accountId == _accountId) s,
+  ];
+
+  /// Brings back this account's snoozed mail that is due. True when some
+  /// came back.
+  Future<bool> _wakeDue() async {
+    final list = ref.read(snoozeListProvider);
+    final now = clock.now();
+    final mine = await _snoozes();
+    for (final s in mine) {
+      if (s.back case final back? when now.difference(back) > snoozeBackFor) {
+        await list.delete(s.id);
+      }
+    }
+    final due = [
+      for (final s in mine)
+        if (s.back == null && !s.until.isAfter(now)) s,
+    ];
+    if (due.isEmpty) return false;
+    final done = await wakeSnoozed(await _backend, [
+      for (final s in due) s.alarm,
+    ]);
+    for (final s in due) {
+      if (done.contains(s.messageIdHeader)) await list.save(s.wokeAt(now));
+    }
+    await SnoozeAlarms(ref.read(notifyStoreProvider)).remove(_accountId, done);
+    _backHeaders = {..._backHeaders, ...done};
+    for (final folderId in {for (final s in due) s.alarm.folderId}) {
+      ref.invalidate(folderProvider(FolderRef(_accountId, folderId)));
+    }
+    return done.isNotEmpty;
+  }
+
+  /// Finds the unread mail back from snooze, to show it first.
+  Future<void> _showBack() async {
+    final now = clock.now();
+    _backHeaders = {
+      for (final s in await _snoozes())
+        if (s.back case final back? when now.difference(back) <= snoozeBackFor)
+          s.messageIdHeader,
+    };
+    await _refreshBack();
+  }
+
+  Future<void> _refreshBack() async {
+    if (_backHeaders.isEmpty && state.back.isEmpty) return;
+    final found = _backHeaders.isEmpty
+        ? const <MessageSummary>[]
+        : await _cache.withMessageIds(_accountId, _folderId, _backHeaders);
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      back: [
+        for (final m in found)
+          if (!m.seen) m,
+      ]..sort((a, b) => b.date.compareTo(a.date)),
+    );
+  }
+
+  /// Looks again when the next snoozed message is due, while the app is
+  /// open (at most a day ahead; the next look sets it again).
+  Future<void> _scheduleWake() async {
+    _wakeTimer?.cancel();
+    _wakeTimer = null;
+    if (!ref.mounted) return;
+    final now = clock.now();
+    DateTime? next;
+    for (final s in await _snoozes()) {
+      if (s.back == null && (next == null || s.until.isBefore(next))) {
+        next = s.until;
+      }
+    }
+    if (next == null || !ref.mounted) return;
+    var wait = next.difference(now);
+    if (wait.isNegative) wait = Duration.zero;
+    if (wait > const Duration(days: 1)) wait = const Duration(days: 1);
+    _wakeTimer = Timer(wait + const Duration(seconds: 1), refresh);
+  }
+
+  /// Snoozes [messages] until [until]: they wait in the Snoozed folder and
+  /// come back here, unread. False when the server refused.
+  Future<bool> snooze(List<MessageSummary> messages, DateTime until) async {
+    final usable = [
+      for (final m in messages)
+        if (m.messageIdHeader != null) m,
+    ];
+    if (usable.isEmpty) return false;
+    try {
+      final backend = await _backend;
+      final folders = await ref.read(foldersProvider(_accountId).future);
+      final target = await snoozedFolder(backend, folders);
+      if (!folders.any((f) => f.id == target.id)) {
+        unawaited(ref.read(foldersProvider(_accountId).notifier).refresh());
+      }
+      final list = ref.read(snoozeListProvider);
+      final alarms = SnoozeAlarms(ref.read(notifyStoreProvider));
+      final earlier = await _snoozes();
+      for (final m in usable) {
+        final header = m.messageIdHeader!;
+        for (final s in earlier) {
+          if (s.messageIdHeader == header) await list.delete(s.id);
+        }
+        final alarm = SnoozeAlarm(
+          accountId: _accountId,
+          folderId: target.id,
+          messageIdHeader: header,
+          returnTo: _folderId,
+          until: until,
+        );
+        await list.save(
+          Snooze.create(alarm, subject: m.subject, from: m.from.label),
+        );
+        await alarms.add(alarm);
+        await moveOrDelete(m, target.id);
+      }
+      // The inbox (whichever list is open) wakes them.
+      final inbox = folderWithRole(folders, FolderRole.inbox)?.id;
+      if (inbox == _folderId) {
+        unawaited(_scheduleWake());
+      } else if (inbox != null) {
+        unawaited(
+          ref
+              .read(folderProvider(FolderRef(_accountId, inbox)).notifier)
+              ._scheduleWake(),
+        );
+      }
+      return true;
+    } catch (e) {
+      if (ref.mounted) state = state.copyWith(failure: _failureOf(e));
+      return false;
+    }
+  }
+
+  /// Brings [messages] back from the Snoozed folder now, to where they
+  /// came from.
+  Future<void> unsnooze(List<MessageSummary> messages) async {
+    final list = ref.read(snoozeListProvider);
+    final alarms = SnoozeAlarms(ref.read(notifyStoreProvider));
+    final mine = await _snoozes();
+    final headers = <String>{};
+    for (final m in messages) {
+      final s = mine.where((s) => s.messageIdHeader == m.messageIdHeader);
+      if (s.isEmpty) continue;
+      headers.add(s.first.messageIdHeader);
+      for (final each in s) {
+        await list.delete(each.id);
+      }
+      await moveOrDelete(m, s.first.alarm.returnTo);
+    }
+    await alarms.remove(_accountId, headers);
   }
 
   /// The next page of older messages.
@@ -409,6 +678,26 @@ class FolderNotifier extends Notifier<FolderView> {
   Future<void> _showChanged() async {
     final messages = await _cached(state.messages.length);
     if (ref.mounted) state = state.copyWith(messages: messages);
+    await _refreshBack();
+    await _showOnWidget();
+  }
+
+  /// Inbox only: tells the home screen widget how many are unread (and,
+  /// when the user allowed it, who from and the subjects).
+  Future<void> _showOnWidget() async {
+    if (!ref.mounted || !await _isInbox()) return;
+    try {
+      final host = ref.read(widgetHostProvider);
+      final details = await widgetDetails(ref.read(notifyStoreProvider));
+      final newest = await _cache.messages(
+        _accountId,
+        _folderId,
+        limit: widgetWindow,
+      );
+      await showInboxOnWidget(host, _accountId, newest, details: details);
+    } on Object {
+      // The widget keeps what it had; the next change tries again.
+    }
   }
 
   /// Changes the phone's copy first, so the screen answers at once, then
@@ -456,6 +745,10 @@ class FolderNotifier extends Notifier<FolderView> {
     state = state.copyWith(
       messages: [
         for (final m in state.messages)
+          if (m.id != message.id) m,
+      ],
+      back: [
+        for (final m in state.back)
           if (m.id != message.id) m,
       ],
     );
@@ -509,10 +802,13 @@ class MessageRef {
 final messageBodyProvider = FutureProvider.autoDispose
     .family<MessageBody, MessageRef>((ref, m) async {
       final cache = ref.read(mailCacheProvider);
+      final keys = ref.read(pgpKeysProvider);
       final cached = await cache.body(m.accountId, m.folderId, m.id);
-      if (cached != null) return cached;
+      // Kept as it came (an encrypted mail stays encrypted on disk), and
+      // opened each time it is shown.
+      if (cached != null) return keys.open(cached);
       final backend = await ref.read(mailBackendsProvider).of(m.accountId);
       final body = await backend.body(m.folderId, m.id);
       await cache.putBody(m.accountId, m.folderId, m.id, body);
-      return body;
+      return keys.open(body);
     });

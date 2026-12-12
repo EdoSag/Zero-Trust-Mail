@@ -301,6 +301,72 @@ class DiskMailCache implements MailCache {
   }
 
   @override
+  Future<List<MessageSummary>> search(
+    String accountId,
+    String query, {
+    int limit = 100,
+  }) async {
+    final words = searchWords(query);
+    if (words.isEmpty) return const [];
+    // A plain ASCII word narrows the rows in SQLite (LIKE ignores case only
+    // for ASCII, and JSON escapes quotes); the full check is in Dart, on
+    // the fields only, not the JSON keys.
+    String? narrow;
+    for (final w in words) {
+      if (RegExp(r'^[ -~]+$').hasMatch(w) &&
+          !w.contains('"') &&
+          !w.contains(r'\') &&
+          (narrow == null || w.length > narrow.length)) {
+        narrow = w;
+      }
+    }
+    final found = <MessageSummary>[];
+    final rows = narrow == null
+        ? _db.select(
+            'select json from messages where account = ? '
+            'order by date desc, id desc',
+            [accountId],
+          )
+        : _db.select(
+            "select json from messages where account = ? and json like ? escape '!' "
+            'order by date desc, id desc',
+            [
+              accountId,
+              '%${narrow.replaceAll('!', '!!').replaceAll('%', '!%').replaceAll('_', '!_')}%',
+            ],
+          );
+    for (final r in rows) {
+      final m = summaryFromJson(jsonDecode(r['json'] as String));
+      if (summaryMatches(m, query)) found.add(m);
+      if (found.length >= limit) break;
+    }
+    return found;
+  }
+
+  @override
+  Future<List<MessageSummary>> withMessageIds(
+    String accountId,
+    String folderId,
+    Set<String> messageIdHeaders,
+  ) async {
+    final found = <MessageSummary>[];
+    for (final header in messageIdHeaders) {
+      // The JSON text of the header, as the codec writes it.
+      final needle = jsonEncode(header);
+      final rows = _db.select(
+        'select json from messages where account = ? and folder = ? '
+        'and instr(json, ?) > 0',
+        [accountId, folderId, needle],
+      );
+      for (final r in rows) {
+        final m = summaryFromJson(jsonDecode(r['json'] as String));
+        if (m.messageIdHeader == header) found.add(m);
+      }
+    }
+    return found;
+  }
+
+  @override
   Future<void> clearAccount(String accountId) async {
     _write(() {
       for (final table in const ['folders', 'messages', 'states', 'bodies']) {
@@ -399,6 +465,21 @@ class OpeningMailCache implements MailCache {
     String id,
     MessageBody body,
   ) async => (await _cache).putBody(accountId, folderId, id, body);
+
+  @override
+  Future<List<MessageSummary>> search(
+    String accountId,
+    String query, {
+    int limit = 100,
+  }) async => (await _cache).search(accountId, query, limit: limit);
+
+  @override
+  Future<List<MessageSummary>> withMessageIds(
+    String accountId,
+    String folderId,
+    Set<String> messageIdHeaders,
+  ) async =>
+      (await _cache).withMessageIds(accountId, folderId, messageIdHeaders);
 
   @override
   Future<void> clearAccount(String accountId) async =>

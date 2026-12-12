@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:zerotrust_mail/accounts/mail_account.dart';
+import 'package:zerotrust_mail/protect/sender_check.dart';
 import 'package:zerotrust_mail/protocol/mail_backend.dart';
 
 /// A mail server in memory: folders, messages and bodies, plus a switch
@@ -49,6 +50,7 @@ class FakeMailServer {
     List<MailAddress> cc = const [],
     List<MailAddress> replyTo = const [],
     String? messageIdHeader,
+    List<String> references = const [],
     String subject = 'Hello',
     DateTime? date,
     bool seen = false,
@@ -57,6 +59,8 @@ class FakeMailServer {
     String? html,
     bool answered = false,
     List<AttachmentInfo> attachments = const [],
+    MailAuth? auth,
+    String? invite,
   }) {
     final id = '${_nextUid++}';
     final m = MessageSummary(
@@ -67,6 +71,7 @@ class FakeMailServer {
       cc: cc,
       replyTo: replyTo,
       messageIdHeader: messageIdHeader,
+      references: references,
       subject: subject,
       date: date ?? DateTime(2026, 11, 30, 9, 15),
       seen: seen,
@@ -79,6 +84,8 @@ class FakeMailServer {
       text: text,
       html: html,
       attachments: attachments,
+      auth: auth,
+      invite: invite,
     );
     return m;
   }
@@ -140,6 +147,28 @@ class FakeBackend implements MailBackend {
     _check();
     server.calls.add('older $folderId $beforeId');
     return const [];
+  }
+
+  @override
+  Future<List<MessageSummary>> search(
+    String folderId,
+    String query, {
+    int limit = 50,
+  }) async {
+    _check();
+    server.calls.add('search $folderId $query');
+    final q = query.toLowerCase();
+    final found = [
+      for (final m in server.inFolder(folderId))
+        if ([
+          m.from.email,
+          m.from.name,
+          m.subject,
+          server.bodies['$folderId/${m.id}']?.text ?? '',
+        ].join(' ').toLowerCase().contains(q))
+          m,
+    ]..sort((a, b) => b.date.compareTo(a.date));
+    return found.take(limit).toList();
   }
 
   @override

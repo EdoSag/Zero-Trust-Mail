@@ -942,6 +942,1140 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Couldn\'t download this file. Check the connection and try again.'**
   String get attachmentDownloadFailed;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search mail'**
+  String get searchHint;
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages found'**
+  String get searchNoResults;
+
+  /// No description provided for @searchSavedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing only mail saved on this phone. The server couldn\'t be reached.'**
+  String get searchSavedOnly;
+
+  /// No description provided for @searchSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching the server…'**
+  String get searchSearching;
+
+  /// No description provided for @allInboxes.
+  ///
+  /// In en, this message translates to:
+  /// **'All inboxes'**
+  String get allInboxes;
+
+  /// No description provided for @moveToFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to folder'**
+  String get moveToFolder;
+
+  /// No description provided for @movedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {folder}'**
+  String movedTo(String folder);
+
+  /// No description provided for @openMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open message'**
+  String get openMessage;
+
+  /// No description provided for @conversationsSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Group by conversation'**
+  String get conversationsSetting;
+
+  /// No description provided for @conversationsSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies share one row with the message they answer.'**
+  String get conversationsSettingHint;
+
+  /// No description provided for @undoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undoAction;
+
+  /// No description provided for @sendLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Send later'**
+  String get sendLater;
+
+  /// No description provided for @sendLaterQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be sent {time}'**
+  String sendLaterQueued(String time);
+
+  /// No description provided for @sendLaterTomorrowMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow morning'**
+  String get sendLaterTomorrowMorning;
+
+  /// No description provided for @sendLaterTomorrowAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow afternoon'**
+  String get sendLaterTomorrowAfternoon;
+
+  /// No description provided for @sendLaterNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get sendLaterNextWeek;
+
+  /// No description provided for @sendLaterPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date and time'**
+  String get sendLaterPick;
+
+  /// No description provided for @sendLaterPast.
+  ///
+  /// In en, this message translates to:
+  /// **'That time has passed. Pick a later one.'**
+  String get sendLaterPast;
+
+  /// No description provided for @outbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbox'**
+  String get outbox;
+
+  /// No description provided for @outboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting to go.'**
+  String get outboxEmpty;
+
+  /// No description provided for @outboxSendsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends {time}'**
+  String outboxSendsAt(String time);
+
+  /// No description provided for @outboxRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: {reason}. Tries again {time}.'**
+  String outboxRetry(String reason, String time);
+
+  /// No description provided for @outboxHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: {reason}. Fix it, then tap Send now.'**
+  String outboxHeld(String reason);
+
+  /// No description provided for @outboxFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: {reason}. It waits in the Outbox.'**
+  String outboxFailedSnack(String reason);
+
+  /// No description provided for @outboxReasonOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'no connection'**
+  String get outboxReasonOffline;
+
+  /// No description provided for @outboxReasonSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'the server refused the password'**
+  String get outboxReasonSignIn;
+
+  /// No description provided for @outboxReasonCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'the server\'s certificate can\'t be trusted'**
+  String get outboxReasonCertificate;
+
+  /// No description provided for @outboxReasonServer.
+  ///
+  /// In en, this message translates to:
+  /// **'the server refused it'**
+  String get outboxReasonServer;
+
+  /// No description provided for @outboxSendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get outboxSendNow;
+
+  /// No description provided for @outboxEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get outboxEdit;
+
+  /// No description provided for @outboxDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this message?'**
+  String get outboxDeleteTitle;
+
+  /// No description provided for @outboxDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It won\'t be sent.'**
+  String get outboxDeleteBody;
+
+  /// No description provided for @outboxDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted. It won\'t be sent.'**
+  String get outboxDeleted;
+
+  /// No description provided for @outboxNotifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A message wasn\'t sent'**
+  String get outboxNotifyTitle;
+
+  /// No description provided for @outboxNotifyChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages not sent'**
+  String get outboxNotifyChannel;
+
+  /// No description provided for @undoSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo send'**
+  String get undoSetting;
+
+  /// No description provided for @undoSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How long you can take a message back after Send'**
+  String get undoSettingHint;
+
+  /// No description provided for @undoOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get undoOff;
+
+  /// No description provided for @undoSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} seconds'**
+  String undoSeconds(int n);
+
+  /// No description provided for @showFormatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Show formatted'**
+  String get showFormatted;
+
+  /// No description provided for @showPlainText.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as plain text'**
+  String get showPlainText;
+
+  /// No description provided for @imagesBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures from the internet are hidden, so the sender can\'t tell that you opened this.'**
+  String get imagesBlocked;
+
+  /// No description provided for @showImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Show pictures'**
+  String get showImages;
+
+  /// No description provided for @alwaysShowImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Always from {sender}'**
+  String alwaysShowImages(String sender);
+
+  /// No description provided for @trackersRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 tracker removed} other{{n} trackers removed}}'**
+  String trackersRemoved(int n);
+
+  /// No description provided for @openLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this link?'**
+  String get openLinkTitle;
+
+  /// No description provided for @openLinkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openLinkAction;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copyLink;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'No app on this phone opens this link.'**
+  String get linkOpenFailed;
+
+  /// No description provided for @formattedSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Show mail formatted'**
+  String get formattedSetting;
+
+  /// No description provided for @formattedSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures from the internet stay hidden until you allow them. Off: plain text.'**
+  String get formattedSettingHint;
+
+  /// No description provided for @reportSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Report spam'**
+  String get reportSpam;
+
+  /// No description provided for @notSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Not spam'**
+  String get notSpam;
+
+  /// No description provided for @reportSpamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report as spam?'**
+  String get reportSpamTitle;
+
+  /// No description provided for @reportSpamBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It moves to Spam, and this phone learns what your spam looks like. Nothing is sent anywhere.'**
+  String get reportSpamBody;
+
+  /// No description provided for @blockSenderCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Also block {sender}'**
+  String blockSenderCheck(String sender);
+
+  /// No description provided for @reportedSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to Spam'**
+  String get reportedSpam;
+
+  /// No description provided for @reportedSpamNoJunk.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported. This account has no Spam folder, so it stays here.'**
+  String get reportedSpamNoJunk;
+
+  /// No description provided for @markedNotSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to Inbox'**
+  String get markedNotSpam;
+
+  /// No description provided for @blockSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Block sender'**
+  String get blockSender;
+
+  /// No description provided for @blockedSender.
+  ///
+  /// In en, this message translates to:
+  /// **'{sender} is blocked. New mail from them goes to Spam.'**
+  String blockedSender(String sender);
+
+  /// No description provided for @blockedSenders.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked senders'**
+  String get blockedSenders;
+
+  /// No description provided for @blockedSendersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New mail from them goes straight to Spam'**
+  String get blockedSendersHint;
+
+  /// No description provided for @blockedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No one is blocked.'**
+  String get blockedNone;
+
+  /// No description provided for @unblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get unblock;
+
+  /// No description provided for @senderVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender confirmed by {domain}'**
+  String senderVerified(String domain);
+
+  /// No description provided for @warnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Be careful with this message'**
+  String get warnTitle;
+
+  /// No description provided for @warnAuthFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain} says this message did not come from it.'**
+  String warnAuthFailed(String domain);
+
+  /// No description provided for @warnNameAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'The sender\'s name shows another address than the one it really came from.'**
+  String get warnNameAddress;
+
+  /// No description provided for @warnLookAlike.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain} looks like {real} but is not.'**
+  String warnLookAlike(String domain, String real);
+
+  /// No description provided for @warnReplyTo.
+  ///
+  /// In en, this message translates to:
+  /// **'A reply would go to {domain}, not to the sender.'**
+  String warnReplyTo(String domain);
+
+  /// No description provided for @pgpLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted mail'**
+  String get pgpLockedTitle;
+
+  /// No description provided for @pgpLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It was encrypted to a key this phone doesn\'t have, so it can\'t be opened here.'**
+  String get pgpLockedBody;
+
+  /// No description provided for @pgpEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted end to end'**
+  String get pgpEncrypted;
+
+  /// No description provided for @pgpSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'signed by the sender'**
+  String get pgpSigned;
+
+  /// No description provided for @pgpSignedUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'signed with a key this phone doesn\'t know yet'**
+  String get pgpSignedUnknown;
+
+  /// No description provided for @pgpSignedBad.
+  ///
+  /// In en, this message translates to:
+  /// **'the signature doesn\'t match: it may have been changed on the way'**
+  String get pgpSignedBad;
+
+  /// No description provided for @encryptOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted end to end'**
+  String get encryptOn;
+
+  /// No description provided for @encryptOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not encrypted'**
+  String get encryptOff;
+
+  /// No description provided for @encryptNeedsKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be encrypted only when every recipient has a key'**
+  String get encryptNeedsKeys;
+
+  /// No description provided for @encryptionKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Encryption keys'**
+  String get encryptionKeys;
+
+  /// No description provided for @encryptionKeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your keys, and keys of people you write to'**
+  String get encryptionKeysHint;
+
+  /// No description provided for @encryptionIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Mail between people who have keys is encrypted on this phone and opened only on theirs. Your key is offered in every mail you send, and keys are looked up in the recipient\'s domain.'**
+  String get encryptionIntro;
+
+  /// No description provided for @yourKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Your keys'**
+  String get yourKeys;
+
+  /// No description provided for @othersKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Other people\'s keys'**
+  String get othersKeys;
+
+  /// No description provided for @noOthersKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'None yet. Keys come with mail from apps that offer them.'**
+  String get noOthersKeys;
+
+  /// No description provided for @noKeyYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No key yet. One is made with your first mail.'**
+  String get noKeyYet;
+
+  /// No description provided for @makeKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Make key'**
+  String get makeKey;
+
+  /// No description provided for @copyPublicKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy public key'**
+  String get copyPublicKey;
+
+  /// No description provided for @publicKeyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Public key copied'**
+  String get publicKeyCopied;
+
+  /// No description provided for @addAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addAction;
+
+  /// No description provided for @addPublicKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a public key'**
+  String get addPublicKey;
+
+  /// No description provided for @addPublicKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a key that starts with -----BEGIN PGP PUBLIC KEY BLOCK-----'**
+  String get addPublicKeyHint;
+
+  /// No description provided for @publicKeyInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a public key with an email address'**
+  String get publicKeyInvalid;
+
+  /// No description provided for @publicKeyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Key of {email} added'**
+  String publicKeyAdded(String email);
+
+  /// No description provided for @keyFromMail.
+  ///
+  /// In en, this message translates to:
+  /// **'From their mail'**
+  String get keyFromMail;
+
+  /// No description provided for @keyFromDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'From their domain\'s key directory'**
+  String get keyFromDirectory;
+
+  /// No description provided for @keyAddedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by you'**
+  String get keyAddedByYou;
+
+  /// No description provided for @forgetKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget key'**
+  String get forgetKey;
+
+  /// No description provided for @mailingList.
+  ///
+  /// In en, this message translates to:
+  /// **'From a mailing list'**
+  String get mailingList;
+
+  /// No description provided for @unsubscribeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsubscribe'**
+  String get unsubscribeAction;
+
+  /// No description provided for @unsubscribeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsubscribe from {sender}?'**
+  String unsubscribeTitle(String sender);
+
+  /// No description provided for @unsubscribeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The list is asked to stop sending you mail. It may take a few days.'**
+  String get unsubscribeBody;
+
+  /// No description provided for @unsubscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsubscribed'**
+  String get unsubscribed;
+
+  /// No description provided for @unsubscribeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsubscribe request sent'**
+  String get unsubscribeSent;
+
+  /// No description provided for @exportFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Export folder (.mbox)'**
+  String get exportFolder;
+
+  /// No description provided for @exportingFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting {folder}'**
+  String exportingFolder(String folder);
+
+  /// No description provided for @exportProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} messages'**
+  String exportProgress(int done, int total);
+
+  /// No description provided for @exportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 message exported} other{{count} messages exported}}'**
+  String exportDone(int count);
+
+  /// No description provided for @exportNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved'**
+  String get exportNotSaved;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export. Check your connection and try again.'**
+  String get exportFailed;
+
+  /// No description provided for @saveAsEml.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as file (.eml)'**
+  String get saveAsEml;
+
+  /// No description provided for @insertTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert template'**
+  String get insertTemplate;
+
+  /// No description provided for @saveAsTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as template'**
+  String get saveAsTemplate;
+
+  /// No description provided for @templateName.
+  ///
+  /// In en, this message translates to:
+  /// **'Template name'**
+  String get templateName;
+
+  /// No description provided for @templateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Template \"{name}\" saved'**
+  String templateSaved(String name);
+
+  /// No description provided for @noTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'No templates yet. Write a message and choose Save as template.'**
+  String get noTemplates;
+
+  /// No description provided for @templates.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get templates;
+
+  /// No description provided for @templatesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages you send often'**
+  String get templatesHint;
+
+  /// No description provided for @deleteTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete template'**
+  String get deleteTemplate;
+
+  /// No description provided for @snooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze'**
+  String get snooze;
+
+  /// No description provided for @snoozeUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze until'**
+  String get snoozeUntil;
+
+  /// No description provided for @snoozeLaterToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Later today'**
+  String get snoozeLaterToday;
+
+  /// No description provided for @snoozeThisEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'This evening'**
+  String get snoozeThisEvening;
+
+  /// No description provided for @snoozedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed until {when}'**
+  String snoozedUntil(String when);
+
+  /// No description provided for @snoozeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t snooze. Check your connection and try again.'**
+  String get snoozeFailed;
+
+  /// No description provided for @unsnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsnooze'**
+  String get unsnooze;
+
+  /// No description provided for @unsnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'Back where it was'**
+  String get unsnoozed;
+
+  /// No description provided for @snoozedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {when}'**
+  String snoozedNote(String when);
+
+  /// No description provided for @backFromSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Back from snooze'**
+  String get backFromSnooze;
+
+  /// No description provided for @rules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get rules;
+
+  /// No description provided for @rulesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort new mail on this phone'**
+  String get rulesHint;
+
+  /// No description provided for @rulesExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules run on your phones when new mail reaches the inbox. They are kept in your encrypted vault, so each of your phones applies the same ones.'**
+  String get rulesExplained;
+
+  /// No description provided for @noRules.
+  ///
+  /// In en, this message translates to:
+  /// **'No rules yet. A rule can mark new mail read, star it or move it, by sender, recipient or subject.'**
+  String get noRules;
+
+  /// No description provided for @newRule.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule'**
+  String get newRule;
+
+  /// No description provided for @editRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit rule'**
+  String get editRule;
+
+  /// No description provided for @deleteRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete rule'**
+  String get deleteRule;
+
+  /// No description provided for @makeRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a rule'**
+  String get makeRule;
+
+  /// No description provided for @ruleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get ruleName;
+
+  /// No description provided for @ruleAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get ruleAccount;
+
+  /// No description provided for @allAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'All accounts'**
+  String get allAccounts;
+
+  /// No description provided for @ruleWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When new mail has'**
+  String get ruleWhen;
+
+  /// No description provided for @ruleFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender contains'**
+  String get ruleFrom;
+
+  /// No description provided for @ruleTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient contains'**
+  String get ruleTo;
+
+  /// No description provided for @ruleSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject contains'**
+  String get ruleSubject;
+
+  /// No description provided for @ruleThen.
+  ///
+  /// In en, this message translates to:
+  /// **'Then'**
+  String get ruleThen;
+
+  /// No description provided for @ruleMarkRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get ruleMarkRead;
+
+  /// No description provided for @ruleStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get ruleStar;
+
+  /// No description provided for @ruleMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to'**
+  String get ruleMove;
+
+  /// No description provided for @ruleDontMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave in the inbox'**
+  String get ruleDontMove;
+
+  /// No description provided for @ruleOtherFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Another folder…'**
+  String get ruleOtherFolder;
+
+  /// No description provided for @ruleFolderNeedsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'To move to a folder of your own, pick one account first.'**
+  String get ruleFolderNeedsAccount;
+
+  /// No description provided for @ruleNeedsCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in a sender, recipient or subject'**
+  String get ruleNeedsCondition;
+
+  /// No description provided for @ruleNeedsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what the rule does'**
+  String get ruleNeedsAction;
+
+  /// No description provided for @saveRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Save rule'**
+  String get saveRule;
+
+  /// No description provided for @ruleFromIs.
+  ///
+  /// In en, this message translates to:
+  /// **'From: {text}'**
+  String ruleFromIs(String text);
+
+  /// No description provided for @ruleToIs.
+  ///
+  /// In en, this message translates to:
+  /// **'To: {text}'**
+  String ruleToIs(String text);
+
+  /// No description provided for @ruleSubjectIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject: {text}'**
+  String ruleSubjectIs(String text);
+
+  /// No description provided for @ruleMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To {folder}'**
+  String ruleMoveTo(String folder);
+
+  /// No description provided for @invite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation'**
+  String get invite;
+
+  /// No description provided for @inviteAllDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get inviteAllDay;
+
+  /// No description provided for @inviteCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'This event was canceled'**
+  String get inviteCanceled;
+
+  /// No description provided for @inviteOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizer: {name}'**
+  String inviteOrganizer(String name);
+
+  /// No description provided for @inviteGuests.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} guests'**
+  String inviteGuests(int count);
+
+  /// No description provided for @inviteGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Going?'**
+  String get inviteGoing;
+
+  /// No description provided for @inviteYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get inviteYes;
+
+  /// No description provided for @inviteMaybe.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe'**
+  String get inviteMaybe;
+
+  /// No description provided for @inviteNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get inviteNo;
+
+  /// No description provided for @inviteYouAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'You answered: {answer}'**
+  String inviteYouAnswered(String answer);
+
+  /// No description provided for @inviteAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get inviteAdd;
+
+  /// No description provided for @inviteOpenCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in calendar'**
+  String get inviteOpenCalendar;
+
+  /// No description provided for @inviteAnswerSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer sent'**
+  String get inviteAnswerSent;
+
+  /// No description provided for @inviteNoOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite doesn\'t say whom to answer'**
+  String get inviteNoOrganizer;
+
+  /// No description provided for @inviteNoCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Install ZT Calendar to add it'**
+  String get inviteNoCalendar;
+
+  /// No description provided for @inviteAcceptedSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted: {title}'**
+  String inviteAcceptedSubject(String title);
+
+  /// No description provided for @inviteMaybeSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Tentative: {title}'**
+  String inviteMaybeSubject(String title);
+
+  /// No description provided for @inviteDeclinedSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined: {title}'**
+  String inviteDeclinedSubject(String title);
+
+  /// No description provided for @inviteAcceptedText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} accepted this invitation.'**
+  String inviteAcceptedText(String name);
+
+  /// No description provided for @inviteMaybeText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} might attend.'**
+  String inviteMaybeText(String name);
+
+  /// No description provided for @inviteDeclinedText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} declined this invitation.'**
+  String inviteDeclinedText(String name);
+
+  /// No description provided for @turnIntoTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn into task'**
+  String get turnIntoTask;
+
+  /// No description provided for @noTasksApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Install ZT Tasks to make tasks from mail'**
+  String get noTasksApp;
+
+  /// No description provided for @contactsLookupSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Addresses from ZT Contacts'**
+  String get contactsLookupSetting;
+
+  /// No description provided for @contactsLookupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest people from ZT Contacts while you type a recipient. ZT Contacts must copy them to the phone (its Phone contacts setting).'**
+  String get contactsLookupHint;
+
+  /// No description provided for @contactsLookupDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Mail can\'t read the phone\'s contacts. Allow it in Android settings.'**
+  String get contactsLookupDenied;
+
+  /// No description provided for @widgetDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Show details on the home screen'**
+  String get widgetDetails;
+
+  /// No description provided for @widgetDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: the widget shows only how many unread messages there are. On: senders and subjects are stored unencrypted on this phone for the home screen.'**
+  String get widgetDetailsHint;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

@@ -488,4 +488,682 @@ class AppL10nEn extends AppL10n {
   @override
   String get attachmentDownloadFailed =>
       'Couldn\'t download this file. Check the connection and try again.';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get searchHint => 'Search mail';
+
+  @override
+  String get searchNoResults => 'No messages found';
+
+  @override
+  String get searchSavedOnly =>
+      'Showing only mail saved on this phone. The server couldn\'t be reached.';
+
+  @override
+  String get searchSearching => 'Searching the server…';
+
+  @override
+  String get allInboxes => 'All inboxes';
+
+  @override
+  String get moveToFolder => 'Move to folder';
+
+  @override
+  String movedTo(String folder) {
+    return 'Moved to $folder';
+  }
+
+  @override
+  String get openMessage => 'Open message';
+
+  @override
+  String get conversationsSetting => 'Group by conversation';
+
+  @override
+  String get conversationsSettingHint =>
+      'Replies share one row with the message they answer.';
+
+  @override
+  String get undoAction => 'Undo';
+
+  @override
+  String get sendLater => 'Send later';
+
+  @override
+  String sendLaterQueued(String time) {
+    return 'Will be sent $time';
+  }
+
+  @override
+  String get sendLaterTomorrowMorning => 'Tomorrow morning';
+
+  @override
+  String get sendLaterTomorrowAfternoon => 'Tomorrow afternoon';
+
+  @override
+  String get sendLaterNextWeek => 'Next week';
+
+  @override
+  String get sendLaterPick => 'Pick a date and time';
+
+  @override
+  String get sendLaterPast => 'That time has passed. Pick a later one.';
+
+  @override
+  String get outbox => 'Outbox';
+
+  @override
+  String get outboxEmpty => 'Nothing is waiting to go.';
+
+  @override
+  String outboxSendsAt(String time) {
+    return 'Sends $time';
+  }
+
+  @override
+  String outboxRetry(String reason, String time) {
+    return 'Not sent: $reason. Tries again $time.';
+  }
+
+  @override
+  String outboxHeld(String reason) {
+    return 'Not sent: $reason. Fix it, then tap Send now.';
+  }
+
+  @override
+  String outboxFailedSnack(String reason) {
+    return 'Not sent: $reason. It waits in the Outbox.';
+  }
+
+  @override
+  String get outboxReasonOffline => 'no connection';
+
+  @override
+  String get outboxReasonSignIn => 'the server refused the password';
+
+  @override
+  String get outboxReasonCertificate =>
+      'the server\'s certificate can\'t be trusted';
+
+  @override
+  String get outboxReasonServer => 'the server refused it';
+
+  @override
+  String get outboxSendNow => 'Send now';
+
+  @override
+  String get outboxEdit => 'Edit';
+
+  @override
+  String get outboxDeleteTitle => 'Delete this message?';
+
+  @override
+  String get outboxDeleteBody => 'It won\'t be sent.';
+
+  @override
+  String get outboxDeleted => 'Deleted. It won\'t be sent.';
+
+  @override
+  String get outboxNotifyTitle => 'A message wasn\'t sent';
+
+  @override
+  String get outboxNotifyChannel => 'Messages not sent';
+
+  @override
+  String get undoSetting => 'Undo send';
+
+  @override
+  String get undoSettingHint =>
+      'How long you can take a message back after Send';
+
+  @override
+  String get undoOff => 'Off';
+
+  @override
+  String undoSeconds(int n) {
+    return '$n seconds';
+  }
+
+  @override
+  String get showFormatted => 'Show formatted';
+
+  @override
+  String get showPlainText => 'Show as plain text';
+
+  @override
+  String get imagesBlocked =>
+      'Pictures from the internet are hidden, so the sender can\'t tell that you opened this.';
+
+  @override
+  String get showImages => 'Show pictures';
+
+  @override
+  String alwaysShowImages(String sender) {
+    return 'Always from $sender';
+  }
+
+  @override
+  String trackersRemoved(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n trackers removed',
+      one: '1 tracker removed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openLinkTitle => 'Open this link?';
+
+  @override
+  String get openLinkAction => 'Open';
+
+  @override
+  String get copyLink => 'Copy';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get linkOpenFailed => 'No app on this phone opens this link.';
+
+  @override
+  String get formattedSetting => 'Show mail formatted';
+
+  @override
+  String get formattedSettingHint =>
+      'Pictures from the internet stay hidden until you allow them. Off: plain text.';
+
+  @override
+  String get reportSpam => 'Report spam';
+
+  @override
+  String get notSpam => 'Not spam';
+
+  @override
+  String get reportSpamTitle => 'Report as spam?';
+
+  @override
+  String get reportSpamBody =>
+      'It moves to Spam, and this phone learns what your spam looks like. Nothing is sent anywhere.';
+
+  @override
+  String blockSenderCheck(String sender) {
+    return 'Also block $sender';
+  }
+
+  @override
+  String get reportedSpam => 'Moved to Spam';
+
+  @override
+  String get reportedSpamNoJunk =>
+      'Reported. This account has no Spam folder, so it stays here.';
+
+  @override
+  String get markedNotSpam => 'Moved to Inbox';
+
+  @override
+  String get blockSender => 'Block sender';
+
+  @override
+  String blockedSender(String sender) {
+    return '$sender is blocked. New mail from them goes to Spam.';
+  }
+
+  @override
+  String get blockedSenders => 'Blocked senders';
+
+  @override
+  String get blockedSendersHint => 'New mail from them goes straight to Spam';
+
+  @override
+  String get blockedNone => 'No one is blocked.';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String senderVerified(String domain) {
+    return 'Sender confirmed by $domain';
+  }
+
+  @override
+  String get warnTitle => 'Be careful with this message';
+
+  @override
+  String warnAuthFailed(String domain) {
+    return '$domain says this message did not come from it.';
+  }
+
+  @override
+  String get warnNameAddress =>
+      'The sender\'s name shows another address than the one it really came from.';
+
+  @override
+  String warnLookAlike(String domain, String real) {
+    return '$domain looks like $real but is not.';
+  }
+
+  @override
+  String warnReplyTo(String domain) {
+    return 'A reply would go to $domain, not to the sender.';
+  }
+
+  @override
+  String get pgpLockedTitle => 'Encrypted mail';
+
+  @override
+  String get pgpLockedBody =>
+      'It was encrypted to a key this phone doesn\'t have, so it can\'t be opened here.';
+
+  @override
+  String get pgpEncrypted => 'Encrypted end to end';
+
+  @override
+  String get pgpSigned => 'signed by the sender';
+
+  @override
+  String get pgpSignedUnknown =>
+      'signed with a key this phone doesn\'t know yet';
+
+  @override
+  String get pgpSignedBad =>
+      'the signature doesn\'t match: it may have been changed on the way';
+
+  @override
+  String get encryptOn => 'Encrypted end to end';
+
+  @override
+  String get encryptOff => 'Not encrypted';
+
+  @override
+  String get encryptNeedsKeys =>
+      'Can be encrypted only when every recipient has a key';
+
+  @override
+  String get encryptionKeys => 'Encryption keys';
+
+  @override
+  String get encryptionKeysHint => 'Your keys, and keys of people you write to';
+
+  @override
+  String get encryptionIntro =>
+      'Mail between people who have keys is encrypted on this phone and opened only on theirs. Your key is offered in every mail you send, and keys are looked up in the recipient\'s domain.';
+
+  @override
+  String get yourKeys => 'Your keys';
+
+  @override
+  String get othersKeys => 'Other people\'s keys';
+
+  @override
+  String get noOthersKeys =>
+      'None yet. Keys come with mail from apps that offer them.';
+
+  @override
+  String get noKeyYet => 'No key yet. One is made with your first mail.';
+
+  @override
+  String get makeKey => 'Make key';
+
+  @override
+  String get copyPublicKey => 'Copy public key';
+
+  @override
+  String get publicKeyCopied => 'Public key copied';
+
+  @override
+  String get addAction => 'Add';
+
+  @override
+  String get addPublicKey => 'Add a public key';
+
+  @override
+  String get addPublicKeyHint =>
+      'Paste a key that starts with -----BEGIN PGP PUBLIC KEY BLOCK-----';
+
+  @override
+  String get publicKeyInvalid =>
+      'That is not a public key with an email address';
+
+  @override
+  String publicKeyAdded(String email) {
+    return 'Key of $email added';
+  }
+
+  @override
+  String get keyFromMail => 'From their mail';
+
+  @override
+  String get keyFromDirectory => 'From their domain\'s key directory';
+
+  @override
+  String get keyAddedByYou => 'Added by you';
+
+  @override
+  String get forgetKey => 'Forget key';
+
+  @override
+  String get mailingList => 'From a mailing list';
+
+  @override
+  String get unsubscribeAction => 'Unsubscribe';
+
+  @override
+  String unsubscribeTitle(String sender) {
+    return 'Unsubscribe from $sender?';
+  }
+
+  @override
+  String get unsubscribeBody =>
+      'The list is asked to stop sending you mail. It may take a few days.';
+
+  @override
+  String get unsubscribed => 'Unsubscribed';
+
+  @override
+  String get unsubscribeSent => 'Unsubscribe request sent';
+
+  @override
+  String get exportFolder => 'Export folder (.mbox)';
+
+  @override
+  String exportingFolder(String folder) {
+    return 'Exporting $folder';
+  }
+
+  @override
+  String exportProgress(int done, int total) {
+    return '$done of $total messages';
+  }
+
+  @override
+  String exportDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages exported',
+      one: '1 message exported',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportNotSaved => 'Not saved';
+
+  @override
+  String get exportFailed =>
+      'Couldn\'t export. Check your connection and try again.';
+
+  @override
+  String get saveAsEml => 'Save as file (.eml)';
+
+  @override
+  String get insertTemplate => 'Insert template';
+
+  @override
+  String get saveAsTemplate => 'Save as template';
+
+  @override
+  String get templateName => 'Template name';
+
+  @override
+  String templateSaved(String name) {
+    return 'Template \"$name\" saved';
+  }
+
+  @override
+  String get noTemplates =>
+      'No templates yet. Write a message and choose Save as template.';
+
+  @override
+  String get templates => 'Templates';
+
+  @override
+  String get templatesHint => 'Messages you send often';
+
+  @override
+  String get deleteTemplate => 'Delete template';
+
+  @override
+  String get snooze => 'Snooze';
+
+  @override
+  String get snoozeUntil => 'Snooze until';
+
+  @override
+  String get snoozeLaterToday => 'Later today';
+
+  @override
+  String get snoozeThisEvening => 'This evening';
+
+  @override
+  String snoozedUntil(String when) {
+    return 'Snoozed until $when';
+  }
+
+  @override
+  String get snoozeFailed =>
+      'Couldn\'t snooze. Check your connection and try again.';
+
+  @override
+  String get unsnooze => 'Unsnooze';
+
+  @override
+  String get unsnoozed => 'Back where it was';
+
+  @override
+  String snoozedNote(String when) {
+    return 'Until $when';
+  }
+
+  @override
+  String get backFromSnooze => 'Back from snooze';
+
+  @override
+  String get rules => 'Rules';
+
+  @override
+  String get rulesHint => 'Sort new mail on this phone';
+
+  @override
+  String get rulesExplained =>
+      'Rules run on your phones when new mail reaches the inbox. They are kept in your encrypted vault, so each of your phones applies the same ones.';
+
+  @override
+  String get noRules =>
+      'No rules yet. A rule can mark new mail read, star it or move it, by sender, recipient or subject.';
+
+  @override
+  String get newRule => 'New rule';
+
+  @override
+  String get editRule => 'Edit rule';
+
+  @override
+  String get deleteRule => 'Delete rule';
+
+  @override
+  String get makeRule => 'Make a rule';
+
+  @override
+  String get ruleName => 'Name (optional)';
+
+  @override
+  String get ruleAccount => 'Account';
+
+  @override
+  String get allAccounts => 'All accounts';
+
+  @override
+  String get ruleWhen => 'When new mail has';
+
+  @override
+  String get ruleFrom => 'Sender contains';
+
+  @override
+  String get ruleTo => 'Recipient contains';
+
+  @override
+  String get ruleSubject => 'Subject contains';
+
+  @override
+  String get ruleThen => 'Then';
+
+  @override
+  String get ruleMarkRead => 'Mark as read';
+
+  @override
+  String get ruleStar => 'Star';
+
+  @override
+  String get ruleMove => 'Move to';
+
+  @override
+  String get ruleDontMove => 'Leave in the inbox';
+
+  @override
+  String get ruleOtherFolder => 'Another folder…';
+
+  @override
+  String get ruleFolderNeedsAccount =>
+      'To move to a folder of your own, pick one account first.';
+
+  @override
+  String get ruleNeedsCondition => 'Fill in a sender, recipient or subject';
+
+  @override
+  String get ruleNeedsAction => 'Choose what the rule does';
+
+  @override
+  String get saveRule => 'Save rule';
+
+  @override
+  String ruleFromIs(String text) {
+    return 'From: $text';
+  }
+
+  @override
+  String ruleToIs(String text) {
+    return 'To: $text';
+  }
+
+  @override
+  String ruleSubjectIs(String text) {
+    return 'Subject: $text';
+  }
+
+  @override
+  String ruleMoveTo(String folder) {
+    return 'To $folder';
+  }
+
+  @override
+  String get invite => 'Invitation';
+
+  @override
+  String get inviteAllDay => 'All day';
+
+  @override
+  String get inviteCanceled => 'This event was canceled';
+
+  @override
+  String inviteOrganizer(String name) {
+    return 'Organizer: $name';
+  }
+
+  @override
+  String inviteGuests(int count) {
+    return '$count guests';
+  }
+
+  @override
+  String get inviteGoing => 'Going?';
+
+  @override
+  String get inviteYes => 'Yes';
+
+  @override
+  String get inviteMaybe => 'Maybe';
+
+  @override
+  String get inviteNo => 'No';
+
+  @override
+  String inviteYouAnswered(String answer) {
+    return 'You answered: $answer';
+  }
+
+  @override
+  String get inviteAdd => 'Add to calendar';
+
+  @override
+  String get inviteOpenCalendar => 'Open in calendar';
+
+  @override
+  String get inviteAnswerSent => 'Answer sent';
+
+  @override
+  String get inviteNoOrganizer => 'This invite doesn\'t say whom to answer';
+
+  @override
+  String get inviteNoCalendar => 'Install ZT Calendar to add it';
+
+  @override
+  String inviteAcceptedSubject(String title) {
+    return 'Accepted: $title';
+  }
+
+  @override
+  String inviteMaybeSubject(String title) {
+    return 'Tentative: $title';
+  }
+
+  @override
+  String inviteDeclinedSubject(String title) {
+    return 'Declined: $title';
+  }
+
+  @override
+  String inviteAcceptedText(String name) {
+    return '$name accepted this invitation.';
+  }
+
+  @override
+  String inviteMaybeText(String name) {
+    return '$name might attend.';
+  }
+
+  @override
+  String inviteDeclinedText(String name) {
+    return '$name declined this invitation.';
+  }
+
+  @override
+  String get turnIntoTask => 'Turn into task';
+
+  @override
+  String get noTasksApp => 'Install ZT Tasks to make tasks from mail';
+
+  @override
+  String get contactsLookupSetting => 'Addresses from ZT Contacts';
+
+  @override
+  String get contactsLookupHint =>
+      'Suggest people from ZT Contacts while you type a recipient. ZT Contacts must copy them to the phone (its Phone contacts setting).';
+
+  @override
+  String get contactsLookupDenied =>
+      'Mail can\'t read the phone\'s contacts. Allow it in Android settings.';
+
+  @override
+  String get widgetDetails => 'Show details on the home screen';
+
+  @override
+  String get widgetDetailsHint =>
+      'Off: the widget shows only how many unread messages there are. On: senders and subjects are stored unencrypted on this phone for the home screen.';
 }

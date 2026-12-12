@@ -1,7 +1,7 @@
 name: zerotrust_mail
 description: "Zero-Trust Mail: private email for the accounts you have and encrypted ztmail.me mailboxes."
 publish_to: none
-version: 0.9.1+12
+version: 0.19.1+24
 
 environment:
   sdk: ^3.9.0
@@ -25,7 +25,7 @@ dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zero_trust_core
-      ref: v1.0.1
+      ref: c1aafc081be6947a727c91726ad5e03f25193e30  # v1.3.0
   flutter_riverpod: ^3.5.0
   supabase_flutter: ^2.9.0
   # Reset links from account emails (EmailLinks).
@@ -33,6 +33,9 @@ dependencies:
   flutter_dotenv: ^6.0.1
   intl: any
   url_launcher: ^6.3.1
+  clock: ^1.1.1
+  # Mail HTML is cleaned (safe_html.dart) before it is shown.
+  html: ^0.15.6
   uuid: ^4.5.1
   # Account passwords, on this phone only. Same version the core resolves;
   # never raise it on its own (v11 wipes data written by v9).
@@ -47,6 +50,18 @@ dependencies:
   # The encrypted mail cache (sqlite3mc build, set under hooks above). Same
   # version the core resolves.
   sqlite3: any
+  # Shows formatted mail: JavaScript off, every load blocked but the page.
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1
+  # OpenPGP (pure Dart): keys, encrypt, decrypt, sign. dart_pg 2.1.0 kept
+  # in packages/dart_pg with fixes for 25519 keys and signatures whose
+  # leading byte is zero (see packages/dart_pg/ZERO_TRUST_PATCHES.md).
+  dart_pg:
+    path: packages/dart_pg
+  # Web Key Directory lookups (SHA-1 of the address, HTTPS). Same versions
+  # the other packages resolve.
+  crypto: any
+  http: any
 
 dev_dependencies:
   # Release checks every Zero-Trust app runs in CI (keys, sync, sign-in, app
@@ -56,7 +71,7 @@ dev_dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_release_checks
-      ref: v1.0.1
+      ref: c1aafc081be6947a727c91726ad5e03f25193e30  # v1.3.0
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0

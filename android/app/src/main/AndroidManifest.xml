@@ -5,6 +5,9 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <!-- New mail notifications, when switched on in Settings (asked then). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Address suggestions from ZT Contacts' copy on the phone, only when
+         switched on in Settings (asked then). -->
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
     <!-- WorkManager, which runs the new-mail check, asks for this one too;
          the check never runs as a foreground service. -->
     <uses-permission
@@ -18,10 +21,17 @@
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove"/>
 
     <application
+        android:allowBackup="false"
         android:supportsRtl="true"
         android:label="ZT Mail"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Keeps this app out of screenshots, screen recordings and the
+             recent-apps preview until the person allows screenshots in
+             Settings > Security (zero_trust_core ZtScreenGuard). -->
+        <meta-data
+            android:name="bz.zerotrust.core.SCREEN_GUARD"
+            android:value="true" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -50,7 +60,29 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="zerotrust.bz" android:pathPrefix="/auth/mail/"/>
             </intent-filter>
+            <!-- mailto: links from other apps start a new message (never sent
+                 without the user; attachments from links are not taken). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <action android:name="android.intent.action.SENDTO"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="mailto"/>
+            </intent-filter>
         </activity>
+
+        <!-- Home screen widget: unread mail and a new-message button. -->
+        <receiver
+            android:name=".MailWidgetProvider"
+            android:exported="false"
+            android:label="@string/mail_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/mail_widget_info"/>
+        </receiver>
 
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
@@ -59,6 +91,9 @@
             android:value="2" />
     </application>
     <queries>
+        <!-- Turn into task, and invites into ZT Calendar. -->
+        <package android:name="dev.sagron.zerotrusttasks"/>
+        <package android:name="dev.sagron.zerotrustcalendar"/>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

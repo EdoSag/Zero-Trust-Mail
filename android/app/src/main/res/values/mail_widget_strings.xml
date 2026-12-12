@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Words on the home screen widget (MailWidget.kt). Hebrew: values-iw. -->
+<resources>
+    <string name="mail_widget_app">ZT Mail</string>
+    <string name="mail_widget_label">Unread mail</string>
+    <string name="mail_widget_description">How much unread mail your inboxes hold, and a button to write a new message.</string>
+    <!-- %s is a number, or "20+". -->
+    <string name="mail_widget_unread">%s unread</string>
+    <string name="mail_widget_none">No unread mail</string>
+    <string name="mail_widget_hidden">Open ZT Mail to see who wrote</string>
+    <string name="mail_widget_compose">New message</string>
+    <string name="mail_widget_sample_count">3 unread</string>
+    <string name="mail_widget_sample_from_1">Noa Levi</string>
+    <string name="mail_widget_sample_subject_1">Lunch on Thursday?</string>
+    <string name="mail_widget_sample_time_1">10:42</string>
+    <string name="mail_widget_sample_from_2">Bike club</string>
+    <string name="mail_widget_sample_subject_2">Saturday ride: new route</string>
+    <string name="mail_widget_sample_time_2">09:15</string>
+    <string name="mail_widget_sample_from_3">Dan Cohen</string>
+    <string name="mail_widget_sample_subject_3">Photos from the trip</string>
+    <string name="mail_widget_sample_time_3">Dec 5</string>
+</resources>

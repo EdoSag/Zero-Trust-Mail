@@ -11,10 +11,14 @@ import 'accounts/credential_store.dart';
 import 'attachments/attachment_files.dart';
 import 'notify/new_mail_check.dart';
 import 'notify/notify_host.dart';
+import 'outbox/outbox.dart';
+import 'outbox/outbox_background.dart';
+import 'outbox/outbox_providers.dart';
 import 'protocol/imap_backend.dart';
 import 'app/mail_config.dart';
 import 'l10n/l10n.dart';
 import 'app/email_links.dart';
+import 'widget/home_widget.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +34,10 @@ Future<void> main() async {
   await ZtLanguageController.preload();
   runApp(
     ProviderScope(
-      overrides: [ztAppConfigProvider.overrideWithValue(mailAppConfig)],
+      overrides: [
+        ztAppConfigProvider.overrideWithValue(mailAppConfig),
+        ztPasswordRecoveryProvider.overrideWith(MailPasswordRecovery.new),
+      ],
       child: const ZeroTrustMailApp(),
     ),
   );
@@ -51,9 +58,34 @@ Future<void> newMailCheck() async {
       connect: (account, secret) =>
           ImapBackend(account: account, secret: secret),
       host: host,
+      widget: const ChannelWidgetHost(),
     );
   } on Object {
     // Tried again at the next check.
+  } finally {
+    await host.finish();
+  }
+}
+
+/// The outbox, started by Android when a message is due while the app is
+/// closed (MailCheck.kt): sends it with the phone-only passwords.
+@pragma('vm:entry-point')
+Future<void> outboxSend() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  DartPluginRegistrant.ensureInitialized();
+  const host = ChannelNotifyHost();
+  try {
+    await runOutboxInBackground(
+      store: FileOutboxStore.standard(),
+      credentials: SecureCredentialStore(),
+      connect: (account, secret) =>
+          ImapBackend(account: account, secret: secret),
+      host: host,
+      scheduler: const ChannelOutboxScheduler(),
+      notifyStore: SecurePreferencesStore(),
+    );
+  } on Object {
+    // Android runs it again (the run was asked for before it started).
   } finally {
     await host.finish();
   }

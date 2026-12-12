@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ui';
 
+import 'package:clock/clock.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 
 import '../accounts/credential_store.dart';
@@ -8,6 +9,8 @@ import '../accounts/mail_account.dart';
 import '../l10n/l10n.dart';
 import '../protocol/imap_backend.dart';
 import '../protocol/mail_backend.dart';
+import '../snooze/snooze.dart';
+import '../widget/home_widget.dart';
 import 'notify_host.dart';
 
 /// What the new-mail check needs, kept on this phone only (Android
@@ -166,9 +169,11 @@ Future<int> runNewMailCheck({
   required CredentialStore credentials,
   required MailBackend Function(MailAccount account, String secret) connect,
   required NotifyHost host,
+  WidgetHost? widget,
 }) async {
   final settings = await NotifySettings.load(store);
   if (!settings.on) return 0;
+  final details = widget != null && await widgetDetails(store);
   final l = lookupAppL10n(
     AppL10n.supportedLocales.any((x) => x.languageCode == settings.language)
         ? Locale(settings.language)
@@ -185,8 +190,21 @@ Future<int> runNewMailCheck({
     }
     final backend = connect(watched.account, secret);
     try {
+      await _wakeSnoozed(store, backend, watched.account.id);
       final changes = await backend.changes(inboxId, limit: _window);
       final latest = changes.upserted;
+      if (widget != null) {
+        try {
+          await showInboxOnWidget(
+            widget,
+            watched.account.id,
+            latest,
+            details: details,
+          );
+        } on Object {
+          // The home screen keeps what it had.
+        }
+      }
       final validity = ImapWindow.decode(changes.state)?.uidValidity;
       int? topNow = watched.top;
       for (final m in latest) {
@@ -270,6 +288,27 @@ Future<int> runNewMailCheck({
         .save(store);
   }
   return told;
+}
+
+/// Snoozed mail that is due goes back, unread, so this look tells about
+/// it as new mail. A failure leaves it for the next look.
+Future<void> _wakeSnoozed(
+  PreferencesStore store,
+  MailBackend backend,
+  String accountId,
+) async {
+  final alarms = SnoozeAlarms(store);
+  final now = clock.now();
+  final due = [
+    for (final a in await alarms.all())
+      if (a.accountId == accountId && !a.until.isAfter(now)) a,
+  ];
+  if (due.isEmpty) return;
+  try {
+    await alarms.remove(accountId, await wakeSnoozed(backend, due));
+  } on Object {
+    // Still snoozed; tried again next time.
+  }
 }
 
 int? _highest(List<MessageSummary> messages) {
