@@ -14,7 +14,8 @@ import 'outbox_providers.dart';
 /// The notification slot of "not sent" (new mail uses one per account).
 const outboxNotifySlot = 90;
 
-/// The outbox run Android starts while the app is closed (MailCheck.kt):
+/// The outbox run Android starts while the app is closed
+/// (ChannelOutboxScheduler.job):
 /// sends what is due with the phone-only passwords, tells about a message
 /// that failed for the first time or now waits for the user, and asks for
 /// the next run. Returns what it did.

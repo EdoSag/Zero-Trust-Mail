@@ -91,27 +91,17 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                 }
             }
-        // Read by lib/notify/notify_host.dart.
+        // Read by lib/notify/notify_host.dart. The check and the outbox
+        // themselves are scheduled through the core (ZtJobs).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zt_mail/notify")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "schedule" -> {
-                        MailCheck.schedule(applicationContext)
+                    "forgetOldWork" -> {
+                        MailCheck.forgetOldWork(applicationContext)
                         result.success(null)
                     }
                     "cancel" -> {
                         MailCheck.cancel(applicationContext)
-                        result.success(null)
-                    }
-                    "outboxAt" -> {
-                        MailCheck.scheduleOutbox(
-                            applicationContext,
-                            call.argument<Number>("delayMs")?.toLong() ?: 0L,
-                        )
-                        result.success(null)
-                    }
-                    "outboxCancel" -> {
-                        MailCheck.cancelOutbox(applicationContext)
                         result.success(null)
                     }
                     "notificationsAllowed" ->

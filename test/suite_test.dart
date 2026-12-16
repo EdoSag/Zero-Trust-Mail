@@ -11,6 +11,7 @@ import 'package:zerotrust_mail/suite/invite.dart';
 import 'package:zerotrust_mail/suite/suite_host.dart';
 import 'package:zerotrust_mail/ui/home_page.dart';
 import 'package:zerotrust_mail/ui/settings_page.dart';
+import 'package:zt_recurrence/zt_recurrence.dart' show icsLines;
 
 import 'support/app.dart';
 
@@ -132,15 +133,27 @@ void main() {
       )!;
       expect(day.start!.allDay, isTrue);
       expect(day.start!.at, DateTime.utc(2026, 12, 24));
-      // A zone the file doesn't describe keeps its own clock and name.
+      // A zone the file doesn't describe but the time-zone database knows
+      // is read in that zone (the core's IcsFile): winter in Jerusalem is
+      // UTC+2.
       final named = Invite.parse(
         invite(
           start: 'DTSTART;TZID=Asia/Jerusalem:20261210T100000',
           end: 'DTEND;TZID=Asia/Jerusalem:20261210T110000',
         ),
       )!;
-      expect(named.start!.zone, 'Asia/Jerusalem');
-      expect(named.start!.at, DateTime.utc(2026, 12, 10, 10));
+      expect(named.start!.zone, isNull);
+      expect(named.start!.at, DateTime.utc(2026, 12, 10, 8));
+      expect(named.end!.at, DateTime.utc(2026, 12, 10, 9));
+      // A zone neither describes keeps its own clock and name.
+      final custom = Invite.parse(
+        invite(
+          start: 'DTSTART;TZID=Customized Time Zone:20261210T100000',
+          end: 'DTEND;TZID=Customized Time Zone:20261210T110000',
+        ),
+      )!;
+      expect(custom.start!.zone, 'Customized Time Zone');
+      expect(custom.start!.at, DateTime.utc(2026, 12, 10, 10));
       expect(Invite.parse('BEGIN:VCALENDAR\r\nEND:VCALENDAR'), isNull);
     });
 
