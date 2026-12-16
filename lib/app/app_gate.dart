@@ -4,42 +4,46 @@ import 'package:zero_trust_core/zero_trust_core.dart';
 
 import '../ui/home_page.dart';
 import '../widget/home_widget.dart';
-import 'email_links.dart';
+import 'mail_config.dart';
 
 /// The shared account gate ([ZtAccountGate]) around Mail.
 ///
 /// Mail needs an account (the mailbox and its keys live with it), so
 /// there is no "Use without an account" here: sign in, unlock with the
 /// password or biometrics, recovery key first.
-class AppGate extends ConsumerWidget {
+class AppGate extends ConsumerStatefulWidget {
   const AppGate({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ZtAccountGate(
+  ConsumerState<AppGate> createState() => _AppGateState();
+}
+
+class _AppGateState extends ConsumerState<AppGate> {
+  @override
+  void initState() {
+    super.initState();
+    // A reset link that started the app may finish signing in (the core's
+    // ZtEmailLinks) after the gate first read whether a reset is waiting,
+    // and before it listened for the sign-in. Read it once more after the
+    // first frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (ZtEmailLinks.recoveryPending &&
+          !ref.read(ztPasswordRecoveryProvider)) {
+        ref.invalidate(ztPasswordRecoveryProvider);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ZtAccountGate(
     allowLocal: false,
-    emailRedirectTo: EmailLinks.confirmed,
-    passwordResetRedirectTo: EmailLinks.passwordReset,
+    emailRedirectTo: ZtEmailLinks.confirmed,
+    passwordResetRedirectTo: ZtEmailLinks.passwordResetFor(mailAppConfig.appId),
     // Nothing of the account stays on the home screen.
     onSignedOut: () => ref.read(widgetHostProvider).clear(),
     home: (_) => const MailHome(),
   );
-}
-
-/// [PasswordRecovery] that also sees a reset link which signed in before
-/// anything listened: a link that starts the app can finish signing in
-/// first ([EmailLinks.recoveryPending]).
-class MailPasswordRecovery extends PasswordRecovery {
-  @override
-  bool build() {
-    final listening = super.build();
-    return listening || EmailLinks.recoveryPending;
-  }
-
-  @override
-  void done() {
-    EmailLinks.recoveryPending = false;
-    super.done();
-  }
 }
 
 /// Mail once unlocked: keeps the account list and settings in sync.

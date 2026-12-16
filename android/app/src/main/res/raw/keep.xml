@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The new-mail notification's icon is named, not referenced: the core
+     posts the notification and finds the icon by its name
+     (ChannelNotifyHost.notify). Kept from resource shrinking here. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification"/>

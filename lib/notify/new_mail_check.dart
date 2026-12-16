@@ -160,10 +160,10 @@ const _window = 20;
 const inboxId = 'INBOX';
 
 /// The check, run by Android about every 15 minutes without a screen (see
-/// MailCheck.kt): for each account, reads the newest inbox messages and
-/// posts one notification for the unread ones that arrived since the last
-/// look. The first look only notes where things stand. Returns how many
-/// messages it told about.
+/// ChannelNotifyHost.newMailJob): for each account, reads the newest inbox
+/// messages and posts one notification for the unread ones that arrived
+/// since the last look. The first look only notes where things stand.
+/// Returns how many messages it told about.
 Future<int> runNewMailCheck({
   required PreferencesStore store,
   required CredentialStore credentials,

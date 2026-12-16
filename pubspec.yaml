@@ -1,7 +1,7 @@
 name: zerotrust_mail
 description: "Zero-Trust Mail: private email for the accounts you have and encrypted ztmail.me mailboxes."
 publish_to: none
-version: 0.19.1+24
+version: 0.19.2+25
 
 environment:
   sdk: ^3.9.0
@@ -25,11 +25,16 @@ dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zero_trust_core
-      ref: c1aafc081be6947a727c91726ad5e03f25193e30  # v1.3.0
+      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+  # Calendar invites in mail (IcsFile), the core's one calendar-file
+  # reader.
+  zt_recurrence:
+    git:
+      url: https://github.com/EdoSag/Zero-Trust-Core.git
+      path: packages/zt_recurrence
+      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
   flutter_riverpod: ^3.5.0
   supabase_flutter: ^2.9.0
-  # Reset links from account emails (EmailLinks).
-  app_links: ">=6.4.0 <8.0.0"
   flutter_dotenv: ^6.0.1
   intl: any
   url_launcher: ^6.3.1
@@ -71,7 +76,7 @@ dev_dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_release_checks
-      ref: c1aafc081be6947a727c91726ad5e03f25193e30  # v1.3.0
+      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0

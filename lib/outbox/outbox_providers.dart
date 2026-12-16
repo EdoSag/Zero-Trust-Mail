@@ -9,8 +9,9 @@ import '../compose/mail_sender.dart';
 import '../sync/mail_service.dart';
 import 'outbox.dart';
 
-/// Asks Android to run the outbox (MailCheck.kt) at a time, also while the
-/// app is closed. Tests leave it out: without Android it does nothing.
+/// Asks Android to run the outbox at a time, also while the app is
+/// closed (the core's background jobs). Tests leave it out: without Android
+/// it does nothing.
 abstract interface class OutboxScheduler {
   /// Runs the outbox at about [at], once there is a connection; null
   /// cancels the run.
@@ -20,18 +21,34 @@ abstract interface class OutboxScheduler {
 class ChannelOutboxScheduler implements OutboxScheduler {
   const ChannelOutboxScheduler();
 
-  static const _channel = MethodChannel('zt_mail/notify');
+  /// The name the outbox's run had on WorkManager.
+  static const jobName = 'zt_mail_outbox';
+
+  /// The outbox's run: once, [delay] from now at the earliest, when there
+  /// is a connection, the entrypoint `outboxSend` in lib/main.dart. It
+  /// replaces the run asked for before: the app asks again whenever the
+  /// outbox changes, and the run asks for the next as it ends.
+  static ZtJob job(Duration delay) => ZtJob.once(
+    name: jobName,
+    entrypoint: 'outboxSend',
+    delay: delay,
+    constraints: const ZtJobConstraints(network: ZtJobNetwork.connected),
+    backoff: ZtJobBackoff.linear,
+    backoffDelay: const Duration(minutes: 1),
+    timeout: const Duration(minutes: 5),
+    existing: ZtExistingJob.replace,
+  );
 
   @override
   Future<void> wakeAt(DateTime? at) async {
     try {
       if (at == null) {
-        await _channel.invokeMethod<void>('outboxCancel');
+        await ZtJobs.instance.cancel(jobName);
       } else {
-        final delay = at.difference(clock.now()).inMilliseconds;
-        await _channel.invokeMethod<void>('outboxAt', {
-          'delayMs': delay < 0 ? 0 : delay,
-        });
+        final delay = at.difference(clock.now());
+        await ZtJobs.instance.schedule(
+          job(delay.isNegative ? Duration.zero : delay),
+        );
       }
     } on MissingPluginException {
       // Not on Android.

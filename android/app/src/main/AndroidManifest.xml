@@ -8,8 +8,12 @@
     <!-- Address suggestions from ZT Contacts' copy on the phone, only when
          switched on in Settings (asked then). -->
     <uses-permission android:name="android.permission.READ_CONTACTS"/>
-    <!-- WorkManager, which runs the new-mail check, asks for this one too;
-         the check never runs as a foreground service. -->
+    <!-- Keeps the new-mail check scheduled after the phone restarts (the
+         core's background jobs, Android's JobScheduler). WorkManager, which
+         ran the check before, brought this one in by itself. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- The new-mail check never runs as a foreground service; no library
+         may bring this in. -->
     <uses-permission
         android:name="android.permission.FOREGROUND_SERVICE"
         tools:node="remove"/>
@@ -24,7 +28,7 @@
         android:allowBackup="false"
         android:supportsRtl="true"
         android:label="ZT Mail"
-        android:name="${applicationName}"
+        android:name=".MailApplication"
         android:icon="@mipmap/ic_launcher">
         <!-- Keeps this app out of screenshots, screen recordings and the
              recent-apps preview until the person allows screenshots in
@@ -49,11 +53,11 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Links are handled by the app's own code (supabase_flutter's app_links, and the
+            <!-- Links are handled by the app's own code (the core's ZtEmailLinks, and the
                  native link handling in MainActivity), not Flutter's router: AppGate has no
                  route for them. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
-            <!-- Password-reset emails: https://zerotrust.bz/auth/mail/?code=… (see EmailLinks). -->
+            <!-- Password-reset emails: https://zerotrust.bz/auth/mail/#token_hash=… (see the core's ZtEmailLinks). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
